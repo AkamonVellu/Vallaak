@@ -85,22 +85,28 @@
   .stamp .dot{width:8px;height:8px;border-radius:50%;background:var(--lasku);}
   .hero-photo{
     position:relative;
-    margin-top:8px;
-    border-top:6px solid var(--kulta);
+    margin:10px auto 0;
+    max-width:460px;
+    padding:0 22px 14px;
+  }
+  .hero-photo .frame{
+    position:relative;
+    border:6px solid var(--kulta);
+    border-radius:4px;
+    overflow:hidden;
+    line-height:0;
   }
   .hero-photo img{
     width:100%;
-    height:clamp(280px,52vw,520px);
-    object-fit:cover;
-    object-position:center 32%;
+    height:auto;
     filter:saturate(1.03);
   }
   .hero-photo figcaption{
-    position:absolute;left:0;bottom:0;
+    position:absolute;left:6px;bottom:6px;
     background:var(--lasku);color:#fff;
     font-family:"Space Mono",monospace;
-    font-size:0.7rem;letter-spacing:0.1em;
-    padding:7px 14px;text-transform:uppercase;
+    font-size:0.66rem;letter-spacing:0.08em;
+    padding:6px 12px;text-transform:uppercase;
   }
   /* aaltoreuna heron alle */
   .waves{display:block;width:100%;height:40px;color:var(--syva);margin-top:-1px;}
@@ -203,7 +209,7 @@
   }
   .twoshot{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0;}
   .twoshot figure{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--reuna);}
-  .twoshot img{width:100%;height:240px;object-fit:cover;}
+  .twoshot img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 22%;}
 
   /* tietolaatikko */
   .info{
@@ -270,8 +276,10 @@
     <div class="stamp"><span class="dot"></span> TO 18.6. → SU 21.6.2026 · SILJA SYMPHONY</div>
   </div>
   <figure class="hero-photo">
-    <img src="Vallaak_laiva.jpeg" alt="Perhe kannella merituulessa">
-    <figcaption>Edellinen reissu · merituuli ei armahda ketään</figcaption>
+    <div class="frame">
+      <img src="Vallaak_laiva.jpeg" alt="Perhe kannella merituulessa">
+      <figcaption>Edellinen reissu · merituuli ei armahda ketään</figcaption>
+    </div>
   </figure>
   <svg class="waves" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0,20 C150,40 300,0 450,20 C600,40 750,0 900,20 C1050,40 1150,5 1200,18 L1200,0 L0,0 Z" fill="currentColor"/>
@@ -293,7 +301,7 @@
       <div class="member reveal"><div class="role">Perämies · logistiikka</div><div class="name">Enni</div><div class="note">Hoitaa sen mitä kapteeni luulee hoitavansa.</div></div>
       <div class="member reveal"><div class="role">Vanhin · 17 v</div><div class="name">Veeti</div><div class="note">Buffetin pääkuluttaja ja peukku-pystyssä-osaston vastaava.</div></div>
       <div class="member reveal"><div class="role">Toka · 16 v</div><div class="name">Max</div><div class="note">Lippis paikallaan, fiilis rento, energia loputon.</div></div>
-      <div class="member reveal"><div class="role">Kaksonen · 14 v</div><div class="name">Lila</div><div class="note">Toinen puolikas. Naurattaa muut, kuvautuu harvoin tahallaan.</div></div>
+      <div class="member reveal"><div class="role">Kaksonen · 14 v</div><div class="name">Lila</div><div class="note">Kaksikon hauskuuttaja. Saa muut nauruun, mutta poseeraa harvoin tahallaan.</div></div>
       <div class="member reveal"><div class="role">Kaksonen · 14 v</div><div class="name">Elle</div><div class="note">Mekkokaksikon toinen puoli. Bingossa pelätty.</div></div>
       <div class="member reveal"><div class="role">Nuorin · 13 v</div><div class="name">Vivian</div><div class="note">Jäätelöasiantuntija ja tax-free-shoppailun nouseva tähti.</div></div>
     </div>

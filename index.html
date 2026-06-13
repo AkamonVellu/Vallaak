@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meren yli juhannukseksi — Uusperheen Ruotsin-risteily 18.–21.6.2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --syva:#0B2E4F;      /* syvänmeri */
+    --meri:#2E6F9E;      /* itämeri */
+    --kulta:#E6A92C;     /* juhannuskulta / aurinko */
+    --lasku:#E1664B;     /* auringonlasku */
+    --koivu:#6E8E4E;     /* koivunlehti */
+    --hiekka:#F5ECD8;    /* lämmin hiekka */
+    --kortti:#FBF5E6;    /* kortin tausta */
+    --reuna:#E2D4B0;     /* hieno reunaviiva */
+    --musta:#1A150D;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--hiekka);
+    color:var(--syva);
+    font-family:"Newsreader",Georgia,serif;
+    font-size:19px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block;}
+
+  /* --- yleinen rakenne --- */
+  .wrap{max-width:920px;margin:0 auto;padding:0 22px;}
+  .display{font-family:"Bricolage Grotesque",sans-serif;line-height:0.98;letter-spacing:-0.01em;}
+  .mono{font-family:"Space Mono",monospace;}
+  .eyebrow{
+    font-family:"Space Mono",monospace;
+    font-size:0.72rem;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--lasku);
+    font-weight:700;
+  }
+
+  /* --- HERO --- */
+  header.hero{
+    background:var(--syva);
+    color:var(--hiekka);
+    position:relative;
+    overflow:hidden;
+    padding:64px 0 0;
+  }
+  .hero .wrap{position:relative;z-index:2;}
+  .hero .eyebrow{color:var(--kulta);}
+  .hero h1{
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:800;
+    font-size:clamp(2.7rem,9vw,6.2rem);
+    line-height:0.92;
+    letter-spacing:-0.02em;
+    margin:14px 0 8px;
+  }
+  .hero h1 .sea{color:var(--meri);}
+  .hero h1 .sun{color:var(--kulta);}
+  .hero .lede{
+    font-size:clamp(1.05rem,2.4vw,1.3rem);
+    max-width:34ch;
+    color:#DCE7EF;
+    margin:0 0 26px;
+  }
+  .stamp{
+    display:inline-flex;align-items:center;gap:12px;
+    border:1.5px solid var(--kulta);
+    color:var(--kulta);
+    border-radius:40px;
+    padding:8px 18px;
+    font-family:"Space Mono",monospace;
+    font-size:0.82rem;
+    letter-spacing:0.08em;
+    margin-bottom:46px;
+  }
+  .stamp .dot{width:8px;height:8px;border-radius:50%;background:var(--lasku);}
+  .hero-photo{
+    position:relative;
+    margin-top:8px;
+    border-top:6px solid var(--kulta);
+  }
+  .hero-photo img{
+    width:100%;
+    height:clamp(280px,52vw,520px);
+    object-fit:cover;
+    object-position:center 32%;
+    filter:saturate(1.03);
+  }
+  .hero-photo figcaption{
+    position:absolute;left:0;bottom:0;
+    background:var(--lasku);color:#fff;
+    font-family:"Space Mono",monospace;
+    font-size:0.7rem;letter-spacing:0.1em;
+    padding:7px 14px;text-transform:uppercase;
+  }
+  /* aaltoreuna heron alle */
+  .waves{display:block;width:100%;height:40px;color:var(--syva);margin-top:-1px;}
+
+  /* --- sektiot --- */
+  section{padding:60px 0;}
+  .sec-head{margin-bottom:30px;}
+  .sec-head h2{
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:800;
+    font-size:clamp(1.9rem,5vw,3rem);
+    line-height:1;
+    letter-spacing:-0.015em;
+    margin:8px 0 0;
+  }
+  p{margin:0 0 1.1em;}
+  .intro p{font-size:1.12rem;}
+
+  /* --- retkikunta --- */
+  .crew{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:8px;}
+  .member{
+    background:var(--kortti);
+    border:1px solid var(--reuna);
+    border-radius:14px;
+    padding:18px 16px;
+  }
+  .member .role{
+    font-family:"Space Mono",monospace;
+    font-size:0.66rem;letter-spacing:0.16em;text-transform:uppercase;
+    color:var(--meri);font-weight:700;
+  }
+  .member .name{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:700;
+    font-size:1.32rem;margin:3px 0 2px;line-height:1.05;
+  }
+  .member .note{font-size:0.92rem;color:#5a5440;line-height:1.4;}
+
+  /* --- reitti --- */
+  .route{
+    background:var(--syva);color:var(--hiekka);
+    border-radius:18px;padding:30px 26px;margin-top:6px;
+  }
+  .route svg{width:100%;height:auto;display:block;}
+
+  /* --- päivät --- */
+  .day{
+    border-top:3px solid var(--syva);
+    padding-top:26px;margin-top:46px;
+  }
+  .day:first-of-type{margin-top:8px;}
+  .day-tag{
+    display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+    margin-bottom:4px;
+  }
+  .day-num{
+    font-family:"Space Mono",monospace;font-weight:700;
+    font-size:0.82rem;color:var(--lasku);letter-spacing:0.1em;
+  }
+  .day h3{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;
+    font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1;margin:0;letter-spacing:-0.01em;
+  }
+  .day .place{font-family:"Space Mono",monospace;font-size:0.78rem;color:var(--meri);letter-spacing:0.12em;text-transform:uppercase;}
+  .story{margin-top:14px;}
+
+  /* aikataulukortti = SIGNATURE (lähtöselvitystaulu) */
+  .board{
+    background:var(--kortti);
+    border:1px solid var(--reuna);
+    border-radius:16px;
+    overflow:hidden;
+    margin:22px 0;
+  }
+  .board-top{
+    background:var(--syva);color:var(--hiekka);
+    font-family:"Space Mono",monospace;font-size:0.7rem;
+    letter-spacing:0.18em;text-transform:uppercase;
+    padding:9px 18px;display:flex;justify-content:space-between;align-items:center;
+  }
+  .board-top .blink{color:var(--kulta);}
+  .leg{
+    display:grid;grid-template-columns:88px 1fr;gap:16px;
+    padding:14px 18px;border-bottom:1px dashed var(--reuna);
+  }
+  .leg:last-child{border-bottom:none;}
+  .leg .time{
+    font-family:"Space Mono",monospace;font-weight:700;
+    font-size:1.05rem;color:var(--syva);line-height:1.15;
+  }
+  .leg .time small{display:block;font-weight:400;font-size:0.62rem;color:var(--lasku);letter-spacing:0.06em;margin-top:2px;}
+  .leg .what b{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:1.02rem;}
+  .leg .what span{display:block;font-size:0.92rem;color:#5a5440;line-height:1.45;}
+
+  /* kuvat */
+  figure.shot{margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid var(--reuna);}
+  figure.shot img{width:100%;height:auto;}
+  figure.shot figcaption{
+    font-family:"Space Mono",monospace;font-size:0.7rem;letter-spacing:0.06em;
+    color:#6b6450;padding:9px 14px;background:var(--kortti);text-transform:uppercase;
+  }
+  .twoshot{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0;}
+  .twoshot figure{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--reuna);}
+  .twoshot img{width:100%;height:240px;object-fit:cover;}
+
+  /* tietolaatikko */
+  .info{
+    background:var(--meri);color:#fff;border-radius:18px;padding:28px 26px;margin:26px 0;
+  }
+  .info h4{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.35rem;margin:0 0 10px;}
+  .info .eyebrow{color:#FCE7B8;}
+  .info ul{margin:12px 0 0;padding-left:0;list-style:none;}
+  .info li{padding:9px 0;border-top:1px solid rgba(255,255,255,0.22);font-size:0.98rem;}
+  .info li:first-child{border-top:none;}
+  .info li b{font-family:"Space Mono",monospace;font-weight:700;color:#FCE7B8;}
+  .info a{color:#FCE7B8;}
+
+  .tip{
+    border-left:4px solid var(--kulta);
+    background:var(--kortti);
+    padding:16px 18px;border-radius:0 12px 12px 0;
+    font-size:0.98rem;margin:20px 0;
+  }
+  .tip b{font-family:"Bricolage Grotesque",sans-serif;}
+
+  /* kellot (aikaerolaatikko) */
+  .clocks{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+    font-family:"Space Mono",monospace;font-size:0.8rem;
+    background:var(--kortti);border:1px solid var(--reuna);
+    border-radius:12px;padding:12px 16px;margin:18px 0;letter-spacing:0.04em;
+  }
+  .clocks .pill{background:var(--syva);color:var(--kulta);padding:4px 10px;border-radius:30px;}
+
+  /* footer */
+  footer{background:var(--syva);color:var(--hiekka);padding:54px 0 60px;text-align:center;}
+  footer .big{
+    font-family:"Bricolage Grotesque",sans-serif;font-weight:800;
+    font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.02;margin:0 0 12px;
+  }
+  footer .sun{color:var(--kulta);}
+  footer p{color:#C9D6E0;max-width:40ch;margin:0 auto 4px;font-size:1rem;}
+  footer .mono{color:var(--meri);font-size:0.72rem;letter-spacing:0.2em;margin-top:26px;text-transform:uppercase;}
+
+  /* reveal-animaatio */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1;transform:none;}
+
+  @media (max-width:620px){
+    body{font-size:18px;}
+    .twoshot{grid-template-columns:1fr;}
+    .leg{grid-template-columns:74px 1fr;gap:12px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    .reveal{opacity:1;transform:none;transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Uusperhe-ekspeditio · 7 hengen retkikunta</div>
+    <h1 class="display">Meren yli<br><span class="sun">juhannukseksi</span><br><span class="sea">Tukholmaan</span></h1>
+    <p class="lede">Juna, laiva ja keskiyön aurinko. Joensuusta lähtee porukka, joka osaa pitää hauskaa — myös silloin kun hytti on koko perheen kokoinen.</p>
+    <div class="stamp"><span class="dot"></span> TO 18.6. → SU 21.6.2026 · SILJA SYMPHONY</div>
+  </div>
+  <figure class="hero-photo">
+    <img src="Vallaak_laiva.jpeg" alt="Perhe kannella merituulessa">
+    <figcaption>Edellinen reissu · merituuli ei armahda ketään</figcaption>
+  </figure>
+  <svg class="waves" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,20 C150,40 300,0 450,20 C600,40 750,0 900,20 C1050,40 1150,5 1200,18 L1200,0 L0,0 Z" fill="currentColor"/>
+  </svg>
+</header>
+
+<!-- ============ INTRO + RETKIKUNTA ============ -->
+<section class="intro">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Keitä laivaan astuu</div>
+      <h2 class="display">Retkikunta</h2>
+    </div>
+    <p class="reveal">Meidän uusperheessä reissataan mieluiten koko porukalla, ja tällä kertaa kohteena on klassikko: juhannusristeily Ruotsiin. Edellisestä Tukholman-reissusta on jo kolme vuotta, joten on aika näyttää näille nuorille taas, miltä Itämeren auringonlasku näyttää buffet-lautasen takaa.</p>
+    <p class="reveal">Mukana on seitsemän eri-ikäistä, eri suuntiin sojottavaa persoonaa — ja yksi yhteinen päämäärä: maksimaalinen määrä hauskaa per merimaili.</p>
+
+    <div class="crew">
+      <div class="member reveal"><div class="role">Kapteeni · navigaattori</div><div class="name">Vellu</div><div class="note">Vastaa aikatauluista, kuvista ja siitä että kukaan ei jää laiturille.</div></div>
+      <div class="member reveal"><div class="role">Perämies · logistiikka</div><div class="name">Enni</div><div class="note">Hoitaa sen mitä kapteeni luulee hoitavansa.</div></div>
+      <div class="member reveal"><div class="role">Vanhin · 17 v</div><div class="name">Veeti</div><div class="note">Buffetin pääkuluttaja ja peukku-pystyssä-osaston vastaava.</div></div>
+      <div class="member reveal"><div class="role">Toka · 16 v</div><div class="name">Max</div><div class="note">Lippis paikallaan, fiilis rento, energia loputon.</div></div>
+      <div class="member reveal"><div class="role">Kaksonen · 14 v</div><div class="name">Lila</div><div class="note">Toinen puolikas. Naurattaa muut, kuvautuu harvoin tahallaan.</div></div>
+      <div class="member reveal"><div class="role">Kaksonen · 14 v</div><div class="name">Elle</div><div class="note">Mekkokaksikon toinen puoli. Bingossa pelätty.</div></div>
+      <div class="member reveal"><div class="role">Nuorin · 13 v</div><div class="name">Vivian</div><div class="note">Jäätelöasiantuntija ja tax-free-shoppailun nouseva tähti.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REITTI ============ -->
+<section style="padding-top:0;">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Iso kuva</div>
+      <h2 class="display">Reitti</h2>
+    </div>
+    <div class="route reveal">
+      <svg viewBox="0 0 600 130" role="img" aria-label="Reitti: Joensuu, Helsinki, Tukholma ja takaisin">
+        <line x1="40" y1="48" x2="560" y2="48" stroke="#2E6F9E" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+        <!-- pisteet -->
+        <g font-family="Space Mono, monospace" fill="#F5ECD8">
+          <circle cx="40" cy="48" r="7" fill="#E6A92C"/>
+          <text x="40" y="78" font-size="13" text-anchor="middle">Joensuu</text>
+          <text x="40" y="96" font-size="9" fill="#9fb6c7" text-anchor="middle">juna</text>
+
+          <circle cx="200" cy="48" r="7" fill="#E1664B"/>
+          <text x="200" y="78" font-size="13" text-anchor="middle">Helsinki</text>
+          <text x="200" y="96" font-size="9" fill="#9fb6c7" text-anchor="middle">yö + laiva</text>
+
+          <circle cx="400" cy="48" r="9" fill="#F5ECD8" stroke="#E6A92C" stroke-width="3"/>
+          <text x="400" y="78" font-size="13" text-anchor="middle">Tukholma</text>
+          <text x="400" y="96" font-size="9" fill="#9fb6c7" text-anchor="middle">juhannus</text>
+
+          <circle cx="560" cy="48" r="7" fill="#6E8E4E"/>
+          <text x="560" y="78" font-size="13" text-anchor="middle">…ja kotiin</text>
+          <text x="560" y="96" font-size="9" fill="#9fb6c7" text-anchor="middle">paluu</text>
+        </g>
+        <!-- pikku laiva -->
+        <text x="300" y="34" font-size="20" text-anchor="middle">⛴</text>
+        <text x="300" y="20" font-size="20" text-anchor="middle">☀</text>
+      </svg>
+    </div>
+    <p class="reveal" style="margin-top:18px;">Neljä päivää, kaksi maata, yksi aikaero ja noin 1&nbsp;100 kilometriä rataa sekä merta. Tässä se menee päivä kerrallaan.</p>
+  </div>
+</section>
+
+<!-- ============ PÄIVÄT ============ -->
+<section style="padding-top:10px;">
+  <div class="wrap">
+
+    <!-- TORSTAI -->
+    <div class="day reveal">
+      <div class="day-tag">
+        <span class="day-num">PÄIVÄ 01</span>
+        <h3 class="display">Torstai 18.6.</h3>
+      </div>
+      <div class="place">Joensuu → Helsinki · raiteilla</div>
+      <div class="story">
+        <p>Reissu alkaa niin kuin kunnon seikkailun kuuluukin: junalaiturilta. Iltapäivällä Joensuun asemalta lähtee seitsemän hengen karavaani kohti etelää, ja seuraavat reilut neljä tuntia kuluvat maisemia katsellen, eväitä syöden ja siinä ikuisessa neuvottelussa siitä, kenen vuoro on istua ikkunapaikalla.</p>
+        <p>Illalla ollaan Helsingissä. Majapaikkana on Scandic Kaisaniemi aivan päärautatieaseman kupeessa — kaksi erillistä huonetta, jotta kaikki mahtuvat nukkumaan ja kapteenikin saa hetken hiljaisuutta. Loppuilta hengaillaan sen verran kuin junareissun jäljiltä jaksetaan.</p>
+      </div>
+      <div class="board">
+        <div class="board-top"><span>Lähtöselvitys · päivä 1</span><span class="blink">● Suomen aika</span></div>
+        <div class="leg"><div class="time mono">15:10</div><div class="what"><b>Juna lähtee Joensuusta</b><span>Joensuun rautatieasema. Ikkunapaikat jaettu (toivottavasti).</span></div></div>
+        <div class="leg"><div class="time mono">19:45</div><div class="what"><b>Saapuminen Helsinkiin</b><span>Helsingin päärautatieasema.</span></div></div>
+        <div class="leg"><div class="time mono">ilta</div><div class="what"><b>Hengailua &amp; yöpyminen</b><span>Scandic Kaisaniemi · kaksi erillistä huonetta.</span></div></div>
+      </div>
+    </div>
+
+    <!-- PERJANTAI -->
+    <div class="day reveal">
+      <div class="day-tag">
+        <span class="day-num">PÄIVÄ 02</span>
+        <h3 class="display">Perjantai 19.6.</h3>
+      </div>
+      <div class="place">Helsinki → meri · laivaan nousu</div>
+      <div class="story">
+        <p>Aamulla saa herätä omaan tahtiin ja kuitata hotelliaamiainen kunnolla — pohjat kannattaa laittaa kuntoon, sillä edessä on laivapäivä. Aamupäivä on vapaata: halukkaat voivat ottaa lautan Suomenlinnaan, kierrellä ja shoppailla keskustassa tai pistäytyä Superterassilla ihailemassa kattomaisemia.</p>
+        <p>Iltapäivällä suunnataan kohti Olympiaterminaalia, jossa odottaa reissun päätähti: <b>Silja Symphony</b>. Meillä on kaksi erillistä hyttiä (C-luokan sisähytit), eli tavarat sisään, kengät naulaan ja sitten tutkimaan laivaa. Kun keula kääntyy kohti Tukholmaa, alkaa se oikea risteilytunnelma.</p>
+        <p>Heti lähdön jälkeen on katettu buffet-illallinen Grande Buffetissa kannella 6. Kaksi tuntia aikaa, loputtomasti lautasia ja se klassinen perhehaaste: kuka uskaltaa maistaa kaikkea?</p>
+      </div>
+      <div class="board">
+        <div class="board-top"><span>Lähtöselvitys · päivä 2</span><span class="blink">● Suomen aika</span></div>
+        <div class="leg"><div class="time mono">aamu</div><div class="what"><b>Heräily &amp; hotelliaamiainen</b><span>Omaan tahtiin. Ei kiirettä.</span></div></div>
+        <div class="leg"><div class="time mono">10–15</div><div class="what"><b>Vapaata Helsingissä</b><span>Suomenlinna, keskustan kiertely, shoppailu, Superterassilla vierailu — oman maun mukaan.</span></div></div>
+        <div class="leg"><div class="time mono">15:30</div><div class="what"><b>Laivaan nousu</b><span>Silja Symphony · Olympiaterminaali · kaksi C-sisähyttiä.</span></div></div>
+        <div class="leg"><div class="time mono">16:45</div><div class="what"><b>Laiva lähtee satamasta</b><span>Keula kohti Tukholmaa.</span></div></div>
+        <div class="leg"><div class="time mono">16:45</div><div class="what"><b>Buffet-illallinen</b><span>Grande Buffet, kansi 6 · 2 h herkuttelua.</span></div></div>
+        <div class="leg"><div class="time mono">18:00→</div><div class="what"><b>Vapaata laivahengailua</b><span>Kannet, ohjelma, ehkä bingo. Ilta on nuorten.</span></div></div>
+      </div>
+      <div class="twoshot">
+        <figure><img src="IMG_0961.jpeg" alt="Reppuselässä kannella"></figure>
+        <figure><img src="IMG_0966.jpeg" alt="Hassuttelua kannella"></figure>
+      </div>
+      <figure class="shot">
+        <img src="IMG_0968.jpeg" alt="Tytöt buffet-pöydässä">
+        <figcaption>Arkisto · Grande Buffet hoituu rutiinilla</figcaption>
+      </figure>
+    </div>
+
+    <!-- LAUANTAI -->
+    <div class="day reveal">
+      <div class="day-tag">
+        <span class="day-num">PÄIVÄ 03</span>
+        <h3 class="display">Lauantai 20.6.</h3>
+      </div>
+      <div class="place">Tukholma · juhannuspäivä</div>
+      <div class="story">
+        <p>Tämä on reissun pääpäivä — ja samalla itse <b>juhannuspäivä</b> (ruotsalaisittain <i>midsommardagen</i>). Aamupala napataan Grande Buffetista jo varhain, ja sitten laiva liukuu Tukholman saaristoon. Maisemat tässä kohtaa kannattaa katsoa kannelta: kallioluodot, kesämökit ja Ruotsin lippuja niin pitkälle kuin silmä kantaa.</p>
+
+        <div class="clocks reveal">
+          <span class="pill">⏱ Aikaero</span>
+          <span>Suomi on tunnin Ruotsia edellä.</span>
+          <span>Klo&nbsp;11&nbsp;Suomessa = klo&nbsp;10&nbsp;Ruotsissa.</span>
+        </div>
+
+        <p>Laiva rantautuu Värtahamnenin satamaan, ja edessä on noin kuusi tuntia Tukholmaa. Koska kyseessä on juhannuspäivä, suunnataan sinne missä tunnelma on parhaimmillaan: julkisilla joko keskustan kautta tai suoraan <b>Djurgårdenille ja Skansenin</b> ulkoilmamuseoon, jossa juhannusta vietetään perinteikkäästi.</p>
+      </div>
+
+      <figure class="shot">
+        <img src="IMG_0997.jpeg" alt="Perheselfie Tukholman vanhassakaupungissa">
+        <figcaption>Arkisto · Gamla Stan, koko porukka kasassa</figcaption>
+      </figure>
+
+      <div class="info reveal">
+        <div class="eyebrow">Skansen · juhannuspäivä 20.6.</div>
+        <h4>Mitä Skansenissa tapahtuu</h4>
+        <p style="color:#eaf2f7;margin-bottom:4px;">Skansen on auki <b style="color:#FCE7B8;">10–22</b>, ja juhannuspäivänäkin ohjelmaa riittää. Juhannussalko on jo pystytetty (se nostetaan ennen aukeamista), joten päästään suoraan tanssimaan sen ympäri.</p>
+        <ul>
+          <li><b>13:00 &amp; 15:00</b> — Tanssit ja leikit juhannussalon ympärillä, Skansenin kansantanssijat ja pelimannit (Tingsvallen)</li>
+          <li><b>14:00 &amp; 15:30</b> — Juhannuskonsertti Seglora-kirkossa (sisältyy lippuun)</li>
+          <li><b>11–17</b> — Juhannusmarkkinat, kaikenlaista myytävää</li>
+          <li><b>16:00</b> — Pelimannimusiikkia lammen rannalla (Motjärn)</li>
+          <li><b>11–15</b> — "Viisas vaimo" kertoo taikaolennoista (Kyrkhult)</li>
+        </ul>
+        <p style="color:#eaf2f7;margin:14px 0 0;font-size:0.9rem;">Lisätiedot: <a href="https://www.skansen.se/en/see-and-do/holidays-and-traditions/midsummer-tradition/midsummer-at-skansen/">skansen.se → Midsummer</a></p>
+      </div>
+
+      <div class="tip reveal">
+        <b>Pieni totuus juhannuksesta:</b> isoin sesonki on itse asiassa juhannusaattona (perjantai 19.6.), jolloin salko nostetaan ja koko Ruotsi tanssii. Me ollaan silloin vielä Helsingissä — mutta ei hätää, lauantain juhannuspäivänä Skansenissa riittää salkotanssia, markkinaa ja konserttia ihan kylliksi.
+      </div>
+
+      <div class="tip reveal">
+        <b>Kaupat kiinni — ja se on ok:</b> juhannuspäivä on Ruotsissa punainen päivä, joten keskustan kaupat ja ostarit ovat pääosin kiinni (esim. Gallerian-ostari on suljettu koko päivän). Shoppailu ei siis ole päivän juttu — onneksi Djurgårdenilla, Skansenissa ja saaristomaisemissa on kaikki mitä tarvitaan. Tax-free-himo kannattaa säästää laivan myymälään.
+      </div>
+
+      <figure class="shot">
+        <img src="IMG_1008.jpeg" alt="Lapset jättijäätelötötterön vieressä Tukholmassa">
+        <figcaption>Arkisto · pakollinen jäätelöpysähdys hoidettu</figcaption>
+      </figure>
+
+      <div class="story">
+        <p>Iltapäivällä on käännyttävä takaisin: laivalla pitää olla viimeistään <b>klo 16.00 Ruotsin aikaa</b>. Matka Skansenilta Värtahamneniin on lyhyt, joten ehditään hyvin, kunhan ei jäädä viimeiseen salkotanssiin koukkuun.</p>
+        <p>Kun Symphony irtoaa laiturista, on taas buffetin aika — toinen kierros Grande Buffetissa, eikä kukaan väitä etteikö maistuisi. Loppuilta on jälleen vapaata: kansille, ohjelmaan, ja kenties uudestaan bingoon.</p>
+      </div>
+
+      <div class="board">
+        <div class="board-top"><span>Lähtöselvitys · päivä 3</span><span class="blink">● Suomi / Ruotsi</span></div>
+        <div class="leg"><div class="time mono">07:30<small>SUOMI · 06:30 RUOTSI</small></div><div class="what"><b>Aamiainen</b><span>Grande Buffet, kansi 6. Varhainen mutta sen arvoinen.</span></div></div>
+        <div class="leg"><div class="time mono">11:00<small>SUOMI · 10:00 RUOTSI</small></div><div class="what"><b>Laiva saapuu Tukholmaan</b><span>Värtahamnenin satama.</span></div></div>
+        <div class="leg"><div class="time mono">päivä</div><div class="what"><b>Päivä Tukholmassa</b><span>Julkisilla Djurgårdenille &amp; Skanseniin · juhannustunnelmaa.</span></div></div>
+        <div class="leg"><div class="time mono">16:00<small>RUOTSIN AIKA</small></div><div class="what"><b>Takaisin laivalla</b><span>Värtahamnen · viimeistään tähän mennessä!</span></div></div>
+        <div class="leg"><div class="time mono">16:30<small>RUOTSIN AIKA</small></div><div class="what"><b>Laiva lähtee kohti Helsinkiä</b></div></div>
+        <div class="leg"><div class="time mono">16:45<small>RUOTSIN AIKA</small></div><div class="what"><b>Buffet-illallinen</b><span>Grande Buffet, kansi 6 · 2 h vielä kerran.</span></div></div>
+        <div class="leg"><div class="time mono">18:00→</div><div class="what"><b>Vapaata laivahengailua</b><span>Viimeinen ilta merellä.</span></div></div>
+      </div>
+
+      <div class="twoshot">
+        <figure><img src="IMG_1024.jpeg" alt="Tyttöjä riemuitsemassa laivan baarissa"></figure>
+        <figure><img src="IMG_1047.jpeg" alt="Lapset pöydässä suklaa ja lahjapussi"></figure>
+      </div>
+    </div>
+
+    <!-- SUNNUNTAI -->
+    <div class="day reveal">
+      <div class="day-tag">
+        <span class="day-num">PÄIVÄ 04</span>
+        <h3 class="display">Sunnuntai 21.6.</h3>
+      </div>
+      <div class="place">Meri → Helsinki → Joensuu · kotimatka</div>
+      <div class="story">
+        <p>Viimeinen aamiainen Grande Buffetissa, viimeinen merituuli kannella — ja sitten Symphony liukuu takaisin Helsingin Olympiaterminaaliin. Tavarat kasaan, kaikki seitsemän mukaan ja kohti rautatieasemaa.</p>
+        <p>Iltapäivän juna vie kotiin kohti Joensuuta, ja loppuillasta ollaan taas kotipihassa — yhtä yhteistä reissua ja kasa muistoja rikkaampana. Aika hyvä saldo neljälle päivälle.</p>
+      </div>
+      <div class="board">
+        <div class="board-top"><span>Lähtöselvitys · päivä 4</span><span class="blink">● Suomen aika</span></div>
+        <div class="leg"><div class="time mono">07:00</div><div class="what"><b>Aamiainen</b><span>Grande Buffet, kansi 6. Viimeinen kierros.</span></div></div>
+        <div class="leg"><div class="time mono">10:30</div><div class="what"><b>Laiva saapuu Helsinkiin</b><span>Olympiaterminaali.</span></div></div>
+        <div class="leg"><div class="time mono">13:14</div><div class="what"><b>Juna kohti Joensuuta</b><span>Helsingin rautatieasema.</span></div></div>
+        <div class="leg"><div class="time mono">17:51</div><div class="what"><b>Perillä Joensuussa</b><span>Kotona. Reissu pakettiin.</span></div></div>
+      </div>
+      <figure class="shot">
+        <img src="IMG_0978.jpeg" alt="Veeti ja tytöt kannella">
+        <figcaption>Arkisto · merituulta ja hyvää meininkiä</figcaption>
+      </figure>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ HYVÄ TIETÄÄ ============ -->
+<section style="padding-top:0;">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Pikkuprintti</div>
+      <h2 class="display">Hyvä tietää</h2>
+    </div>
+    <div class="info reveal" style="background:var(--syva);">
+      <ul>
+        <li><b>HYTIT</b> — Kaksi erillistä C-luokan sisähyttiä Symphonyssä. Ei ikkunaa, mutta kuka sitä hytissä päivisin makaa.</li>
+        <li><b>HOTELLI</b> — Scandic Kaisaniemi, kaksi erillistä huonetta, päärautatieaseman vieressä (to–pe).</li>
+        <li><b>AIKAERO</b> — Suomi on tuntia Ruotsia edellä. Lauantaina kannattaa pitää molemmat kellot mielessä — etenkin se 16:00 Ruotsin aikaa, johon mennessä on oltava laivalla.</li>
+        <li><b>RUOKA</b> — Buffet neljästi: pe illallinen, la aamiainen, la illallinen ja su aamiainen. Kaikki Grande Buffetissa, kansi 6.</li>
+        <li><b>JUHANNUS</b> — Tukholmassa kaupat pääosin kiinni la 20.6. Skansen auki 10–22.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <p class="eyebrow" style="color:var(--kulta);">18.–21.6.2026</p>
+    <p class="big display">Nähdään <span class="sun">kannella</span>.</p>
+    <p>Seitsemän hassua, yksi laiva, loputtomasti buffetia. Tällä reseptillä ei voi mennä pieleen.</p>
+    <p class="mono">Joensuu · Helsinki · Tukholma · Silja Symphony</p>
+  </div>
+</footer>
+
+<script>
+  // pehmeä reveal kun elementit tulevat näkyviin
+  (function(){
+    var els = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){
+      els.forEach(function(e){e.classList.add('in');});
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {threshold:0.12, rootMargin:'0px 0px -40px 0px'});
+    els.forEach(function(e){ io.observe(e); });
+  })();
+</script>
+</body>
+</html>

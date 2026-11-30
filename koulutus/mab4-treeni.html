@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MAB4.2 treeni: lineaarinen ja eksponentiaalinen malli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F7FC; --grid:#DFE9F6; --surface:#FFFFFF; --ink:#16233F; --soft:#4A5878; --line:#C9D6E8;
+  --lin:#1859C9; --lin-bg:#E7F0FF; --exp:#C4245E; --exp-bg:#FFE9F1;
+  --ok:#1E7B3A; --ok-bg:#E3F5E8; --bad:#A84008; --bad-bg:#FFEFE2; --mark:#FFE889; --mark-ink:#16233F;
+  --display:"Bricolage Grotesque","Trebuchet MS",Verdana,sans-serif;
+  --body:"Atkinson Hyperlegible",Verdana,"Segoe UI",sans-serif;
+  --math:"STIX Two Text","Cambria Math",Cambria,Georgia,serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#18261F; --grid:#203229; --surface:#1F3028; --ink:#EEF3EC; --soft:#B7C6BB; --line:#3A5045;
+    --lin:#8FC2FF; --lin-bg:#1D3550; --exp:#FF9DBB; --exp-bg:#4A2434;
+    --ok:#8EE0A4; --ok-bg:#1E4029; --bad:#FFB98A; --bad-bg:#4A2E1C; --mark:#6B5A12; --mark-ink:#FFF6CF;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#18261F; --grid:#203229; --surface:#1F3028; --ink:#EEF3EC; --soft:#B7C6BB; --line:#3A5045;
+  --lin:#8FC2FF; --lin-bg:#1D3550; --exp:#FF9DBB; --exp-bg:#4A2434;
+  --ok:#8EE0A4; --ok-bg:#1E4029; --bad:#FFB98A; --bad-bg:#4A2E1C; --mark:#6B5A12; --mark-ink:#FFF6CF;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px); scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  margin:0; color:var(--ink); font-family:var(--body); font-size:1.0625rem; line-height:1.6;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+
+/* navigointi */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:2px solid var(--ink)}
+.nav-in{max-width:60rem;margin:0 auto;display:flex;gap:.25rem;overflow-x:auto;padding:.4rem .75rem;align-items:center}
+.nav button{font:inherit;font-size:.9rem;white-space:nowrap;background:none;border:0;color:var(--ink);padding:.4rem .6rem;border-radius:6px;cursor:pointer}
+.nav button:hover{background:var(--bg)}
+.nav .cnt{color:var(--soft);font-size:.8rem;margin-left:.3rem}
+.nav .done .cnt{color:var(--ok);font-weight:700}
+
+main{max-width:46rem;margin:0 auto;padding:0 1rem 5rem}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1.5rem 1.4rem;margin:1.6rem 0}
+@media (min-width:700px){.sheet{padding:2.2rem 2.6rem}}
+
+h1,h2,h3{font-family:var(--display);line-height:1.12;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(2.3rem,8vw,4.2rem);font-weight:700;margin:2.2rem 0 .8rem}
+h2{font-size:clamp(1.7rem,5vw,2.4rem);font-weight:700;margin-bottom:.9rem}
+h3{font-size:1.3rem;font-weight:700;margin:2.2rem 0 .6rem}
+p{margin:.75rem 0;max-width:38rem}
+ul,ol{max-width:38rem;padding-left:1.3rem}
+li{margin:.35rem 0}
+.lede{font-size:1.2rem;color:var(--soft);max-width:34rem}
+.t-lin{color:var(--lin)} .t-exp{color:var(--exp)}
+.spine-lin{border-left:8px solid var(--lin)} .spine-exp{border-left:8px solid var(--exp)} .spine-ink{border-left:8px solid var(--ink)}
+mark{background:var(--mark);color:var(--mark-ink);padding:0 .2em;border-radius:2px}
+
+/* kaavat */
+.f,.fx{font-family:var(--math);font-size:1.12em;white-space:nowrap}
+.f i,.fx i{font-style:italic}
+.f sup,.fx sup{font-size:.72em;line-height:0}
+.F{font-family:var(--math);font-size:1.75rem;margin:1rem 0;padding:.7rem 1rem;border-radius:4px;display:inline-block}
+.F.lin{background:var(--lin-bg);color:var(--lin)} .F.exp{background:var(--exp-bg);color:var(--exp)}
+.F i{font-style:italic} .F sup{font-size:.7em}
+.calc{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95em;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.05em .4em;white-space:nowrap}
+
+/* taulukot */
+.tw{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;min-width:100%;font-size:1rem}
+th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-weight:700;border-bottom:2px solid var(--ink)}
+
+/* askelrivi */
+.steps{display:flex;align-items:flex-end;overflow-x:auto;margin:1rem 0;padding-bottom:.4rem}
+.steps .cell{text-align:center;min-width:4.4rem}
+.steps .cell small{display:block;color:var(--soft);font-size:.8rem}
+.steps .cell b{display:block;border:2px solid var(--ink);border-radius:4px;padding:.35rem .4rem;font-family:var(--math);font-size:1.1rem;font-weight:600;background:var(--surface)}
+.steps .op{align-self:center;font-family:var(--math);font-weight:600;padding:.1rem .45rem;margin:1rem .2rem 0;border-radius:999px;white-space:nowrap;font-size:.95rem}
+.steps.lin .op{background:var(--lin-bg);color:var(--lin)} .steps.exp .op{background:var(--exp-bg);color:var(--exp)}
+
+/* kuvaajat ja säätimet */
+.plot{margin:1rem 0 .4rem;max-width:100%}
+.plot svg{display:block;max-width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:4px}
+.plot .g{stroke:var(--grid);stroke-width:1}
+.plot .ax{stroke:var(--ink);stroke-width:1.5}
+.plot text{font-family:var(--body);font-size:12px;fill:var(--soft)}
+.plot text.lab{fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.plot .s{fill:none;stroke-width:3;stroke-linecap:round}
+.c-lin{stroke:var(--lin)} .c-exp{stroke:var(--exp)} .c-ink{stroke:var(--ink)} .c-soft{stroke:var(--soft)}
+.f-lin{fill:var(--lin)} .f-exp{fill:var(--exp)} .f-ink{fill:var(--ink)} .f-soft{fill:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.9rem;color:var(--soft);margin:.3rem 0 1rem}
+.legend span::before{content:"";display:inline-block;width:1.4rem;height:0;border-top:3px solid currentColor;vertical-align:middle;margin-right:.4rem}
+.legend .dash::before{border-top-style:dashed}
+.legend .l-lin{color:var(--lin)} .legend .l-exp{color:var(--exp)} .legend .l-ink{color:var(--ink)} .legend .l-soft{color:var(--soft)}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:.3rem .8rem;align-items:center;margin:.8rem 0;max-width:34rem}
+.ctl label{font-weight:700}
+.ctl output{font-family:var(--math);font-size:1.1rem;min-width:4.5rem;text-align:right}
+input[type=range]{width:100%;accent-color:var(--ink);height:2rem}
+.readout{background:var(--bg);border-radius:4px;padding:.7rem .9rem;margin:.6rem 0;max-width:38rem}
+.widget{border-top:2px solid var(--ink);margin-top:1.6rem;padding-top:.4rem}
+.widget>h3{margin-top:.8rem}
+
+/* tehtävät */
+.task{border:2px solid var(--ink);border-radius:4px;margin:1.8rem 0;background:var(--surface)}
+.task>header{padding:.8rem 1rem;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:1rem;align-items:baseline;flex-wrap:wrap}
+.task>header h3{margin:0;font-size:1.15rem}
+.task .state{font-size:.85rem;color:var(--soft)}
+.task.t-done .state{color:var(--ok);font-weight:700}
+.task .prompt{padding:.6rem 1rem 0}
+.part{padding:.9rem 1rem 1.1rem;border-top:1px dashed var(--line)}
+.part:first-of-type{border-top:0}
+.part .q{font-weight:700;margin-bottom:.5rem}
+.ans{display:flex;flex-wrap:wrap;gap:.5rem .4rem;align-items:center;margin:.5rem 0 .8rem}
+.ans .fld{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
+.ans input[type=text]{font:inherit;font-family:var(--math);font-size:1.15rem;width:6.5rem;padding:.4rem .5rem;border:2px solid var(--soft);border-radius:4px;background:var(--surface);color:var(--ink)}
+.ans input.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.ans input.right{border-color:var(--ok);background:var(--ok-bg)}
+.choices{display:grid;gap:.4rem;margin:.5rem 0 .8rem}
+.choices label{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem .7rem;border:2px solid var(--line);border-radius:4px;cursor:pointer}
+.choices input{margin-top:.35rem;accent-color:var(--ink)}
+.choices label:has(input:checked){border-color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button.b{font:inherit;font-weight:700;padding:.5rem .95rem;border-radius:4px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
+button.b.pri{background:var(--ink);color:var(--surface)}
+button.b:disabled{border-style:dashed;border-color:var(--soft);color:var(--soft);cursor:not-allowed}
+button:focus-visible,input:focus-visible,.choices label:focus-within{outline:3px solid var(--exp);outline-offset:2px}
+.lock{font-size:.85rem;color:var(--soft);flex-basis:100%}
+.fb{margin-top:.7rem;padding:.55rem .8rem;border-radius:4px;font-weight:700}
+.fb:empty{display:none}
+.fb.good{background:var(--ok-bg);color:var(--ok)} .fb.no{background:var(--bad-bg);color:var(--bad)}
+.fb span{font-weight:400;display:block;color:var(--ink)}
+.hint,.sol{margin-top:.8rem;padding:.8rem 1rem;border-radius:4px}
+.hint{background:var(--mark);color:var(--mark-ink)}
+.sol{background:var(--bg);border-left:4px solid var(--ink)}
+.hint p:first-child,.sol p:first-child{margin-top:0}
+.sol ol{padding-left:1.2rem}
+.sol .res{font-weight:700}
+
+.score{font-family:var(--display);font-size:1.3rem;font-weight:700;padding:.7rem 1rem;border:2px solid var(--ink);border-radius:4px;display:inline-block;margin:.5rem 0}
+.check-list{list-style:none;padding:0}
+.check-list label{display:flex;gap:.7rem;align-items:flex-start;padding:.45rem 0;cursor:pointer}
+.check-list input{width:1.2rem;height:1.2rem;margin-top:.25rem;accent-color:var(--ok);flex:none}
+.check-list input:checked+span{color:var(--soft)}
+footer{color:var(--soft);font-size:.9rem;margin-top:2rem}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Osiot"><div class="nav-in" id="nav"></div></nav>
+
+<main>
+
+<section id="alku">
+  <h1>Sama <span class="t-lin">määrä</span> vai sama <span class="t-exp">prosentti</span>?</h1>
+  <p class="lede">MAB4.2 treeni. Koko kurssin ydin on tässä yhdessä kysymyksessä: kasvaako jokin joka askeleella saman määrän vai saman prosentin verran.</p>
+
+  <div class="sheet">
+    <p>Alla on kaksi säästötiliä. Kummallakin on aluksi 200 €. <b class="t-lin">Sininen</b> kasvaa 30 € joka vuosi. <b class="t-exp">Punainen</b> kasvaa 15 % joka vuosi. Ensimmäisenä vuonna ne kasvavat täsmälleen saman verran. Vedä liukua ja katso, mitä tapahtuu myöhemmin.</p>
+    <div class="ctl"><label for="h-t">Vuosia</label><input type="range" id="h-t" min="3" max="30" step="1" value="6"><output id="h-o"></output></div>
+    <div class="plot" id="h-plot"></div>
+    <div class="readout" id="h-read"></div>
+    <p>Tässä näkyy koko asian ydin. Sininen on <b>lineaarinen malli</b>: suora viiva, tasainen tahti. Punainen on <b>eksponentiaalinen malli</b>: käyrä, joka jyrkkenee, koska 15 % lasketaan joka vuosi isommasta summasta. Värit pysyvät samoina koko sivun ajan.</p>
+  </div>
+
+  <div class="sheet">
+    <h2>Näin treenaat</h2>
+    <p>Aikaa on kaksi päivää, joten ei kannata kiirehtiä. Tärkeintä on, että ymmärrät, miksi lasku tehdään niin kuin tehdään.</p>
+    <div class="tw"><table>
+      <tr><th>Milloin</th><th>Mitä</th><th>Arvio</th></tr>
+      <tr><td>Tänään</td><td>Osa 1 ja Osa 2: teoria, säätimet ja mallilaskut</td><td>60–75 min</td></tr>
+      <tr><td>Tänään</td><td>Testi 1</td><td>15 min</td></tr>
+      <tr><td>Huomenna</td><td>Osa 3 ja niiden mallilaskujen kertaus, joissa tuli virheitä</td><td>20 min</td></tr>
+      <tr><td>Huomenna</td><td>Testi 2 ja muistilista</td><td>30–40 min</td></tr>
+    </table></div>
+    <ol>
+      <li><b>Laske paperilla.</b> Ota kynä, ruutupaperi ja laskin. Kirjoita malli näkyviin ennen kuin sijoitat lukuja.</li>
+      <li><b>Vastaa ennen kuin katsot.</b> Ratkaisu aukeaa vasta, kun olet tarkistanut oman vastauksesi vähintään kerran. Vihjeen saa auki milloin vain.</li>
+      <li><b>Väärä vastaus on hyödyllinen.</b> Sivu kertoo usein, mikä meni vikaan. Korjaa ja yritä uudelleen ennen ratkaisun avaamista.</li>
+      <li><b>Lue ratkaisu, vaikka vastasit oikein.</b> Kokeessa pisteet tulevat välivaiheista ja sanallisesta vastauksesta.</li>
+    </ol>
+    <p>Desimaalit voi kirjoittaa pilkulla tai pisteellä. Vastauksesi tallentuvat tälle laitteelle, joten voit jatkaa huomenna samasta kohdasta.</p>
+  </div>
+</section>
+
+<!-- ============ OSA 1 ============ -->
+<section id="lineaarinen" class="sheet spine-lin">
+  <h2 class="t-lin">Osa 1: Lineaarinen malli</h2>
+
+  <h3>Mistä on kyse</h3>
+  <p>Lineaarinen malli sopii tilanteeseen, jossa jokin kasvaa tai pienenee <mark>joka askeleella saman määrän</mark>. Askel voi olla viikko, kilometri, tunti tai mikä tahansa yksikkö.</p>
+  <p>Esimerkki: säästät uuteen puhelimeen. Tilillä on jo 40 €, ja laitat sinne 15 € joka viikko.</p>
+  <div class="steps lin" data-vals="40|55|70|85|100" data-op="+15" data-x="viikko"></div>
+  <p>Koko tilanteen kertoo kaksi lukua: <b>aloitussumma 40</b> ja <b>viikkomuutos 15</b>. Neljän viikon jälkeen rahaa on <span class="fx">40 + 4*15 = 100</span>. Samalla tavalla minkä tahansa viikkomäärän <span class="fx">x</span> jälkeen rahaa on <span class="fx">40 + x*15</span>. Kun tämä kirjoitetaan tavalliseen järjestykseen, saadaan malli:</p>
+  <div class="F lin"><i>y</i> = 15<i>x</i> + 40</div>
+
+  <h3>Yleinen muoto</h3>
+  <div class="F lin"><i>y</i> = <i>kx</i> + <i>b</i></div>
+  <ul>
+    <li><b><span class="fx">k</span> on muutosnopeus</b> eli kulmakerroin. Se kertoo, paljonko <span class="fx">y</span> muuttuu, kun <span class="fx">x</span> kasvaa yhdellä. Yksikkö on aina muotoa ”jotain per jotain”: €/viikko, cm/h, €/km. Jos suure pienenee, <span class="fx">k</span> on negatiivinen.</li>
+    <li><b><span class="fx">b</span> on alkuarvo.</b> Se on <span class="fx">y</span>:n arvo silloin, kun <span class="fx">x = 0</span>. Kuvaajassa se on kohta, jossa suora leikkaa pystyakselin.</li>
+  </ul>
+
+  <div class="widget">
+    <h3>Kokeile: mitä k ja b tekevät</h3>
+    <div class="ctl"><label for="l-k">k</label><input type="range" id="l-k" min="-4" max="4" step="0.5" value="2"><output id="l-ko"></output></div>
+    <div class="ctl"><label for="l-b">b</label><input type="range" id="l-b" min="0" max="30" step="1" value="5"><output id="l-bo"></output></div>
+    <div class="plot" id="l-plot"></div>
+    <div class="readout" id="l-read"></div>
+    <p>Kokeile nämä kolme asiaa:</p>
+    <ol>
+      <li>Aseta <span class="fx">k = 0</span>. Suora on vaakasuora, koska mikään ei muutu.</li>
+      <li>Vedä <span class="fx">k</span> negatiiviseksi. Suora laskee: suure pienenee joka askeleella.</li>
+      <li>Muuta vain <span class="fx">b</span>:tä. Suora siirtyy ylös tai alas, mutta kaltevuus pysyy samana.</li>
+    </ol>
+    <p>Pieni porras kuvaajassa näyttää kulmakertoimen: yksi askel oikealle, <span class="fx">k</span> askelta ylös tai alas.</p>
+  </div>
+
+  <h3>Malli kahdesta pisteestä</h3>
+  <p>Usein tehtävässä ei kerrota suoraan muutosnopeutta eikä alkuarvoa, vaan annetaan kaksi havaintoa. Silloin edetään aina samassa järjestyksessä. Esimerkkinä pisteet (1, 3) ja (5, 11).</p>
+  <div class="plot" id="l-two"></div>
+  <ol>
+    <li><b>Laske kulmakerroin.</b> Kuinka paljon <span class="fx">y</span> muuttui, jaettuna sillä, kuinka paljon <span class="fx">x</span> muuttui:
+      <div class="F lin"><i>k</i> = <span style="font-size:.8em">(<i>y</i><sub>2</sub> − <i>y</i><sub>1</sub>) / (<i>x</i><sub>2</sub> − <i>x</i><sub>1</sub>)</span></div>
+      Tässä <span class="fx">k = (11 - 3) / (5 - 1) = 8 / 4 = 2</span>. Pidä järjestys samana ylhäällä ja alhaalla: jos aloitat ylhäällä jälkimmäisestä pisteestä, aloita siitä myös alhaalla.</li>
+    <li><b>Ratkaise alkuarvo.</b> Sijoita jompikumpi piste malliin <span class="fx">y = 2x + b</span>. Pisteellä (1, 3): <span class="fx">3 = 2*1 + b</span>, josta <span class="fx">b = 1</span>.</li>
+    <li><b>Kirjoita malli ja tarkista.</b> Malli on <span class="fx">y = 2x + 1</span>. Tarkistus toisella pisteellä: <span class="fx">2*5 + 1 = 11</span>. Täsmää.</li>
+  </ol>
+
+  <h3>Mallilla laskeminen: kaksi suuntaa</h3>
+  <div class="tw"><table>
+    <tr><th>Tiedät</th><th>Kysytään</th><th>Tee näin</th></tr>
+    <tr><td><span class="fx">x</span> (aika, matka)</td><td><span class="fx">y</span> (hinta, määrä)</td><td>Sijoita <span class="fx">x</span> malliin ja laske.</td></tr>
+    <tr><td><span class="fx">y</span> (hinta, määrä)</td><td><span class="fx">x</span> (”milloin”, ”kuinka pitkälle”)</td><td>Merkitse malli yhtä suureksi kuin <span class="fx">y</span> ja ratkaise yhtälö.</td></tr>
+  </table></div>
+  <p>Esimerkki jälkimmäisestä: milloin puhelintilillä on 250 €? Ratkaistaan <span class="fx">15x + 40 = 250</span>. Vähennetään ensin 40 molemmilta puolilta: <span class="fx">15x = 210</span>. Jaetaan sitten 15:llä: <span class="fx">x = 14</span>. Vastaus: 14 viikon kuluttua.</p>
+
+  <div data-task="ml1"></div>
+  <div data-task="ml2"></div>
+</section>
+
+<!-- ============ OSA 2 ============ -->
+<section id="eksponentiaalinen" class="sheet spine-exp">
+  <h2 class="t-exp">Osa 2: Eksponentiaalinen malli</h2>
+
+  <h3>Mistä on kyse</h3>
+  <p>Eksponentiaalinen malli sopii tilanteeseen, jossa jokin kasvaa tai pienenee <mark>joka askeleella saman prosentin</mark>. Tyypillisiä ovat korko, väkiluvun kasvu, bakteerit, auton arvon lasku ja lääkeaineen poistuminen elimistöstä.</p>
+  <p>Esimerkki: tilillä on 1 000 € ja korko on 10 % vuodessa.</p>
+  <div class="steps exp" data-vals="1 000|1 100|1 210|1 331|1 464,10" data-op="· 1,10" data-x="vuosi"></div>
+  <p>Katso, paljonko summa kasvaa euroina: ensin 100 €, sitten 110 €, sitten 121 € ja lopuksi 133,10 €. Prosentti pysyy samana, mutta eurot kasvavat, koska 10 % lasketaan aina edellisen vuoden summasta, joka on jo kasvanut. Tämän takia kuvaaja on jyrkkenevä käyrä eikä suora.</p>
+
+  <h3>Prosentista muutoskertoimeksi</h3>
+  <p>Kun summa kasvaa 10 %, uusi summa on 100 % + 10 % = 110 % vanhasta. Desimaalilukuna 110 % on 1,10. Siksi kasvu lasketaan kertomalla luvulla 1,10. Tätä lukua sanotaan <b>muutoskertoimeksi</b> ja sitä merkitään kirjaimella <span class="fx">q</span>.</p>
+  <p>Vähenemisessä ajatus on sama: jos arvo laskee 15 %, jäljelle jää 100 % − 15 % = 85 % eli kerroin on 0,85. Muutoskerroin kertoo siis aina, <mark>kuinka suuri osa on jäljellä tai koossa askeleen jälkeen</mark>.</p>
+  <div class="widget">
+    <h3>Kokeile: prosentti ja muutoskerroin</h3>
+    <div class="ctl"><label for="p-p">Muutos</label><input type="range" id="p-p" min="-90" max="150" step="1" value="10"><output id="p-o"></output></div>
+    <div class="readout" id="p-read"></div>
+  </div>
+  <div class="tw"><table>
+    <tr><th>Muutos</th><th>Ajattele näin</th><th>Muutoskerroin <span class="fx">q</span></th></tr>
+    <tr><td>kasvaa 5 %</td><td>100 % + 5 % = 105 %</td><td>1,05</td></tr>
+    <tr><td>kasvaa 0,8 %</td><td>100 % + 0,8 % = 100,8 %</td><td>1,008</td></tr>
+    <tr><td>kasvaa 120 %</td><td>100 % + 120 % = 220 %</td><td>2,20</td></tr>
+    <tr><td>vähenee 12 %</td><td>100 % − 12 % = 88 %</td><td>0,88</td></tr>
+    <tr><td>vähenee 3,5 %</td><td>100 % − 3,5 % = 96,5 %</td><td>0,965</td></tr>
+    <tr><td>kaksinkertaistuu</td><td>200 %</td><td>2</td></tr>
+    <tr><td>puolittuu</td><td>50 %</td><td>0,5</td></tr>
+  </table></div>
+  <p>Toiseen suuntaan: jos <span class="fx">q = 1,032</span>, kasvu on 3,2 %. Jos <span class="fx">q = 0,94</span>, vähennys on 6 %, koska 1 − 0,94 = 0,06.</p>
+
+  <h3>Yleinen muoto</h3>
+  <p>Kolmen vuoden jälkeen tilillä on <span class="fx">1000 * 1,10 * 1,10 * 1,10</span>. Sama luku kerrotaan monta kertaa, ja se on potenssi: <span class="fx">1000 * 1,10^3</span>. Kun vuosia on <span class="fx">x</span>, saadaan malli:</p>
+  <div class="F exp"><i>y</i> = <i>a</i> · <i>q</i><sup><i>x</i></sup></div>
+  <ul>
+    <li><b><span class="fx">a</span> on alkuarvo</b>: arvo hetkellä <span class="fx">x = 0</span>.</li>
+    <li><b><span class="fx">q</span> on muutoskerroin</b>: luku, jolla arvo kerrotaan joka askeleella. Jos <span class="fx">q</span> on yli 1, suure kasvaa. Jos <span class="fx">q</span> on 0:n ja 1:n välissä, suure vähenee.</li>
+    <li><b><span class="fx">x</span> on askelten määrä</b>: vuodet, tunnit tai viikot. Yksikön pitää olla sama kuin prosentissa. Jos kasvu on 4 % <i>vuodessa</i>, <span class="fx">x</span> on vuosia.</li>
+  </ul>
+
+  <div class="widget">
+    <h3>Kokeile: mitä a ja q tekevät</h3>
+    <div class="ctl"><label for="e-a">a</label><input type="range" id="e-a" min="20" max="200" step="10" value="100"><output id="e-ao"></output></div>
+    <div class="ctl"><label for="e-p">Muutos</label><input type="range" id="e-p" min="-30" max="30" step="1" value="10"><output id="e-po"></output></div>
+    <div class="plot" id="e-plot"></div>
+    <div class="readout" id="e-read"></div>
+    <p>Kokeile: vedä muutos negatiiviseksi. Käyrä laskee ensin nopeasti ja sitten yhä hitaammin, mutta ei koskaan mene nollaan, koska jäljellä olevasta otetaan aina vain osa pois.</p>
+  </div>
+
+  <h3>Kolme kysymystä, joita kokeessa kysytään</h3>
+  <div class="tw"><table>
+    <tr><th>Kysymys</th><th>Tuntematon</th><th>Keino</th></tr>
+    <tr><td>”Paljonko on 10 vuoden kuluttua?”</td><td><span class="fx">y</span></td><td>Sijoita <span class="fx">x</span> ja laske.</td></tr>
+    <tr><td>”Milloin arvo on 4 000?”</td><td><span class="fx">x</span>, joka on eksponentissa</td><td>Eksponenttiyhtälö: <b>logaritmi</b>.</td></tr>
+    <tr><td>”Kuinka monta prosenttia vuodessa?”</td><td><span class="fx">q</span>, joka on kantalukuna</td><td>Potenssiyhtälö: <b>juuri</b>.</td></tr>
+  </table></div>
+
+  <h3>”Milloin?” ja logaritmi</h3>
+  <p>Tilillä on 2 500 € ja se kasvaa 4 % vuodessa. Milloin tilillä on 4 000 €? Yhtälö on <span class="fx">2500 * 1,04^x = 4000</span>.</p>
+  <p><b>Vaihe 1: jaa alkuarvolla.</b> Potenssin pitää jäädä yksin vasemmalle puolelle: <span class="fx">1,04^x = 4000 / 2500 = 1,6</span>. Tämä kertoo, että summan pitää kasvaa 1,6-kertaiseksi.</p>
+  <p><b>Vaihe 2: mikä eksponentti?</b> Kysymys on nyt: kuinka monta kertaa 1,04 pitää kertoa itsellään, että saadaan 1,6? Voit kokeilla laskimella: <span class="fx">1,04^10 = 1,48</span> on liian vähän ja <span class="fx">1,04^12 = 1,601</span> osuu lähes kohdalleen. Logaritmi antaa saman vastauksen suoraan:</p>
+  <div class="F exp"><i>q</i><sup><i>x</i></sup> = <i>c</i> &nbsp;⟹&nbsp; <i>x</i> = lg <i>c</i> / lg <i>q</i></div>
+  <p>Tässä <span class="fx">x = lg 1,6 / lg 1,04 = 11,98</span>. Laskimeen näppäillään <span class="calc">log(1.6) ÷ log(1.04)</span>. Vastaus: noin 12 vuoden kuluttua.</p>
+  <div class="widget">
+    <h3>Kokeile: milloin tavoite täyttyy</h3>
+    <p>Kuvaajassa ”milloin” tarkoittaa: missä kohdassa käyrä leikkaa tavoitetason. Logaritmi laskee tuon kohdan <span class="fx">x</span>-arvon.</p>
+    <div class="ctl"><label for="g-t">Tavoite</label><input type="range" id="g-t" min="2600" max="8000" step="100" value="4000"><output id="g-o"></output></div>
+    <div class="plot" id="g-plot"></div>
+    <div class="readout" id="g-read"></div>
+  </div>
+
+  <h3>”Kuinka monta prosenttia?” ja juuri</h3>
+  <p>Nyt tiedetään alkuarvo, loppuarvo ja aika, mutta ei muutoskerrointa. Esimerkki: sijoitus kasvoi 5 vuodessa 2 000 eurosta 2 600 euroon. Yhtälö on <span class="fx">2000 * q^5 = 2600</span>.</p>
+  <p><b>Vaihe 1: jaa alkuarvolla.</b> <span class="fx">q^5 = 2600 / 2000 = 1,3</span>.</p>
+  <p><b>Vaihe 2: ota juuri.</b> Etsitään luku, joka viisi kertaa itsellään kerrottuna antaa 1,3. Se on viides juuri:</p>
+  <div class="F exp"><i>q</i><sup><i>n</i></sup> = <i>c</i> &nbsp;⟹&nbsp; <i>q</i> = <i>c</i><sup>1/<i>n</i></sup></div>
+  <p>Tässä <span class="fx">q = 1,3^(1/5) = 1,0539</span>. Laskimeen <span class="calc">1.3^(1/5)</span>, ja sulut ovat pakolliset. Kasvu on noin 5,4 % vuodessa.</p>
+  <p><b>Yleisin virhe:</b> lasketaan koko kasvu 30 % ja jaetaan se viidellä, jolloin saadaan 6 %. Se on väärin. Jos summa kasvaisi 6 % vuodessa, se olisi viiden vuoden jälkeen <span class="fx">2000 * 1,06^5 = 2676</span> eikä 2 600. Prosentit kertautuvat, joten niitä ei voi jakaa tasan.</p>
+
+  <h3>Puoliintumisaika ja kaksinkertaistumisaika</h3>
+  <p>Nämä ovat ”milloin”-kysymyksiä, joissa tavoite on valmiiksi tiedossa. Puoliintumisaika ratkaistaan yhtälöstä <span class="fx">q^x = 0,5</span> ja kaksinkertaistumisaika yhtälöstä <span class="fx">q^x = 2</span>. Alkuarvoa ei tarvita, koska se supistuu pois.</p>
+
+  <div data-task="ml3"></div>
+  <div data-task="ml4"></div>
+  <div data-task="ml5"></div>
+</section>
+
+<!-- ============ OSA 3 ============ -->
+<section id="kumpi" class="sheet spine-ink">
+  <h2>Osa 3: Kumpi malli?</h2>
+  <p>Kokeessa ei aina kerrota, kumpaa mallia pitää käyttää. Kysy itseltäsi: muuttuuko suure saman <b class="t-lin">määrän</b> vai saman <b class="t-exp">prosentin</b> verran?</p>
+  <div class="tw"><table>
+    <tr><th></th><th class="t-lin">Lineaarinen</th><th class="t-exp">Eksponentiaalinen</th></tr>
+    <tr><td>Muutos askeleessa</td><td>sama määrä, lisätään <span class="fx">k</span></td><td>sama prosentti, kerrotaan <span class="fx">q</span>:lla</td></tr>
+    <tr><td>Malli</td><td><span class="fx">y = kx + b</span></td><td><span class="fx">y = a * q^x</span></td></tr>
+    <tr><td>Vihjesanat</td><td>”30 € kuukaudessa”, ”2 cm tunnissa”</td><td>”4 % vuodessa”, ”puolittuu”, ”kaksinkertaistuu”</td></tr>
+    <tr><td>Testi taulukosta</td><td>peräkkäisten arvojen <b>erotus</b> on vakio</td><td>peräkkäisten arvojen <b>osamäärä</b> on vakio</td></tr>
+    <tr><td>Kuvaaja</td><td>suora</td><td>jyrkkenevä tai loiveneva käyrä</td></tr>
+  </table></div>
+
+  <h3>Taulukkotesti käytännössä</h3>
+  <p>Jos saat taulukon lukuja, laske ensin erotukset eli vähennä jokaisesta arvosta edellinen. Jos erotukset ovat samat, malli on lineaarinen ja erotus on <span class="fx">k</span>.</p>
+  <div class="steps lin" data-vals="200|230|260|290" data-op="+30" data-x="x ="></div>
+  <p>Jos erotukset eivät ole samat, laske osamäärät eli jaa jokainen arvo edellisellä. Jos osamäärät ovat samat, malli on eksponentiaalinen ja osamäärä on <span class="fx">q</span>.</p>
+  <div class="steps exp" data-vals="200|230|264,5|304,2" data-op="· 1,15" data-x="x ="></div>
+  <p>Jälkimmäisessä erotukset ovat 30, 34,5 ja 39,7. Ne kasvavat, joten malli ei ole lineaarinen. Osamäärät ovat <span class="fx">230 / 200 = 1,15</span>, <span class="fx">264,5 / 230 = 1,15</span> ja <span class="fx">304,2 / 264,5 = 1,15</span>, joten malli on <span class="fx">y = 200 * 1,15^x</span>.</p>
+  <p>Mittaustuloksissa luvut eivät osu aivan tasan. Jos osamäärät ovat esimerkiksi 1,15, 1,15 ja 1,150, se riittää.</p>
+
+  <div data-task="k1"></div>
+</section>
+
+<!-- ============ TESTI 1 ============ -->
+<section id="testi1" class="sheet spine-ink">
+  <h2>Testi 1: Perustaso</h2>
+  <p>Kahdeksan lyhyttä tehtävää. Tee nämä ilman teoriaosien selaamista. Piste tulee tehtävästä, jonka kaikki kohdat menevät oikein ennen kuin avaat ratkaisun.</p>
+  <div class="score" id="score-t1"></div>
+  <div data-task="t1-1"></div><div data-task="t1-2"></div><div data-task="t1-3"></div><div data-task="t1-4"></div>
+  <div data-task="t1-5"></div><div data-task="t1-6"></div><div data-task="t1-7"></div><div data-task="t1-8"></div>
+</section>
+
+<!-- ============ TESTI 2 ============ -->
+<section id="testi2" class="sheet spine-ink">
+  <h2>Testi 2: Ysin taso</h2>
+  <p>Viisi soveltavaa tehtävää. Näissä pitää itse päättää malli, muodostaa se ja tulkita tulos. Kirjoita paperille myös sanallinen vastaus yksikön kanssa, niin kuin kokeessa. Ysiin riittää 4/5.</p>
+  <div class="score" id="score-t2"></div>
+  <div data-task="t2-1"></div><div data-task="t2-2"></div><div data-task="t2-3"></div><div data-task="t2-4"></div><div data-task="t2-5"></div>
+</section>
+
+<!-- ============ MUISTILISTA ============ -->
+<section id="muistilista" class="sheet spine-ink">
+  <h2>Muistilista kokeeseen</h2>
+  <p>Käy lista läpi koetta edeltävänä iltana. Rastita vain kohdat, jotka osaat selittää ääneen jollekin toiselle.</p>
+  <ul class="check-list" id="checks">
+    <li><label><input type="checkbox" data-c="c1"><span>Tunnistan tekstistä, onko muutos sama määrä (lineaarinen) vai sama prosentti (eksponentiaalinen).</span></label></li>
+    <li><label><input type="checkbox" data-c="c2"><span>Osaan muodostaa mallin <span class="fx">y = kx + b</span> tekstistä ja kahdesta pisteestä.</span></label></li>
+    <li><label><input type="checkbox" data-c="c3"><span>Osaan kertoa, mitä <span class="fx">k</span> ja <span class="fx">b</span> tarkoittavat tehtävän tilanteessa, yksikköineen.</span></label></li>
+    <li><label><input type="checkbox" data-c="c4"><span>Osaan muuttaa prosentin muutoskertoimeksi ja muutoskertoimen prosentiksi.</span></label></li>
+    <li><label><input type="checkbox" data-c="c5"><span>Osaan muodostaa mallin <span class="fx">y = a * q^x</span> ja laskea arvon tietyllä hetkellä.</span></label></li>
+    <li><label><input type="checkbox" data-c="c6"><span>Kun kysytään ”milloin”, jaan ensin alkuarvolla ja käytän sitten logaritmia.</span></label></li>
+    <li><label><input type="checkbox" data-c="c7"><span>Kun kysytään ”kuinka monta prosenttia”, jaan ensin alkuarvolla ja otan sitten juuren.</span></label></li>
+    <li><label><input type="checkbox" data-c="c8"><span>Kirjoitan vastauksen sanallisesti, yksikön kanssa ja järkevästi pyöristettynä.</span></label></li>
+  </ul>
+
+  <h3>Virheet, joilla ysi karkaa</h3>
+  <ol>
+    <li><b>Prosentti kertoimena.</b> 15 % väheneminen on <span class="fx">q = 0,85</span>, ei 0,15.</li>
+    <li><b>Logaritmi liian aikaisin.</b> Jaa ensin alkuarvolla. Ensin <span class="fx">1,04^x = 1,6</span>, vasta sitten lg.</li>
+    <li><b>Prosentin jakaminen tasan.</b> Kokonaiskasvua ei jaeta vuosien määrällä. Otetaan juuri.</li>
+    <li><b>Pyöristys välivaiheissa.</b> Pidä laskimessa tarkka arvo ja pyöristä vasta lopputulos.</li>
+    <li><b>Yksiköt sekaisin.</b> Sentit ja eurot, kuukaudet ja vuodet. Tarkista ennen sijoittamista.</li>
+    <li><b>Järkevyys tarkistamatta.</b> Jos auton arvo kasvaa tai aika on negatiivinen, jossain on virhe.</li>
+  </ol>
+
+  <footer>
+    <p>Vastaukset on tallennettu vain tälle laitteelle ja tähän selaimeen.</p>
+    <button class="b" id="reset">Tyhjennä kaikki vastaukset</button>
+  </footer>
+</section>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- apurit ---------- */
+function fi(n,d){
+  if(d===undefined){var an=Math.abs(n); d=an>=100?0:(an>=10?1:2);}
+  var s=Math.abs(n).toFixed(d).split('.');
+  s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+  var out=s[0]+(s[1]?','+s[1]:'');
+  return (n<0 && parseFloat(Math.abs(n).toFixed(d))!==0?'−':'')+out;
+}
+function F(s){
+  return '<span class="f">'+fx(s)+'</span>';
+}
+function fx(s){
+  return s.replace(/\^\(([^)]+)\)/g,'<sup>$1</sup>')
+    .replace(/\^(-?[\w,]+)/g,'<sup>$1</sup>')
+    .replace(/_(\w)/g,'<sub>$1</sub>')
+    .replace(/\*/g,'·')
+    .replace(/(^|[^a-zäöA-ZÄÖ<\/])([xykbaqpnc]{1,2})(?![a-zäöA-ZÄÖ>])/g,'$1<i>$2</i>')
+    .replace(/ - /g,' − ').replace(/(^|[\s(=])-(?=\d|<i>)/g,'$1−');
+}
+document.querySelectorAll('.fx').forEach(function(e){e.innerHTML=fx(e.textContent);});
+function $(id){return document.getElementById(id);}
+function fk(k){return fi(k,Math.round(k)===k?0:1);}
+function parseNum(s){
+  s=String(s).replace(/[−–]/g,'-').replace(/[^0-9,.\-]/g,'').replace(/,/g,'.');
+  if(s===''||s==='-'||s==='.') return NaN;
+  return parseFloat(s);
+}
+
+/* ---------- askelrivit ---------- */
+document.querySelectorAll('.steps').forEach(function(el){
+  var v=el.dataset.vals.split('|'), h='';
+  v.forEach(function(x,i){
+    if(i) h+='<span class="op">'+el.dataset.op+'</span>';
+    h+='<span class="cell"><small>'+el.dataset.x+' '+i+'</small><b>'+x+'</b></span>';
+  });
+  el.innerHTML=h;
+});
+
+/* ---------- kuvaajat ---------- */
+var uid=0;
+function niceStep(range,n){
+  var raw=range/n, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p;
+  return (m<1.5?1:m<3?2:m<7?5:10)*p;
+}
+function plot(el,spec){ el._spec=spec; draw(el); }
+function draw(el){
+  if(!el._spec) return;
+  var cw=el.clientWidth; if(!cw) return;
+  var o=typeof el._spec==='function'?el._spec():el._spec;
+  var W=Math.max(280,Math.min(680,cw)), H=Math.round(Math.max(230,W*0.56));
+  var m={l:58,r:16,t:16,b:40};
+  var x0=o.x[0],x1=o.x[1],y0=o.y[0],y1=o.y[1];
+  function X(v){return m.l+(v-x0)/(x1-x0)*(W-m.l-m.r);}
+  function Y(v){return H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);}
+  var id='clip'+(++uid);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="'+(o.alt||'Kuvaaja')+'">';
+  s+='<defs><clipPath id="'+id+'"><rect x="'+m.l+'" y="'+(m.t-2)+'" width="'+(W-m.l-m.r)+'" height="'+(H-m.t-m.b+4)+'"/></clipPath></defs>';
+  var xs=niceStep(x1-x0,W<420?5:8), ys=niceStep(y1-y0,6);
+  var dx=Math.max(0,-Math.floor(Math.log10(xs)+1e-9)), dy=Math.max(0,-Math.floor(Math.log10(ys)+1e-9));
+  var v;
+  for(v=Math.ceil(x0/xs-1e-9)*xs; v<=x1+1e-9; v+=xs){
+    s+='<line class="g" x1="'+X(v)+'" x2="'+X(v)+'" y1="'+m.t+'" y2="'+(H-m.b)+'"/>';
+    s+='<text x="'+X(v)+'" y="'+(H-m.b+16)+'" text-anchor="middle">'+fi(v,dx)+'</text>';
+  }
+  for(v=Math.ceil(y0/ys-1e-9)*ys; v<=y1+1e-9; v+=ys){
+    s+='<line class="g" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/>';
+    s+='<text x="'+(m.l-7)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fi(v,dy)+'</text>';
+  }
+  var ay=(y0<=0&&y1>=0)?Y(0):H-m.b, ax=(x0<=0&&x1>=0)?X(0):m.l;
+  s+='<line class="ax" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+ay+'" y2="'+ay+'"/>';
+  s+='<line class="ax" x1="'+ax+'" x2="'+ax+'" y1="'+m.t+'" y2="'+(H-m.b)+'"/>';
+  if(o.xl) s+='<text x="'+(W-m.r)+'" y="'+(H-6)+'" text-anchor="end">'+o.xl+'</text>';
+  if(o.yl) s+='<text x="'+(m.l+6)+'" y="'+(m.t+11)+'">'+o.yl+'</text>';
+  (o.h||[]).forEach(function(h){
+    s+='<line class="c-'+(h.c||'soft')+'" stroke-width="1.5" stroke-dasharray="6 5" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(h.y)+'" y2="'+Y(h.y)+'"/>';
+    if(h.t) s+='<text class="lab" x="'+(W-m.r-6)+'" y="'+(Y(h.y)-6)+'" text-anchor="end">'+h.t+'</text>';
+  });
+  (o.v||[]).forEach(function(h){
+    s+='<line class="c-'+(h.c||'soft')+'" stroke-width="1.5" stroke-dasharray="6 5" x1="'+X(h.x)+'" x2="'+X(h.x)+'" y1="'+m.t+'" y2="'+(H-m.b)+'"/>';
+  });
+  var leg='';
+  (o.s||[]).forEach(function(sr){
+    var d='',N=140,i,xv,yv,pen=false;
+    for(i=0;i<=N;i++){ xv=x0+(x1-x0)*i/N; yv=sr.f(xv);
+      if(!isFinite(yv)){pen=false;continue;}
+      yv=Math.max(y0-(y1-y0),Math.min(y1+(y1-y0),yv));
+      d+=(pen?'L':'M')+X(xv).toFixed(1)+' '+Y(yv).toFixed(1); pen=true; }
+    s+='<path class="s c-'+sr.c+'" clip-path="url(#'+id+')" '+(sr.dash?'stroke-dasharray="3 7" ':'')+'d="'+d+'"/>';
+    if(sr.t) leg+='<span class="l-'+sr.c+(sr.dash?' dash':'')+'">'+sr.t.replace(/\^x/g,'<sup>x</sup>')+'</span>';
+  });
+  (o.seg||[]).forEach(function(g){
+    s+='<line class="c-'+(g.c||'ink')+'" stroke-width="2" x1="'+X(g.a[0])+'" y1="'+Y(g.a[1])+'" x2="'+X(g.b[0])+'" y2="'+Y(g.b[1])+'"/>';
+    if(g.t){ var mx=(X(g.a[0])+X(g.b[0]))/2, my=(Y(g.a[1])+Y(g.b[1]))/2;
+      s+='<text class="lab" x="'+(mx+(g.dx||0))+'" y="'+(my+(g.dy||0))+'" text-anchor="'+(g.an||'middle')+'">'+g.t+'</text>'; }
+  });
+  (o.p||[]).forEach(function(p){
+    if(p.x<x0-1e-9||p.x>x1+1e-9||p.y<y0-1e-9||p.y>y1+1e-9) return;
+    s+='<circle class="f-'+(p.c||'ink')+'" cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="'+(p.r||5)+'" stroke="var(--surface)" stroke-width="2"/>';
+    if(p.t){ var at=p.at||'r', tx=X(p.x), ty=Y(p.y), an='start';
+      if(at==='r'){tx+=9;ty+=4;} else if(at==='l'){tx-=9;ty+=4;an='end';}
+      else if(at==='t'){ty-=10;an='middle';} else if(at==='b'){ty+=20;an='middle';}
+      else if(at==='tl'){tx-=6;ty-=9;an='end';} else if(at==='br'){tx+=8;ty+=18;}
+      else if(at==='tr'){tx+=6;ty-=9;}
+      s+='<text class="lab" x="'+tx+'" y="'+ty+'" text-anchor="'+an+'">'+p.t+'</text>'; }
+  });
+  s+='</svg>';
+  el.innerHTML=s+(leg?'<div class="legend">'+leg+'</div>':'');
+}
+var rz; window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){
+  document.querySelectorAll('.plot').forEach(draw);},150);});
+
+/* ---------- säätimet ---------- */
+function bind(ids,fn){ ids.forEach(function(i){$(i).addEventListener('input',fn);}); fn(); }
+
+// alku: kaksi tiliä
+bind(['h-t'],function(){
+  var T=+$('h-t').value, lin=200+30*T, ex=200*Math.pow(1.15,T);
+  $('h-o').textContent=T;
+  plot($('h-plot'),{x:[0,T],y:[0,Math.max(lin,ex)*1.08],xl:'vuosia',yl:'€',alt:'Kahden tilin saldo ajan funktiona',
+    s:[{f:function(x){return 200+30*x;},c:'lin',t:'+30 € vuodessa'},{f:function(x){return 200*Math.pow(1.15,x);},c:'exp',t:'+15 % vuodessa'}],
+    p:[{x:T,y:lin,c:'lin',t:fi(lin,0)+' €',at:'tl'},{x:T,y:ex,c:'exp',t:fi(ex,0)+' €',at:(ex-lin)/(Math.max(lin,ex))<0.12?'br':'tl'}]});
+  var r=ex/lin;
+  $('h-read').innerHTML='<b>'+T+' vuoden kuluttua:</b> sininen tili '+fi(lin,0)+' €, punainen tili '+fi(ex,0)+' €. '+
+    (r<1.05?'Ero on vielä pieni. Lyhyellä aikavälillä mallit näyttävät lähes samalta.':
+     r<2?'Punainen on jo selvästi edellä, ja ero kasvaa joka vuosi.':
+     'Punaisella tilillä on jo '+fi(r,1)+' kertaa niin paljon rahaa. Eksponentiaalinen kasvu ohittaa lineaarisen aina, kun aikaa on tarpeeksi.');
+});
+
+// lineaarinen
+bind(['l-k','l-b'],function(){
+  var k=+$('l-k').value,b=+$('l-b').value;
+  $('l-ko').textContent=fk(k); $('l-bo').textContent=fi(b,0);
+  function f(x){return k*x+b;}
+  var seg=[],p=[{x:0,y:b,c:'lin',t:'b = '+fi(b,0),at:'tr'}];
+  var i0=-1,j; for(j=4;j>=1;j--){ if(f(j)>=-10&&f(j)<=50&&f(j+1)>=-10&&f(j+1)<=50){i0=j;break;} }
+  if(k!==0&&i0>0){ seg=[{a:[i0,f(i0)],b:[i0+1,f(i0)],c:'ink',t:'1',dy:k>0?16:-8},{a:[i0+1,f(i0)],b:[i0+1,f(i0+1)],c:'ink',t:'k = '+fk(k),dx:8,dy:4,an:'start'}]; }
+  plot($('l-plot'),{x:[0,10],y:[-10,50],xl:'x',yl:'y',alt:'Suora y = kx + b',s:[{f:f,c:'lin'}],seg:seg,p:p});
+  var sign=b<0?' − '+fi(-b,0):' + '+fi(b,0);
+  var txt= k===0?'Arvo ei muutu. Se pysyy koko ajan luvussa '+fi(b,0)+'.':
+    'Alussa arvo on '+fi(b,0)+'. Joka askeleella se '+(k>0?'kasvaa':'pienenee')+' '+fk(Math.abs(k))+' yksikköä. Kymmenen askeleen jälkeen arvo on '+fi(f(10),0)+'.';
+  $('l-read').innerHTML='<span class="f"><i>y</i> = '+fk(k)+'<i>x</i>'+sign+'</span><br>'+txt;
+});
+plot($('l-two'),{x:[0,7],y:[0,14],xl:'x',yl:'y',alt:'Kulmakerroin kahden pisteen avulla',
+  s:[{f:function(x){return 2*x+1;},c:'lin'}],
+  seg:[{a:[1,3],b:[5,3],c:'ink',t:'eteneminen 5 − 1 = 4',dy:18},{a:[5,3],b:[5,11],c:'ink',t:'nousu 11 − 3 = 8',dx:8,an:'start'}],
+  p:[{x:1,y:3,c:'lin',t:'(1, 3)',at:'tl'},{x:5,y:11,c:'lin',t:'(5, 11)',at:'tl'},{x:0,y:1,c:'lin',t:'b = 1',at:'tr'}]});
+
+// prosentti -> q
+bind(['p-p'],function(){
+  var p=+$('p-p').value,q=1+p/100;
+  $('p-o').textContent=(p>0?'+':p<0?'−':'')+Math.abs(p)+' %';
+  $('p-read').innerHTML= p===0?'Ei muutosta. <span class="f"><i>q</i> = 1</span>, ja 100 € pysyy 100 eurona.':
+   '100 % '+(p>0?'+':'−')+' '+Math.abs(p)+' % = '+fi(q*100,0)+' %, eli <span class="f"><i>q</i> = '+fi(q,2)+'</span>.<br>100 € on yhden askeleen jälkeen '+fi(100*q,2)+' €'+
+   (p>=100?' eli yli kaksinkertainen. Yli 100 % kasvussa kerroin on yli 2.':'.');
+});
+
+// eksponentiaalinen
+bind(['e-a','e-p'],function(){
+  var a=+$('e-a').value,p=+$('e-p').value,q=1+p/100;
+  $('e-ao').textContent=fi(a,0); $('e-po').textContent=(p>0?'+':p<0?'−':'')+Math.abs(p)+' %';
+  function f(x){return a*Math.pow(q,x);}
+  var pts=[],i; for(i=0;i<=10;i++) pts.push({x:i,y:f(i),c:'exp',r:3.5});
+  pts[0].t='a = '+fi(a,0); pts[0].at='tr';
+  plot($('e-plot'),{x:[0,10],y:[0,Math.max(f(10),a)*1.12],xl:'x',yl:'y',alt:'Käyrä y = a kertaa q potenssiin x',s:[{f:f,c:'exp'}],p:pts});
+  var extra='';
+  if(q>1) extra=' Arvo kaksinkertaistuu noin '+fi(Math.log(2)/Math.log(q),1)+' askeleen välein.';
+  else if(q<1) extra=' Arvo puolittuu noin '+fi(Math.log(0.5)/Math.log(q),1)+' askeleen välein.';
+  $('e-read').innerHTML='<span class="f"><i>y</i> = '+fi(a,0)+' · '+fi(q,2)+'<sup><i>x</i></sup></span><br>'+
+    (p===0?'Muutoskerroin on 1, joten arvo ei muutu.':'Joka askeleella arvo kerrotaan luvulla '+fi(q,2)+', eli se '+(p>0?'kasvaa':'vähenee')+' '+Math.abs(p)+' %. Kymmenen askeleen jälkeen arvo on '+fi(f(10),0)+'.'+extra);
+});
+
+// milloin
+bind(['g-t'],function(){
+  var t=+$('g-t').value,c=t/2500,x=Math.log(c)/Math.log(1.04);
+  $('g-o').textContent=fi(t,0)+' €';
+  plot($('g-plot'),{x:[0,30],y:[0,8500],xl:'vuosia',yl:'€',alt:'Tilin saldo ja tavoitetaso',
+    s:[{f:function(v){return 2500*Math.pow(1.04,v);},c:'exp',t:'y = 2 500 · 1,04^x'}],
+    h:[{y:t,c:'ink',t:'tavoite '+fi(t,0)+' €'}],v:[{x:x,c:'ink'}],
+    p:[{x:x,y:t,c:'ink',t:'x = '+fi(x,2),at:'br'}]});
+  $('g-read').innerHTML='<span class="f">1,04<sup><i>x</i></sup> = '+fi(t,0)+' / 2 500 = '+fi(c,2)+'</span><br>'+
+    '<span class="f"><i>x</i> = lg '+fi(c,2)+' / lg 1,04 = '+fi(x,2)+'</span><br>Tavoite täyttyy noin '+fi(x,1)+' vuoden kuluttua.';
+});
+
+/* ---------- tehtävät ---------- */
+function E(a,q){return function(x){return a*Math.pow(q,x);};}
+function L(k,b){return function(x){return k*x+b;};}
+
+var TASKS={
+"ml1":{sec:'lineaarinen',title:'Mallilasku 1: taksimatka',prompt:'Taksimatkan aloitusmaksu on 4,90 € ja kilometrihinta 1,60 €. Merkitään matkaa kilometreinä '+F('x')+' ja hintaa euroina '+F('y')+'.',parts:[
+ {q:'a) Muodosta malli.',fields:[{pre:F('y')+' =',post:F('x')+' +',ans:1.6,tol:.001,traps:[{v:4.9,m:'Aloitusmaksu maksetaan vain kerran. Se on alkuarvo '+F('b')+', ei muutosnopeus.'}]},{ans:4.9,tol:.001}],
+  hint:'Mikä luku maksetaan jokaisesta kilometristä? Se on '+F('k')+'. Mikä maksetaan, vaikka ei ajettaisi metriäkään? Se on '+F('b')+'.',
+  sol:'<p>Hinta kasvaa 1,60 € jokaista kilometriä kohti, joten '+F('k = 1,60')+'. Kun '+F('x = 0')+', hinta on pelkkä aloitusmaksu, joten '+F('b = 4,90')+'.</p><p class="res">Malli: '+F('y = 1,60x + 4,90')+'</p>'},
+ {q:'b) Paljonko maksaa 12 km:n matka?',fields:[{ans:24.1,tol:.011,post:'€',traps:[{v:19.2,m:'Laskit kilometrit oikein, mutta aloitusmaksu puuttuu.'}]}],
+  hint:'Tiedät '+F('x')+':n. Sijoita se malliin ja laske ensin kertolasku.',
+  sol:'<p>Sijoitetaan '+F('x = 12')+':</p><p>'+F('y = 1,60 * 12 + 4,90 = 19,20 + 4,90 = 24,10')+'</p><p class="res">Matka maksaa 24,10 €.</p>'},
+ {q:'c) Kuinka pitkän matkan pääsee 30 eurolla? Vastaa yhden desimaalin tarkkuudella.',fields:[{ans:15.69,tol:.06,post:'km',traps:[{v:18.75,m:'Jaoit 30 suoraan kilometrihinnalla. Vähennä ensin aloitusmaksu.'}]}],
+  hint:'Nyt tiedät '+F('y')+':n ja kysytään '+F('x')+'. Kirjoita yhtälö '+F('1,60x + 4,90 = 30')+' ja ratkaise se: ensin vähennys, sitten jako.',
+  sol:'<ol><li>'+F('1,60x + 4,90 = 30')+'</li><li>Vähennetään 4,90 molemmilta puolilta: '+F('1,60x = 25,10')+'</li><li>Jaetaan 1,60:llä: '+F('x = 15,69')+'</li></ol><p class="res">30 eurolla pääsee noin 15,7 km.</p><p>Kuvaajassa vastaus on kohta, jossa suora leikkaa 30 euron tason.</p>',
+  plot:{x:[0,20],y:[0,40],xl:'km',yl:'€',s:[{f:L(1.6,4.9),c:'lin',t:'y = 1,60x + 4,90'}],h:[{y:30,c:'ink',t:'30 €'}],p:[{x:0,y:4.9,c:'lin',t:'aloitusmaksu 4,90',at:'tr'},{x:12,y:24.1,c:'lin',t:'12 km: 24,10 €',at:'br'},{x:15.69,y:30,c:'ink',t:'15,7 km',at:'tl'}]}}
+]},
+"ml2":{sec:'lineaarinen',title:'Mallilasku 2: kynttilä',prompt:'Kynttilän pituus on 2 tunnin palamisen jälkeen 17 cm ja 5 tunnin jälkeen 11 cm. Merkitään aikaa tunteina '+F('x')+' ja pituutta senttimetreinä '+F('y')+'.',parts:[
+ {q:'a) Muodosta lineaarinen malli.',fields:[{pre:F('y')+' =',post:F('x')+' +',ans:-2,tol:.001,neg:true,traps:[{v:2,m:'Kynttilä lyhenee, joten muutosnopeus on negatiivinen.'},{v:-0.5,m:'Jako meni väärin päin. Kulmakerroin on pituuden muutos jaettuna ajan muutoksella.'}]},{ans:21,tol:.001,traps:[{v:17,m:'17 cm on pituus hetkellä '+F('x = 2')+', ei alussa. Sijoita piste malliin ja ratkaise '+F('b')+'.'}]}],
+  hint:'Pisteet ovat (2, 17) ja (5, 11). Laske ensin '+F('k = (11 - 17) / (5 - 2)')+'. Sijoita sitten piste (2, 17) malliin '+F('y = kx + b')+' ja ratkaise '+F('b')+'.',
+  sol:'<ol><li>Kulmakerroin: '+F('k = (11 - 17) / (5 - 2) = -6 / 3 = -2')+'</li><li>Sijoitetaan piste (2, 17): '+F('17 = -2 * 2 + b')+', eli '+F('17 = -4 + b')+', josta '+F('b = 21')+'</li><li>Tarkistus toisella pisteellä: '+F('-2 * 5 + 21 = 11')+'. Täsmää.</li></ol><p class="res">Malli: '+F('y = -2x + 21')+'</p><p>Tulkinta: kynttilä oli alussa 21 cm pitkä ja se lyhenee 2 cm tunnissa.</p>'},
+ {q:'b) Kuinka monen tunnin kuluttua sytyttämisestä kynttilä on palanut loppuun?',fields:[{ans:10.5,tol:.011,post:'h'}],
+  hint:'Loppuun palanut tarkoittaa, että pituus on 0. Ratkaise yhtälö '+F('-2x + 21 = 0')+'.',
+  sol:'<ol><li>'+F('-2x + 21 = 0')+'</li><li>'+F('-2x = -21')+'</li><li>'+F('x = 10,5')+'</li></ol><p class="res">Kynttilä palaa loppuun 10,5 tunnin kuluttua sytyttämisestä.</p>',
+  plot:{x:[0,12],y:[0,24],xl:'h',yl:'cm',s:[{f:L(-2,21),c:'lin',t:'y = −2x + 21'}],p:[{x:0,y:21,c:'lin',t:'alussa 21 cm',at:'tr'},{x:2,y:17,c:'ink',t:'(2, 17)',at:'tr'},{x:5,y:11,c:'ink',t:'(5, 11)',at:'tr'},{x:10.5,y:0,c:'lin',t:'10,5 h',at:'tr'}]}}
+]},
+"ml3":{sec:'eksponentiaalinen',title:'Mallilasku 3: säästötili',prompt:'Tilille talletetaan 2 500 €, ja summa kasvaa 4 % vuodessa.',parts:[
+ {q:'a) Muodosta malli.',fields:[{pre:F('y')+' =',post:'·',ans:2500,tol:.5},{post:'<sup class="f"><i>x</i></sup>',ans:1.04,tol:.0001,traps:[{v:.04,m:'0,04 on pelkkä kasvu. Kertoimessa pitää olla mukana myös alkuperäinen 100 %.'},{v:4,m:'Muuta prosentti ensin muutoskertoimeksi: 100 % + 4 % = 104 %.'},{v:1.4,m:'1,4 tarkoittaisi 40 % kasvua. 4 % on 0,04.'}]}],
+  hint:'Alkuarvo on summa hetkellä 0. Muutoskerroin: 100 % + 4 % = 104 %. Mikä se on desimaalilukuna?',
+  sol:'<p>Alkuarvo '+F('a = 2500')+'. Kasvu 4 % tarkoittaa, että uusi summa on 104 % vanhasta, joten '+F('q = 1,04')+'.</p><p class="res">Malli: '+F('y = 2500 * 1,04^x')+', missä '+F('x')+' on aika vuosina.</p>'},
+ {q:'b) Paljonko tilillä on 10 vuoden kuluttua?',fields:[{ans:3700.61,tol:1.2,post:'€',traps:[{v:3500,m:'Laskit 4 % kymmenen kertaa alkuperäisestä summasta. Se olisi lineaarinen malli. Korko lasketaan joka vuosi kasvaneesta summasta, joten tarvitaan potenssi.'},{v:26000,tol:5,m:'Laske potenssi ennen kertolaskua: ensin '+F('1,04^10')+', sitten kerro 2 500:lla.'}]}],
+  hint:'Sijoita '+F('x = 10')+'. Laskimeen: 2500 × 1.04^10.',
+  sol:'<p>'+F('y = 2500 * 1,04^10 = 2500 * 1,4802 = 3700,61')+'</p><p class="res">Tilillä on noin 3 700 €.</p><p>Vertaa: jos korko laskettaisiin aina alkuperäisestä summasta, tilillä olisi vain 3 500 €. Ero 200 € on korkoa korolle.</p>'},
+ {q:'c) Kuinka monen vuoden kuluttua tilillä on 4 000 €? Vastaa kahden desimaalin tarkkuudella.',fields:[{ans:11.98,tol:.06,post:'vuotta',traps:[{v:15,m:'Laskit lineaarisesti (100 € vuodessa). Tässä tarvitaan eksponenttiyhtälö ja logaritmi.'}]}],
+  hint:'Yhtälö on '+F('2500 * 1,04^x = 4000')+'. Jaa ensin 2 500:lla, jolloin saat '+F('1,04^x = 1,6')+'. Sitten '+F('x = lg 1,6 / lg 1,04')+'.',
+  sol:'<ol><li>'+F('2500 * 1,04^x = 4000')+'</li><li>Jaetaan alkuarvolla: '+F('1,04^x = 4000 / 2500 = 1,6')+'</li><li>Logaritmi: '+F('x = lg 1,6 / lg 1,04 = 11,98')+'</li></ol><p class="res">Tilillä on 4 000 € noin 12 vuoden kuluttua.</p>',
+  plot:{x:[0,16],y:[0,5000],xl:'vuosia',yl:'€',s:[{f:E(2500,1.04),c:'exp',t:'y = 2 500 · 1,04^x'}],h:[{y:4000,c:'ink',t:'4 000 €'}],p:[{x:0,y:2500,c:'exp',t:'2 500 €',at:'br'},{x:10,y:3700.61,c:'exp',t:'10 v: 3 700 €',at:'br'},{x:11.98,y:4000,c:'ink',t:'11,98 v',at:'tl'}]}}
+]},
+"ml4":{sec:'eksponentiaalinen',title:'Mallilasku 4: auton arvo',prompt:'Auton arvo on 24 000 € ja se laskee 15 % vuodessa.',parts:[
+ {q:'a) Mikä on auton arvo 5 vuoden kuluttua?',fields:[{ans:10648.93,tol:60,post:'€',traps:[{v:6000,tol:5,m:'Vähensit 15 % viisi kertaa alkuperäisestä hinnasta. Arvo laskee joka vuosi 15 % sen hetken arvosta, joten malli on '+F('24000 * 0,85^x')+'.'},{v:1.8225,tol:.1,m:'Käytit kertoimena lukua 0,15. Jäljelle jää 85 %, joten kerroin on 0,85.'},{v:48272.57,tol:60,m:'Kerroin 1,15 kasvattaa arvoa. Kun arvo laskee 15 %, kerroin on 0,85.'}]}],
+  hint:'Muutoskerroin: 100 % − 15 % = 85 % = 0,85. Malli on '+F('y = 24000 * 0,85^x')+'. Sijoita '+F('x = 5')+'.',
+  sol:'<p>Muutoskerroin on '+F('1 - 0,15 = 0,85')+', joten malli on '+F('y = 24000 * 0,85^x')+'.</p><p>'+F('y = 24000 * 0,85^5 = 24000 * 0,4437 = 10648,93')+'</p><p class="res">Auton arvo on noin 10 600 €.</p>'},
+ {q:'b) Kuinka monen vuoden kuluttua arvo alittaa 8 000 €? Vastaa yhden desimaalin tarkkuudella.',fields:[{ans:6.76,tol:.07,post:'vuotta'}],
+  hint:'Yhtälö '+F('24000 * 0,85^x = 8000')+'. Jaa ensin 24 000:lla. Logaritmi toimii samalla tavalla myös silloin, kun kerroin on alle 1.',
+  sol:'<ol><li>'+F('24000 * 0,85^x = 8000')+'</li><li>Jaetaan alkuarvolla: '+F('0,85^x = 8000 / 24000 = 0,3333')+'</li><li>Logaritmi: '+F('x = lg 0,3333 / lg 0,85 = 6,76')+'</li></ol><p class="res">Arvo alittaa 8 000 € noin 6,8 vuoden kuluttua.</p><p>Molemmat logaritmit ovat negatiivisia, koska luvut ovat alle 1. Osamäärä on silti positiivinen.</p>',
+  plot:{x:[0,10],y:[0,26000],xl:'vuosia',yl:'€',s:[{f:E(24000,.85),c:'exp',t:'y = 24 000 · 0,85^x'}],h:[{y:8000,c:'ink',t:'8 000 €'}],p:[{x:0,y:24000,c:'exp',t:'24 000 €',at:'r'},{x:5,y:10648.93,c:'exp',t:'5 v: 10 600 €',at:'tr'},{x:6.76,y:8000,c:'ink',t:'6,8 v',at:'tr'}]}}
+]},
+"ml5":{sec:'eksponentiaalinen',title:'Mallilasku 5: kunnan asukasluku',prompt:'Kunnan asukasluku kasvoi 8 vuodessa 12 000:sta 15 500:aan. Oletetaan, että kasvu oli eksponentiaalista.',parts:[
+ {q:'Kuinka monta prosenttia asukasluku kasvoi keskimäärin vuodessa? Vastaa yhden desimaalin tarkkuudella.',fields:[{ans:3.25,tol:.1,post:'%',traps:[{v:3.65,tol:.06,m:'Jaoit koko kasvun 29,2 % kahdeksalla. Prosentit kertautuvat, joten tarvitaan kahdeksas juuri.'},{v:1.0325,tol:.001,m:'Tuo on muutoskerroin. Kysytään prosenttia: mitä 1,0325 tarkoittaa kasvuna?'},{v:29.2,tol:.2,m:'Tuo on koko kahdeksan vuoden kasvu. Kysytään vuotuista kasvua.'}]}],
+  hint:'Yhtälö on '+F('12000 * q^8 = 15500')+'. Jaa ensin alkuarvolla ja ota sitten kahdeksas juuri: laskimeen (15500/12000)^(1/8).',
+  sol:'<ol><li>'+F('12000 * q^8 = 15500')+'</li><li>Jaetaan alkuarvolla: '+F('q^8 = 15500 / 12000 = 1,2917')+'</li><li>Kahdeksas juuri: '+F('q = 1,2917^(1/8) = 1,0325')+'</li><li>Muutoskerroin 1,0325 tarkoittaa 3,25 % kasvua.</li></ol><p class="res">Asukasluku kasvoi keskimäärin noin 3,3 % vuodessa.</p><p>Katkoviiva näyttää, mitä tapahtuisi, jos kasvu olisi tasan jaettu 3,65 %: malli ampuisi yli ja päätyisi noin 16 000 asukkaaseen.</p>',
+  plot:{x:[0,8],y:[11000,16500],xl:'vuosia',yl:'asukasta',s:[{f:E(12000,1.0325),c:'exp',t:'3,25 % vuodessa'},{f:E(12000,1.0365),c:'soft',dash:true,t:'3,65 % vuodessa (virhe)'}],p:[{x:0,y:12000,c:'ink',t:'12 000',at:'tr'},{x:8,y:15500,c:'ink',t:'15 500',at:'br'}]}}
+]},
+"k1":{sec:'kumpi',title:'Tunnista malli',prompt:'Valitse jokaiseen tilanteeseen sopiva malli.',parts:[
+ {q:'a) Vuokra nousee 25 € joka vuosi.',choices:['Lineaarinen','Eksponentiaalinen'],correct:0,hint:'Onko muutos euroja vai prosentteja?',sol:'<p>Muutos on joka vuosi sama määrä euroja, joten malli on lineaarinen ja '+F('k = 25')+'.</p>'},
+ {q:'b) Kunnan väkiluku pienenee 1,2 % vuodessa.',choices:['Lineaarinen','Eksponentiaalinen'],correct:1,hint:'Onko muutos asukkaita vai prosentteja?',sol:'<p>Muutos on joka vuosi sama prosentti, joten malli on eksponentiaalinen ja '+F('q = 0,988')+'.</p>'},
+ {q:'c) Mittaustulokset peräkkäisinä päivinä: 50, 65, 80, 95.',choices:['Lineaarinen','Eksponentiaalinen'],correct:0,hint:'Laske erotukset: 65 − 50, 80 − 65 ja 95 − 80.',sol:'<p>Erotukset ovat 15, 15 ja 15. Erotus on vakio, joten malli on lineaarinen: '+F('y = 15x + 50')+'.</p>'},
+ {q:'d) Mittaustulokset peräkkäisinä päivinä: 400, 320, 256, 204,8.',choices:['Lineaarinen','Eksponentiaalinen'],correct:1,hint:'Erotukset ovat −80, −64 ja −51,2. Kokeile osamääriä: 320 / 400 ja 256 / 320.',sol:'<p>Erotukset eivät ole samat, mutta osamäärät ovat: '+F('320 / 400 = 0,8')+', '+F('256 / 320 = 0,8')+' ja '+F('204,8 / 256 = 0,8')+'. Malli on eksponentiaalinen: '+F('y = 400 * 0,8^x')+'. Arvo vähenee 20 % päivässä.</p>'}
+]},
+
+/* ----- Testi 1 ----- */
+"t1-1":{sec:'testi1',title:'Tehtävä 1',prompt:'Kuntosalin liittymismaksu on 35 € ja kuukausimaksu 42 €. Muodosta malli kokonaiskustannuksille '+F('y')+', kun jäsenyys on kestänyt '+F('x')+' kuukautta.',parts:[
+ {q:'',fields:[{pre:F('y')+' =',post:F('x')+' +',ans:42,tol:.001,traps:[{v:35,m:'Luvut ovat väärin päin. Kumpi maksetaan joka kuukausi?'}]},{ans:35,tol:.001}],
+  hint:'Joka kuukausi toistuva maksu on '+F('k')+'. Kerran maksettava on '+F('b')+'.',sol:'<p>Kuukausimaksu toistuu, joten '+F('k = 42')+'. Liittymismaksu maksetaan kerran alussa, joten '+F('b = 35')+'.</p><p class="res">'+F('y = 42x + 35')+'</p>'}]},
+"t1-2":{sec:'testi1',title:'Tehtävä 2',prompt:'Paljonko tehtävän 1 kuntosali on maksanut yhteensä vuoden jälkeen?',parts:[
+ {q:'',fields:[{ans:539,tol:.5,post:'€',traps:[{v:504,m:'Liittymismaksu puuttuu.'},{v:77,m:'Vuodessa on 12 kuukautta, joten '+F('x = 12')+'.'}]}],
+  hint:'Vuosi on 12 kuukautta. Sijoita '+F('x = 12')+'.',sol:'<p>'+F('y = 42 * 12 + 35 = 504 + 35 = 539')+'</p><p class="res">Vuosi maksaa 539 €.</p>'}]},
+"t1-3":{sec:'testi1',title:'Tehtävä 3',prompt:'Suora kulkee pisteiden (1, 8) ja (4, 20) kautta. Määritä suoran yhtälö.',parts:[
+ {q:'',fields:[{pre:F('y')+' =',post:F('x')+' +',ans:4,tol:.001,neg:true,traps:[{v:.25,m:'Jako on väärin päin: '+F('y')+':n muutos jaetaan '+F('x')+':n muutoksella.'}]},{ans:4,tol:.001,neg:true,traps:[{v:8,m:'8 on arvo kohdassa '+F('x = 1')+', ei kohdassa '+F('x = 0')+'.'}]}],
+  hint:'Ensin '+F('k = (20 - 8) / (4 - 1)')+'. Sijoita sitten piste (1, 8) ja ratkaise '+F('b')+'.',
+  sol:'<ol><li>'+F('k = (20 - 8) / (4 - 1) = 12 / 3 = 4')+'</li><li>Sijoitetaan (1, 8): '+F('8 = 4 * 1 + b')+', josta '+F('b = 4')+'</li><li>Tarkistus: '+F('4 * 4 + 4 = 20')+'. Täsmää.</li></ol><p class="res">'+F('y = 4x + 4')+'</p>',
+  plot:{x:[0,6],y:[0,28],xl:'x',yl:'y',s:[{f:L(4,4),c:'lin',t:'y = 4x + 4'}],seg:[{a:[1,8],b:[4,8],t:'3',dy:16},{a:[4,8],b:[4,20],t:'12',dx:8,an:'start'}],p:[{x:1,y:8,c:'lin',t:'(1, 8)',at:'tl'},{x:4,y:20,c:'lin',t:'(4, 20)',at:'tl'},{x:0,y:4,c:'lin',t:'b = 4',at:'br'}]}}]},
+"t1-4":{sec:'testi1',title:'Tehtävä 4',prompt:'Kirjoita muutoskerroin '+F('q')+'.',parts:[
+ {q:'',fields:[{pre:'a) kasvaa 7 %:',ans:1.07,tol:.0005,traps:[{v:.07,m:'a) 0,07 on pelkkä kasvu. Lisää alkuperäinen 100 %.'}]},{pre:'b) vähenee 22 %:',ans:.78,tol:.0005,traps:[{v:.22,m:'b) 0,22 on se osa, joka lähtee pois. Kerroin kertoo, paljonko jää jäljelle.'},{v:1.22,m:'b) 1,22 olisi kasvua. Vähenemisessä kerroin on alle 1.'}]},{pre:'c) kasvaa 0,5 %:',ans:1.005,tol:.0002,traps:[{v:1.05,m:'c) 1,05 olisi 5 % kasvu. 0,5 % on desimaalilukuna 0,005.'},{v:1.5,m:'c) 1,5 olisi 50 % kasvu. 0,5 % on desimaalilukuna 0,005.'}]},{pre:'d) kasvaa 150 %:',ans:2.5,tol:.0005,traps:[{v:1.5,m:'d) 1,5 olisi 50 % kasvu. Nyt 100 % + 150 % = 250 %.'}]}],
+  hint:'Kasvussa laske 100 % + muutos, vähenemisessä 100 % − muutos. Muuta tulos desimaaliluvuksi jakamalla sadalla.',
+  sol:'<ul><li>a) 100 % + 7 % = 107 %, eli '+F('q = 1,07')+'</li><li>b) 100 % − 22 % = 78 %, eli '+F('q = 0,78')+'</li><li>c) 100 % + 0,5 % = 100,5 %, eli '+F('q = 1,005')+'</li><li>d) 100 % + 150 % = 250 %, eli '+F('q = 2,50')+'</li></ul>'}]},
+"t1-5":{sec:'testi1',title:'Tehtävä 5',prompt:'Mitä muutoskerroin kertoo?',parts:[
+ {q:'a) '+F('q = 0,94'),choices:['Suure kasvaa 94 %','Suure vähenee 94 %','Suure vähenee 6 %','Suure kasvaa 6 %'],correct:2,hint:'Kerroin on alle 1, joten suure vähenee. Paljonko puuttuu sadasta prosentista?',sol:'<p>0,94 = 94 %. Jäljellä on 94 %, joten pois lähtee 100 % − 94 % = 6 %. Suure vähenee 6 % joka askeleella.</p>'},
+ {q:'b) '+F('q = 1,3'),choices:['Suure kasvaa 3 %','Suure kasvaa 30 %','Suure kasvaa 130 %','Suure vähenee 30 %'],correct:1,hint:'1,3 = 130 %. Paljonko se on yli sadan prosentin?',sol:'<p>1,3 = 130 %. Se on 30 prosenttiyksikköä yli sadan, joten suure kasvaa 30 % joka askeleella.</p>'}]},
+"t1-6":{sec:'testi1',title:'Tehtävä 6',prompt:'Bakteereja on aluksi 500, ja määrä kasvaa 20 % tunnissa.',parts:[
+ {q:'a) Muodosta malli.',fields:[{pre:F('y')+' =',post:'·',ans:500,tol:.5},{post:'<sup class="f"><i>x</i></sup>',ans:1.2,tol:.0005,traps:[{v:.2,m:'0,2 on pelkkä kasvu. Kerroin on 100 % + 20 % = 120 %.'},{v:1.02,m:'1,02 olisi 2 % kasvu.'}]}],
+  hint:'Alkuarvo ja muutoskerroin: 100 % + 20 %.',sol:'<p class="res">'+F('y = 500 * 1,2^x')+', missä '+F('x')+' on aika tunteina.</p>'},
+ {q:'b) Kuinka paljon bakteereja on 6 tunnin kuluttua?',fields:[{ans:1493,tol:5,traps:[{v:1100,m:'Laskit 20 % kuusi kertaa alkuperäisestä määrästä. Kasvu kertautuu, joten tarvitaan potenssi.'}]}],
+  hint:'Sijoita '+F('x = 6')+'. Laskimeen 500 × 1.2^6.',sol:'<p>'+F('y = 500 * 1,2^6 = 500 * 2,986 = 1493')+'</p><p class="res">Bakteereja on noin 1 490.</p>'}]},
+"t1-7":{sec:'testi1',title:'Tehtävä 7',prompt:'Ratkaise yhtälö '+F('1,08^x = 2')+'. Anna vastaus kahden desimaalin tarkkuudella.',parts:[
+ {q:'',fields:[{pre:F('x')+' =',ans:9.006,tol:.012,traps:[{v:1.852,tol:.01,m:'Jaoit luvut suoraan. Tuntematon on eksponentissa, joten tarvitaan logaritmi.'},{v:.111,tol:.005,m:'Jako on väärin päin: '+F('lg 2')+' tulee ylös ja '+F('lg 1,08')+' alas.'}]}],
+  hint:'Tuntematon on eksponentissa: '+F('x = lg 2 / lg 1,08')+'.',sol:'<p>'+F('x = lg 2 / lg 1,08 = 0,30103 / 0,03342 = 9,01')+'</p><p class="res">'+F('x = 9,01')+'</p><p>Tulkinta: kun jokin kasvaa 8 % vuodessa, se kaksinkertaistuu noin 9 vuodessa.</p>'}]},
+"t1-8":{sec:'testi1',title:'Tehtävä 8',prompt:'Ratkaise yhtälö '+F('q^5 = 1,6')+', kun '+F('q')+' on positiivinen. Anna vastaus kolmen desimaalin tarkkuudella.',parts:[
+ {q:'',fields:[{pre:F('q')+' =',ans:1.0986,tol:.001,traps:[{v:.32,tol:.002,m:'Jaoit viidellä. Potenssin purkamiseen tarvitaan viides juuri.'},{v:10.486,tol:.05,m:'Korotit viidenteen potenssiin. Tarvitaan viides juuri eli potenssi 1/5.'}]}],
+  hint:'Tuntematon on kantalukuna: ota viides juuri. Laskimeen 1.6^(1/5), suluilla.',sol:'<p>'+F('q = 1,6^(1/5) = 1,099')+'</p><p class="res">'+F('q = 1,099')+'</p><p>Tulkinta: jos jokin kasvaa viidessä vuodessa 60 %, vuotuinen kasvu on noin 9,9 %.</p>'}]},
+
+/* ----- Testi 2 ----- */
+"t2-1":{sec:'testi2',title:'Tehtävä 1: sähkösopimukset',prompt:'Sopimuksessa A perusmaksu on 5,90 €/kk ja energian hinta 7,5 snt/kWh. Sopimuksessa B perusmaksu on 2,90 €/kk ja energian hinta 9,0 snt/kWh.',parts:[
+ {q:'a) Millä kuukausikulutuksella sopimukset ovat yhtä kalliit?',fields:[{ans:200,tol:.5,post:'kWh',traps:[{v:2,m:'Muutitko sentit euroiksi? 7,5 snt = 0,075 €.'}]}],
+  hint:'Muodosta kummallekin sopimukselle lineaarinen malli euroina. Muista: 7,5 snt = 0,075 €. Merkitse mallit yhtä suuriksi ja ratkaise '+F('x')+'.',
+  sol:'<ol><li>Mallit euroina: A: '+F('y = 0,075x + 5,90')+' ja B: '+F('y = 0,090x + 2,90')+'</li><li>Yhtä kalliit: '+F('0,075x + 5,90 = 0,090x + 2,90')+'</li><li>Siirretään termit: '+F('5,90 - 2,90 = 0,090x - 0,075x')+', eli '+F('3,00 = 0,015x')+'</li><li>'+F('x = 3,00 / 0,015 = 200')+'</li></ol><p class="res">Sopimukset ovat yhtä kalliit, kun kulutus on 200 kWh kuukaudessa.</p>',
+  plot:{x:[0,400],y:[0,40],xl:'kWh/kk',yl:'€/kk',s:[{f:L(.075,5.9),c:'lin',t:'A: 0,075x + 5,90'},{f:L(.09,2.9),c:'ink',dash:true,t:'B: 0,090x + 2,90'}],p:[{x:200,y:20.9,c:'ink',t:'200 kWh, 20,90 €',at:'tl'}]}},
+ {q:'b) Milloin sopimus A on edullisempi?',choices:['Kun kulutus on pienempi kuin a-kohdan vastaus','Kun kulutus on suurempi kuin a-kohdan vastaus'],correct:1,
+  hint:'A:ssa perusmaksu on isompi mutta kilowattitunti halvempi. Kumpi merkitsee enemmän, kun sähköä kuluu paljon?',
+  sol:'<p>A:n kulmakerroin on pienempi, joten sen hinta nousee hitaammin. Leikkauskohdan jälkeen A:n suora kulkee B:n alapuolella.</p><p class="res">A on edullisempi, kun kulutus on yli 200 kWh kuukaudessa.</p>'}]},
+"t2-2":{sec:'testi2',title:'Tehtävä 2: lääke',prompt:'Lääkeainetta on elimistössä aluksi 400 mg, ja määrä vähenee 18 % tunnissa.',parts:[
+ {q:'a) Paljonko lääkeainetta on jäljellä 5 tunnin kuluttua?',fields:[{ans:148.3,tol:.6,post:'mg',traps:[{v:40,tol:.5,m:'Vähensit 18 % viisi kertaa alkuperäisestä määrästä. Vähennys lasketaan aina jäljellä olevasta määrästä.'},{v:.0756,tol:.01,m:'Kerroin ei ole 0,18. Jäljelle jää 82 %.'}]}],
+  hint:'Muutoskerroin on 1 − 0,18. Malli: '+F('y = 400 * 0,82^x')+'.',sol:'<p>Malli: '+F('y = 400 * 0,82^x')+'</p><p>'+F('y = 400 * 0,82^5 = 400 * 0,3707 = 148,3')+'</p><p class="res">Jäljellä on noin 148 mg.</p>'},
+ {q:'b) Kuinka monen tunnin kuluttua määrä alittaa 50 mg? Vastaa yhden desimaalin tarkkuudella.',fields:[{ans:10.48,tol:.07,post:'h'}],
+  hint:'Yhtälö '+F('400 * 0,82^x = 50')+'. Jaa 400:lla ja käytä logaritmia.',sol:'<ol><li>'+F('400 * 0,82^x = 50')+'</li><li>'+F('0,82^x = 50 / 400 = 0,125')+'</li><li>'+F('x = lg 0,125 / lg 0,82 = 10,48')+'</li></ol><p class="res">Määrä alittaa 50 mg noin 10,5 tunnin kuluttua.</p>'},
+ {q:'c) Mikä on lääkeaineen puoliintumisaika? Vastaa yhden desimaalin tarkkuudella.',fields:[{ans:3.49,tol:.06,post:'h',traps:[{v:2.78,tol:.03,m:'Jaoit 50 % luvulla 18 %. Väheneminen ei ole lineaarista. Ratkaise '+F('0,82^x = 0,5')+'.'}]}],
+  hint:'Puoliintumisaika: milloin jäljellä on puolet. Ratkaise '+F('0,82^x = 0,5')+'.',
+  sol:'<p>Puolet jäljellä: '+F('0,82^x = 0,5')+'</p><p>'+F('x = lg 0,5 / lg 0,82 = 3,49')+'</p><p class="res">Puoliintumisaika on noin 3,5 tuntia.</p><p>Tarkistus: 50 mg on kahdeksasosa 400 mg:sta eli kolme puoliintumista: 3 · 3,49 = 10,5 h. Täsmää b-kohdan kanssa.</p>',
+  plot:{x:[0,14],y:[0,420],xl:'h',yl:'mg',s:[{f:E(400,.82),c:'exp',t:'y = 400 · 0,82^x'}],h:[{y:200,c:'soft',t:'puolet, 200 mg'},{y:50,c:'ink',t:'50 mg'}],p:[{x:3.49,y:200,c:'ink',t:'3,5 h',at:'tr'},{x:5,y:148.3,c:'exp',t:'5 h: 148 mg',at:'tr'},{x:10.48,y:50,c:'ink',t:'10,5 h',at:'tr'}]}}]},
+"t2-3":{sec:'testi2',title:'Tehtävä 3: mökin arvo',prompt:'Mökin arvo oli 85 000 € vuonna 2016 ja 124 000 € vuonna 2026.',parts:[
+ {q:'a) Kuinka monta prosenttia arvo nousi keskimäärin vuodessa, kun kasvu oletetaan eksponentiaaliseksi? Vastaa yhden desimaalin tarkkuudella.',fields:[{ans:3.85,tol:.1,post:'%',traps:[{v:4.59,tol:.06,m:'Jaoit koko kasvun 45,9 % kymmenellä. Ota kymmenes juuri.'},{v:1.0385,tol:.001,m:'Tuo on muutoskerroin. Muuta se prosentiksi.'}]}],
+  hint:'Aikaa on kulunut 10 vuotta. Yhtälö: '+F('85000 * q^10 = 124000')+'. Jaa alkuarvolla ja ota kymmenes juuri.',
+  sol:'<ol><li>'+F('85000 * q^10 = 124000')+'</li><li>'+F('q^10 = 124000 / 85000 = 1,4588')+'</li><li>'+F('q = 1,4588^(1/10) = 1,0385')+'</li></ol><p class="res">Arvo nousi noin 3,8 % vuodessa.</p>'},
+ {q:'b) Mikä on mökin arvo vuonna 2030 tämän mallin mukaan? Vastaa tuhannen euron tarkkuudella.',fields:[{ans:144200,tol:700,post:'€'}],
+  hint:'Vuodesta 2026 vuoteen 2030 on 4 vuotta. Jatka arvosta 124 000 € kertoimella 1,0385. Vaihtoehtoisesti laske vuodesta 2016 eteenpäin 14 vuotta.',
+  sol:'<p>Vuodesta 2026 eteenpäin 4 vuotta: '+F('124000 * 1,0385^4 = 144200')+'</p><p>Sama tulos saadaan vuodesta 2016 laskien: '+F('85000 * 1,0385^14')+'.</p><p class="res">Arvo on noin 144 000 €.</p>'},
+ {q:'c) Mikä arvo olisi vuonna 2030, jos kasvu oletetaan lineaariseksi?',fields:[{ans:139600,tol:1,post:'€'}],
+  hint:'Laske ensin, paljonko arvo nousi euroina vuodessa: '+F('k = (124000 - 85000) / 10')+'. Lisää neljän vuoden nousu.',
+  sol:'<p>'+F('k = (124000 - 85000) / 10 = 3900')+' €/vuosi</p><p>'+F('124000 + 4 * 3900 = 139600')+'</p><p class="res">Lineaarisella mallilla arvo olisi 139 600 €.</p><p>Mallit kulkevat samojen kahden pisteen kautta, mutta ennuste eroaa noin 4 600 €. Kokeessa voidaan kysyä, kumpi malli on uskottavampi. Hyvä vastaus perustelee valinnan: hinnat nousevat tyypillisesti prosentteina, joten eksponentiaalinen malli on usein luontevampi.</p>',
+  plot:{x:[0,15],y:[70000,160000],xl:'vuosia vuodesta 2016',yl:'€',s:[{f:E(85000,1.038485),c:'exp',t:'eksponentiaalinen'},{f:L(3900,85000),c:'lin',t:'lineaarinen'}],p:[{x:0,y:85000,c:'ink',t:'2016',at:'br'},{x:10,y:124000,c:'ink',t:'2026',at:'br'},{x:14,y:144219,c:'exp',t:'144 000',at:'tl'},{x:14,y:139600,c:'lin',t:'139 600',at:'br'}]}}]},
+"t2-4":{sec:'testi2',title:'Tehtävä 4: seuraajat',prompt:'Tilin seuraajamäärä oli viikoilla 0, 1, 2 ja 3 järjestyksessä 800, 920, 1 058 ja 1 217.',parts:[
+ {q:'a) Onko kasvu lineaarista vai eksponentiaalista?',choices:['Lineaarista','Eksponentiaalista'],correct:1,hint:'Laske ensin erotukset. Jos ne eivät ole samat, laske osamäärät.',
+  sol:'<p>Erotukset: 120, 138 ja 159. Ne eivät ole samat, joten kasvu ei ole lineaarista.</p><p>Osamäärät: '+F('920 / 800 = 1,15')+', '+F('1058 / 920 = 1,15')+' ja '+F('1217 / 1058 = 1,15')+'.</p><p class="res">Osamäärä on vakio, joten kasvu on eksponentiaalista.</p>'},
+ {q:'b) Muodosta malli.',fields:[{pre:F('y')+' =',post:'·',ans:800,tol:.5},{post:'<sup class="f"><i>x</i></sup>',ans:1.15,tol:.002,traps:[{v:120,m:'120 on ensimmäinen erotus. Eksponentiaalisessa mallissa tarvitaan osamäärä.'}]}],
+  hint:'Alkuarvo on viikon 0 arvo. Muutoskerroin on osamäärä, jonka laskit a-kohdassa.',sol:'<p class="res">'+F('y = 800 * 1,15^x')+', missä '+F('x')+' on aika viikkoina. Seuraajamäärä kasvaa 15 % viikossa.</p>'},
+ {q:'c) Kuinka monen viikon kuluttua seuraajia on mallin mukaan 5 000? Vastaa yhden desimaalin tarkkuudella.',fields:[{ans:13.11,tol:.12,post:'viikkoa'}],
+  hint:'Yhtälö '+F('800 * 1,15^x = 5000')+'. Jaa 800:lla ja käytä logaritmia.',
+  sol:'<ol><li>'+F('800 * 1,15^x = 5000')+'</li><li>'+F('1,15^x = 5000 / 800 = 6,25')+'</li><li>'+F('x = lg 6,25 / lg 1,15 = 13,1')+'</li></ol><p class="res">Seuraajia on 5 000 noin 13 viikon kuluttua.</p>',
+  plot:{x:[0,15],y:[0,6500],xl:'viikkoa',yl:'seuraajaa',s:[{f:E(800,1.15),c:'exp',t:'y = 800 · 1,15^x'}],h:[{y:5000,c:'ink',t:'5 000'}],p:[{x:0,y:800,c:'ink',r:4},{x:1,y:920,c:'ink',r:4},{x:2,y:1058,c:'ink',r:4},{x:3,y:1217,c:'ink',r:4,t:'mittaukset',at:'br'},{x:13.11,y:5000,c:'ink',t:'13,1',at:'tl'}]}}]},
+"t2-5":{sec:'testi2',title:'Tehtävä 5: kaksi kaupunkia',prompt:'Kaupungissa A on 40 000 asukasta, ja määrä kasvaa 600 asukkaalla vuodessa. Kaupungissa B on 32 000 asukasta, ja määrä kasvaa 2,5 % vuodessa.',parts:[
+ {q:'a) Muodosta kummallekin kaupungille malli.',fields:[{pre:'A: '+F('y')+' =',post:F('x')+' +',ans:600,tol:.5},{ans:40000,tol:.5},{br:true,pre:'B: '+F('y')+' =',post:'·',ans:32000,tol:.5},{post:'<sup class="f"><i>x</i></sup>',ans:1.025,tol:.0002,traps:[{v:1.25,m:'B: 1,25 olisi 25 % kasvu. 2,5 % on 0,025.'},{v:.025,m:'B: lisää alkuperäinen 100 %.'}]}],
+  hint:'A kasvaa saman määrän joka vuosi ja B saman prosentin. Kumpi on kumpi malli?',
+  sol:'<p>A kasvaa saman määrän joka vuosi: lineaarinen malli '+F('y = 600x + 40000')+'.</p><p>B kasvaa saman prosentin joka vuosi: eksponentiaalinen malli '+F('y = 32000 * 1,025^x')+'.</p>'},
+ {q:'b) Laske asukasluvut 10 vuoden kuluttua.',fields:[{pre:'A:',ans:46000,tol:1},{pre:'B:',ans:40963,tol:110}],
+  hint:'Sijoita '+F('x = 10')+' kumpaankin malliin.',sol:'<p>A: '+F('600 * 10 + 40000 = 46000')+'</p><p>B: '+F('32000 * 1,025^10 = 40963')+'</p><p class="res">A:ssa on 46 000 ja B:ssä noin 41 000 asukasta. A on yhä edellä.</p>'},
+ {q:'c) Kuinka monen täyden vuoden kuluttua B:ssä on ensimmäisen kerran enemmän asukkaita kuin A:ssa?',fields:[{ans:20,tol:.001,post:'vuoden',traps:[{v:19,m:'Kun '+F('x = 19')+', A:ssa on 51 400 ja B:ssä 51 157 asukasta. A on vielä niukasti edellä.'}]}],
+  hint:'Tätä yhtälöä ei voi ratkaista logaritmilla, koska toinen puoli on lineaarinen. Kokeile: laske kummankin mallin arvo, kun '+F('x')+' on 15, 20 ja 25, ja tarkenna siitä.',
+  sol:'<p>Yhtälöä '+F('600x + 40000 = 32000 * 1,025^x')+' ei voi ratkaista käsin, joten kokeillaan tai piirretään kuvaajat.</p><div class="tw"><table><tr><th>'+F('x')+'</th><th>A</th><th>B</th></tr><tr><td>15</td><td>49 000</td><td>46 346</td></tr><tr><td>19</td><td>51 400</td><td>51 157</td></tr><tr><td>20</td><td>52 000</td><td>52 436</td></tr></table></div><p class="res">B ohittaa A:n 20. vuoden aikana, eli 20 vuoden kuluttua B on ensimmäistä kertaa suurempi.</p><p>Kuvaajista leikkauskohta on noin '+F('x = 19,4')+'. Kokeessa tämän saa ratkaista laskinohjelmalla.</p>',
+  plot:{x:[0,26],y:[30000,62000],xl:'vuosia',yl:'asukasta',s:[{f:L(600,40000),c:'lin',t:'A: 600x + 40 000'},{f:E(32000,1.025),c:'exp',t:'B: 32 000 · 1,025^x'}],p:[{x:10,y:46000,c:'lin',t:'46 000',at:'tl'},{x:10,y:40963,c:'exp',t:'41 000',at:'br'},{x:19.37,y:51620,c:'ink',t:'x ≈ 19,4',at:'tl'}]}}]}
+};
+
+/* ---------- tila ---------- */
+var KEY='mab42-treeni-v1', S={p:{},c:{}};
+try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); if(o&&o.p){S=o; if(!S.c)S.c={};} } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function st(id){ if(!S.p[id]) S.p[id]={att:0,ok:false,clean:false,shown:false,vals:[]}; return S.p[id]; }
+
+/* ---------- tehtävien piirto ---------- */
+var SECS=[['alku','Alku'],['lineaarinen','Osa 1: Lineaarinen'],['eksponentiaalinen','Osa 2: Eksponentiaalinen'],['kumpi','Osa 3: Kumpi malli?'],['testi1','Testi 1'],['testi2','Testi 2'],['muistilista','Muistilista']];
+var partsBySec={}, taskEls={};
+
+function near(n,a,t){return Math.abs(n-a)<=t+1e-9;}
+
+function renderTask(tid){
+  var T=TASKS[tid], host=document.querySelector('[data-task="'+tid+'"]'); if(!host) return;
+  var box=document.createElement('article'); box.className='task';
+  box.innerHTML='<header><h3>'+T.title+'</h3><span class="state"></span></header><div class="prompt"><p>'+T.prompt+'</p></div>';
+  T.parts.forEach(function(P,pi){
+    var pid=tid+'.'+pi, s=st(pid);
+    (partsBySec[T.sec]=partsBySec[T.sec]||[]).push(pid);
+    var d=document.createElement('div'); d.className='part';
+    var h=P.q?'<div class="q">'+P.q+'</div>':'';
+    if(P.choices){
+      h+='<div class="choices" role="radiogroup">';
+      P.choices.forEach(function(c,ci){ h+='<label><input type="radio" name="'+pid+'" value="'+ci+'"><span>'+c+'</span></label>'; });
+      h+='</div>';
+    } else {
+      h+='<div class="ans">';
+      P.fields.forEach(function(f,fi_){
+        h+=(f.br?'<span style="flex-basis:100%"></span>':'')+'<span class="fld">'+(f.pre?'<span>'+f.pre+'</span>':'')+'<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" '+(f.neg?'':'inputmode="decimal" ')+'aria-label="Vastaus '+(fi_+1)+'">'+(f.post?'<span>'+f.post+'</span>':'')+'</span>';
+      });
+      h+='</div>';
+    }
+    h+='<div class="btns"><button class="b pri" data-a="check">Tarkista</button><button class="b" data-a="hint">Näytä vihje</button><button class="b" data-a="sol" disabled>Näytä ratkaisu</button><span class="lock">Ratkaisu aukeaa, kun olet tarkistanut oman vastauksesi.</span></div>';
+    h+='<div class="fb" role="status" aria-live="polite"></div><div class="hint" hidden><p>'+P.hint+'</p></div><div class="sol" hidden>'+P.sol+(P.plot?'<div class="plot"></div>':'')+'</div>';
+    d.innerHTML=h; box.appendChild(d);
+
+    var inputs=[].slice.call(d.querySelectorAll('.ans input')), radios=[].slice.call(d.querySelectorAll('.choices input'));
+    var fb=d.querySelector('.fb'), bSol=d.querySelector('[data-a=sol]'), bHint=d.querySelector('[data-a=hint]'), lock=d.querySelector('.lock');
+    var hintEl=d.querySelector('.hint'), solEl=d.querySelector('.sol');
+
+    // palautus
+    if(P.choices){ if(s.vals.length&&radios[s.vals[0]]) radios[s.vals[0]].checked=true; }
+    else inputs.forEach(function(inp,i){ if(s.vals[i]!==undefined) inp.value=s.vals[i]; });
+    function unlock(){ if(s.att>0){ bSol.disabled=false; lock.hidden=true; } }
+    unlock();
+    if(s.ok){ fb.className='fb good'; fb.textContent='Oikein.'; inputs.forEach(function(i){i.classList.add('right');}); }
+
+    function doCheck(){
+      var ok, msgs=[];
+      if(P.choices){
+        var sel=-1; radios.forEach(function(r,i){ if(r.checked) sel=i; });
+        if(sel<0){ fb.className='fb no'; fb.textContent='Valitse ensin vaihtoehto.'; return; }
+        s.vals=[sel]; ok=sel===P.correct;
+      } else {
+        var vals=inputs.map(function(i){return i.value.trim();});
+        if(vals.some(function(v){return v==='';})){ fb.className='fb no'; fb.textContent=inputs.length>1?'Täytä ensin kaikki kentät.':'Kirjoita ensin vastaus.'; return; }
+        var nums=vals.map(parseNum);
+        if(nums.some(isNaN)){ fb.className='fb no'; fb.textContent='Kirjoita vastaus numeroina, esimerkiksi 12,5.'; return; }
+        s.vals=vals; ok=true;
+        P.fields.forEach(function(f,i){
+          var good=near(nums[i],f.ans,f.tol);
+          inputs[i].classList.toggle('right',good); inputs[i].classList.toggle('wrong',!good);
+          if(!good){ ok=false; (f.traps||[]).forEach(function(t){ if(near(nums[i],t.v,t.tol||Math.max(f.tol,1e-6))) msgs.push(t.m); }); }
+        });
+      }
+      s.att++;
+      if(ok){
+        if(!s.ok){ s.ok=true; s.clean=!s.shown; }
+        fb.className='fb good';
+        fb.innerHTML='Oikein.<span>'+(s.shown?'':'Avaa vielä ratkaisu ja vertaa välivaiheita omiisi.')+'</span>';
+      } else {
+        fb.className='fb no';
+        var extra= msgs.length?msgs.join(' '):(P.choices?'Mieti uudelleen ja avaa vihje tarvittaessa.':(inputs.length>1?'Punaisella merkityt kentät eivät täsmää. ':'')+(s.att>=2&&hintEl.hidden?'Avaa vihje ja yritä vielä kerran ennen ratkaisua.':'Tarkista lasku ja yritä uudelleen.'));
+        fb.innerHTML='Ei vielä oikein.<span>'+extra+'</span>';
+      }
+      unlock(); save(); refresh();
+    }
+    d.querySelector('[data-a=check]').addEventListener('click',doCheck);
+    inputs.forEach(function(inp){ inp.addEventListener('keydown',function(e){ if(e.key==='Enter') doCheck(); }); });
+    bHint.addEventListener('click',function(){ hintEl.hidden=!hintEl.hidden; bHint.textContent=hintEl.hidden?'Näytä vihje':'Piilota vihje'; });
+    bSol.addEventListener('click',function(){
+      solEl.hidden=!solEl.hidden; bSol.textContent=solEl.hidden?'Näytä ratkaisu':'Piilota ratkaisu';
+      if(!solEl.hidden){
+        if(!s.shown){ s.shown=true; save(); refresh(); }
+        if(P.plot){ var pe=solEl.querySelector('.plot'); if(!pe._spec) plot(pe,P.plot); else draw(pe); }
+      }
+    });
+  });
+  host.appendChild(box); taskEls[tid]=box;
+}
+Object.keys(TASKS).forEach(renderTask);
+
+/* ---------- navigointi ja edistyminen ---------- */
+var nav=$('nav');
+SECS.forEach(function(sc){
+  var b=document.createElement('button'); b.type='button'; b.dataset.s=sc[0];
+  b.innerHTML=sc[1]+'<span class="cnt"></span>';
+  b.addEventListener('click',function(){ var el=$(sc[0]); if(el) el.scrollIntoView({block:'start'}); });
+  nav.appendChild(b);
+});
+function taskScore(prefix){
+  var n=0,tot=0;
+  Object.keys(TASKS).forEach(function(tid){ if(tid.indexOf(prefix)!==0) return; tot++;
+    var all=TASKS[tid].parts.every(function(_,i){ var s=S.p[tid+'.'+i]; return s&&s.ok&&s.clean; }); if(all) n++; });
+  return [n,tot];
+}
+function refresh(){
+  SECS.forEach(function(sc){
+    var ids=partsBySec[sc[0]]; if(!ids) return;
+    var done=ids.filter(function(id){var s=S.p[id]; return s&&(s.ok||s.shown);}).length;
+    var b=nav.querySelector('[data-s="'+sc[0]+'"]');
+    b.querySelector('.cnt').textContent=done+'/'+ids.length; b.classList.toggle('done',done===ids.length);
+  });
+  Object.keys(TASKS).forEach(function(tid){
+    var el=taskEls[tid]; if(!el) return; var ps=TASKS[tid].parts;
+    var ok=ps.filter(function(_,i){var s=S.p[tid+'.'+i]; return s&&s.ok;}).length;
+    var clean=ps.every(function(_,i){var s=S.p[tid+'.'+i]; return s&&s.ok&&s.clean;});
+    var shown=ps.some(function(_,i){var s=S.p[tid+'.'+i]; return s&&s.shown&&!s.clean;});
+    el.classList.toggle('t-done',ok===ps.length);
+    el.querySelector('.state').textContent= ok===ps.length?(clean?'Oikein':'Oikein, ratkaisu avattu ensin'):(ok?ok+'/'+ps.length+' kohtaa oikein':(shown?'Ratkaisu avattu':'Tekemättä'));
+  });
+  var a=taskScore('t1-'), b2=taskScore('t2-');
+  $('score-t1').textContent='Pisteet: '+a[0]+' / '+a[1]+(a[0]>=7?'. Perusta on kunnossa.':'');
+  $('score-t2').textContent='Pisteet: '+b2[0]+' / '+b2[1]+(b2[0]>=4?'. Tämä on ysin tasoa.':'');
+}
+refresh();
+
+/* ---------- muistilista ja tyhjennys ---------- */
+document.querySelectorAll('#checks input').forEach(function(c){
+  c.checked=!!S.c[c.dataset.c];
+  c.addEventListener('change',function(){ S.c[c.dataset.c]=c.checked; save(); });
+});
+var rb=$('reset'), armed=false, rt;
+rb.addEventListener('click',function(){
+  if(!armed){ armed=true; rb.textContent='Vahvista: tyhjennä kaikki vastaukset'; rt=setTimeout(function(){armed=false; rb.textContent='Tyhjennä kaikki vastaukset';},5000); return; }
+  clearTimeout(rt); try{ localStorage.removeItem(KEY); }catch(e){} location.reload();
+});
+
+// piirrä uudelleen, kun fontit ovat latautuneet
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ document.querySelectorAll('.plot').forEach(draw); });
+})();
+</script>
+</body>
+</html>

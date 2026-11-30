@@ -1,6 +1,0 @@
-cd Vallaak
-mkdir koulutus
-cp ~/Downloads/index.html ~/Downloads/mab4-treeni.html ~/Downloads/mab4-haaste.html koulutus/
-git add koulutus
-git commit -m "MAB4.2 treenit"
-git push

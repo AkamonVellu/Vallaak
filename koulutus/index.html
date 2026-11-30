@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MAB4.2 treenit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F7FC; --grid:#DFE9F6; --surface:#FFFFFF; --ink:#16233F; --soft:#4A5878; --line:#C9D6E8;
+  --lin:#1859C9; --lin-bg:#E7F0FF; --exp:#C4245E; --exp-bg:#FFE9F1;
+  --ok:#1E7B3A; --ok-bg:#E3F5E8; --bad:#A84008; --bad-bg:#FFEFE2; --mark:#FFE889; --mark-ink:#16233F;
+  --display:"Bricolage Grotesque","Trebuchet MS",Verdana,sans-serif;
+  --body:"Atkinson Hyperlegible",Verdana,"Segoe UI",sans-serif;
+  --math:"STIX Two Text","Cambria Math",Cambria,Georgia,serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#18261F; --grid:#203229; --surface:#1F3028; --ink:#EEF3EC; --soft:#B7C6BB; --line:#3A5045;
+    --lin:#8FC2FF; --lin-bg:#1D3550; --exp:#FF9DBB; --exp-bg:#4A2434;
+    --ok:#8EE0A4; --ok-bg:#1E4029; --bad:#FFB98A; --bad-bg:#4A2E1C; --mark:#6B5A12; --mark-ink:#FFF6CF;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#18261F; --grid:#203229; --surface:#1F3028; --ink:#EEF3EC; --soft:#B7C6BB; --line:#3A5045;
+  --lin:#8FC2FF; --lin-bg:#1D3550; --exp:#FF9DBB; --exp-bg:#4A2434;
+  --ok:#8EE0A4; --ok-bg:#1E4029; --bad:#FFB98A; --bad-bg:#4A2E1C; --mark:#6B5A12; --mark-ink:#FFF6CF;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px); scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  margin:0; color:var(--ink); font-family:var(--body); font-size:1.0625rem; line-height:1.6;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+
+
+main{max-width:40rem;margin:0 auto;padding:1rem 1rem 4rem}
+h1{font-family:var(--display);font-size:clamp(2.3rem,8vw,3.8rem);line-height:1.1;margin:2.5rem 0 .6rem}
+p{color:var(--soft);max-width:32rem}
+a.card{display:block;background:var(--surface);border:2px solid var(--ink);border-radius:4px;padding:1.3rem 1.4rem;margin:1.2rem 0;color:var(--ink);text-decoration:none}
+a.card:hover{background:var(--lin-bg)}
+a.card:focus-visible{outline:3px solid var(--exp);outline-offset:3px}
+a.card b{font-family:var(--display);font-size:1.5rem;display:block;margin-bottom:.3rem}
+a.card span{color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+  <h1>MAB4.2 treenit</h1>
+  <p>Lineaarinen ja eksponentiaalinen malli. Tee ensin perustreeni ja jatka sitten jatkoerään.</p>
+  <a class="card" href="mab4-treeni.html"><b>Perustreeni</b><span>Teoria alusta asti, säädettävät kuvaajat, viisi mallilaskua ja kaksi testiä.</span></a>
+  <a class="card" href="mab4-haaste.html"><b>Jatkoerä: raha, sijoittaminen ja pesis</b><span>Viisi uutta työkalua ja 12 moniosaista tehtävää. Tavoitteena 9–10.</span></a>
+</main>
+</body>
+</html>

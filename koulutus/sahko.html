@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sähkö ja magnetismi: kertaus kokeeseen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F5FA; --grid:#DCE4F0; --card:#FFFFFF; --ink:#14213D; --soft:#52607A;
+  --line:#C9D3E3; --marker:#FFD43B; --marker-ink:#14213D; --copper:#A8551A;
+  --ok:#167A4C; --ok-bg:#DDF3E7; --bad:#B83227; --bad-bg:#FBE2DF; --bar:#14213D; --bar-ink:#F2F5FA;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0E1626; --grid:#18233A; --card:#172238; --ink:#EAF0FA; --soft:#9FAEC8;
+    --line:#2C3B58; --marker:#FFD43B; --marker-ink:#14213D; --copper:#E79A5B;
+    --ok:#5FD39A; --ok-bg:#133726; --bad:#FF8A7E; --bad-bg:#40191A; --bar:#0A101C; --bar-ink:#EAF0FA;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0E1626; --grid:#18233A; --card:#172238; --ink:#EAF0FA; --soft:#9FAEC8;
+  --line:#2C3B58; --marker:#FFD43B; --marker-ink:#14213D; --copper:#E79A5B;
+  --ok:#5FD39A; --ok-bg:#133726; --bad:#FF8A7E; --bad-bg:#40191A; --bar:#0A101C; --bar-ink:#EAF0FA;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+body{
+  margin:0; color:var(--ink); background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px; line-height:1.5;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar)}
+h1,h2,h3{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.15;margin:0}
+header.top{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:9;
+  background:var(--bar); color:var(--bar-ink); padding:12px 16px 10px;
+}
+header.top h1{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+header.top p{margin:2px 0 10px;font-size:.85rem;opacity:.75}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--bar-ink);
+  font:inherit;font-size:.9rem;padding:6px 12px;border-radius:999px;cursor:pointer;
+}
+.chip[aria-pressed="true"]{background:var(--marker);border-color:var(--marker);color:var(--marker-ink);font-weight:700}
+main{max-width:680px;margin:0 auto;padding:16px 14px 110px}
+.intro{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:4px 2px 14px}
+.intro h2{font-size:1.5rem;font-weight:800}
+.intro .score{font-size:.95rem;color:var(--soft);white-space:nowrap}
+.chapter{font-size:1.15rem;font-weight:800;margin:26px 2px 10px;display:flex;gap:10px;align-items:center}
+.chapter .no{background:var(--marker);color:var(--marker-ink);border-radius:6px;padding:2px 8px;font-size:.95rem}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.card h3{font-size:1.05rem;font-weight:600;margin-bottom:6px;color:var(--copper)}
+.card ul{margin:0;padding-left:1.15em}
+.card li{margin:5px 0}
+b,strong{background:linear-gradient(transparent 58%,var(--marker) 58%);color:inherit;font-weight:700;padding:0 1px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) b,:root:not([data-theme="light"]) strong{background:none;color:var(--marker)}}
+:root[data-theme="dark"] b,:root[data-theme="dark"] strong{background:none;color:var(--marker)}
+.formula{
+  display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px;
+}
+.formula span{
+  border:1.5px dashed var(--copper);border-radius:8px;padding:5px 10px;
+  font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:600;font-size:1.05rem;white-space:nowrap;
+}
+.q{font-weight:700;margin:0 0 10px}
+.q .n{color:var(--soft);font-weight:400;margin-right:4px}
+.opts{display:grid;gap:8px}
+.opt{
+  text-align:left;font:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--line);
+  border-radius:10px;padding:11px 12px;cursor:pointer;min-height:46px;
+}
+.opt:disabled{cursor:default;opacity:1;color:var(--ink)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:.97rem}
+.fb.ok{background:var(--ok-bg);border-left:4px solid var(--ok)}
+.fb.no{background:var(--bad-bg);border-left:4px solid var(--bad)}
+.fb.sol{background:transparent;border:1.5px dashed var(--copper)}
+.fb .verdict{font-weight:700;display:block}
+textarea,input[type=text]{
+  width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);
+  border-radius:10px;padding:10px 12px;
+}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.row .unit{font-weight:700;min-width:2.2em}
+.row input{flex:1;min-width:120px}
+.btn{
+  font:inherit;font-weight:700;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;
+  background:var(--ink);color:var(--paper);border:1.5px solid var(--ink);
+}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:.88rem;color:var(--soft);margin:6px 0 0}
+.self{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.self .btn.on{background:var(--marker);color:var(--marker-ink);border-color:var(--marker)}
+.reset{display:block;margin:22px auto 0}
+:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+nav.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bar);
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+nav.tabs a{
+  color:var(--bar-ink);text-decoration:none;text-align:center;padding:12px 2px 11px;font-size:.86rem;
+  opacity:.7;border-top:3px solid transparent;
+}
+nav.tabs a[aria-current="page"]{opacity:1;font-weight:700;border-top-color:var(--marker)}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+td,th{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Sähkö ja magnetismi</h1>
+  <p>Kertaus fysiikan kokeeseen, luvut 30–32</p>
+  <div class="chips" id="chips" role="group" aria-label="Valitse luku"></div>
+</header>
+<main id="view"></main>
+<nav class="tabs" aria-label="Osiot">
+  <a href="#tiivistelma">Tiivistelmä</a>
+  <a href="#monivalinta">Monivalinta</a>
+  <a href="#sanalliset">Sanalliset</a>
+  <a href="#laskut">Laskut</a>
+</nav>
+
+<script>
+const CH = {30:"Kodin sähkölaitteet", 31:"Sähkömagneettinen induktio", 32:"Sähkön tuottaminen ja siirto"};
+
+const SUMMARY = {
+30:[
+ {h:"Verkkojännite ja kodin virtapiirit", li:[
+  "Pistorasian <b>verkkojännite on 230 V</b>. Se on <b>vaihejohtimen</b> ja <b>nollajohtimen</b> välinen jännite ja hengenvaarallinen.",
+  "Kodin laitteet on kytketty <b>rinnan</b>: jokaisella on oma virtapiirinsä ja oma <b>kytkin</b>.",
+  "<b>Pääkytkin</b> katkaisee virran koko kodista. Sähköpääkeskuksessa ovat myös pääsulakkeet ja usein vikavirtasuojakytkimet."]},
+ {h:"Sulake", li:[
+  "<b>Sulake on turvalaite</b> ja virtapiirin heikoin kohta. Se katkaisee virran, kun virta kasvaa liian suureksi.",
+  "Syy on yleensä <b>ylikuorma</b> (liian monta laitetta yhtä aikaa) tai <b>oikosulku</b>.",
+  "Sulake suojaa johtoja liialta lämpenemiseltä ja estää tulipaloja. <b>Vikavirtasuojakytkin</b> suojaa ihmistä sähköiskulta.",
+  "Posliinisulakkeessa metallilanka sulaa poikki. Automaattisulake ponnahtaa pois päältä ja sen voi kääntää takaisin."]},
+ {h:"Sähköturvallisuus", li:[
+  "<b>Suojamaadoitus</b>: johdossa kolme johdinta. Suojajohdin yhdistää laitteen rungon maahan. Jos kuori tulee jännitteiseksi, syntyy oikosulku ja sulake tai vikavirtasuoja katkaisee virran.",
+  "<b>Suojaeristys</b>: kuori eristävää ainetta (muovi), johdossa vain kaksi johdinta, kapea pistotulppa. Merkki: kaksi sisäkkäistä neliötä.",
+  "<b>Pienoisjännite</b>: muuntaja laskee jännitteen vaarattomaksi. Leluissa enintään 25 V.",
+  "Sähköiskussa virta kulkee ihmisen kautta nollajohtimeen tai maahan ja häiritsee hermoston ja lihasten toimintaa. Katkaise virta pääkytkimestä.",
+  "<b>Arvokilvestä</b> näkee jännitteen, virran ja tehon. <b>CE-merkki</b> on valmistajan ilmoitus, että laite täyttää EU:n vaatimukset.",
+  "Itse saa tehdä: sulakkeen ja lampun vaihto, jännitteettömän pistorasian kannen irrotus, valaisimen kytkentä sokeripalaan. Muut asennukset kuuluvat ammattilaiselle."]},
+ {h:"Teho, energia ja hinta", li:[
+  "<b>Teho</b> kertoo, kuinka nopeasti laite muuntaa energiaa. Yksikkö <b>watti (W)</b>.",
+  "<b>Energia</b> = teho · aika. Yksikkö joule (1 J = 1 Ws) tai laskutuksessa <b>kilowattitunti (kWh)</b>.",
+  "Hinta = energia (kWh) · sähkön hinta (snt/kWh). Laskussa on kaksi osaa: energia ja siirto.",
+  "Muunna aina ensin: mA → A (jaa 1000:lla), W → kW (jaa 1000:lla), min → h (jaa 60:llä)."],
+  f:["P = U · I","I = P : U","E = P · t","E = U · I · t"]}
+],
+31:[
+ {h:"Virta synnyttää magneettikentän", li:[
+  "<b>Ørsted</b> huomasi, että kompassineula kääntyy virtajohtimen lähellä: <b>sähkövirta synnyttää magneettikentän</b> johtimen ympärille.",
+  "Kun johdin kierretään <b>käämiksi</b>, silmukoiden kentät vahvistavat toisiaan. Käämin kenttä muistuttaa sauvamagneetin kenttää (N- ja S-napa).",
+  "Virran suunta ratkaisee, kumpi pää on N-napa."]},
+ {h:"Sähkömagneetti", li:[
+  "<b>Sähkömagneetti</b> = käämi, jossa kulkee sähkövirta (yleensä rautasydämen ympärillä).",
+  "Voimakkuutta lisää: <b>enemmän kierroksia</b>, <b>suurempi virta</b> ja <b>rautasydän</b>.",
+  "Ero kestomagneettiin: kenttä <b>katoaa, kun virta katkaistaan</b>. Sen voi siis kytkeä päälle ja pois.",
+  "Käyttö: sähkölukko, sähkömoottori, romurautanosturi, rele, kaiutin."]},
+ {h:"Sähkömoottori", li:[
+  "Käämiin johdetaan virta, jolloin siitä tulee sähkömagneetti.",
+  "<b>Kestomagneetin ja sähkömagneetin</b> väliset veto- ja poistovoimat saavat käämin pyörimään.",
+  "Moottori muuntaa <b>sähköenergiaa liike-energiaksi</b>."]},
+ {h:"Sähkömagneettinen induktio", li:[
+  "<b>Muuttuva magneettikenttä synnyttää (indusoi) jännitteen</b> käämin päiden välille. Suljetussa piirissä kulkee silloin virta.",
+  "Jännite on sitä suurempi, mitä <b>voimakkaampi magneetti</b>, mitä <b>enemmän kierroksia</b> ja mitä <b>nopeampi liike</b>. Rautasydän voimistaa ilmiötä.",
+  "Jos magneetti on <b>paikallaan, jännitettä ei synny</b>.",
+  "Liikkeen suunta määrää jännitteen napaisuuden. Edestakainen liike tuottaa suuntaansa vaihtavan virran.",
+  "Ilmiön keksi <b>Michael Faraday</b>."]},
+ {h:"Vaihtovirta, tasavirta ja generaattori", li:[
+  "<b>Tasavirta</b> (paristo, akku): suunta pysyy samana. <b>Vaihtovirta</b> (pistorasia): suunta vaihtuu edestakaisin.",
+  "Verkkovirran <b>taajuus on 50 Hz</b>: virta kulkee samaan suuntaan 50 kertaa sekunnissa, eli suunta vaihtuu <b>100 kertaa sekunnissa</b>.",
+  "<b>Generaattori</b>: magneetti pyörii käämin sisällä (tai käämi magneettikentässä) ja indusoi vaihtojännitteen. Muuntaa <b>liike-energiaa sähköksi</b>.",
+  "Generaattori ja moottori ovat toistensa vastakohdat: generaattori liike → sähkö, moottori sähkö → liike."]}
+],
+32:[
+ {h:"Voimalaitokset", li:[
+  "Lähes kaikki sähkö tuotetaan <b>generaattoreilla</b>. Energianlähteitä: vesi, tuuli, kivihiili, maakaasu, puu, turve, ydinvoima.",
+  "<b>Vesivoima</b>: padotun veden potentiaalienergia → virtaavan veden ja turbiinin liike-energia → generaattorissa sähköksi.",
+  "<b>Lämpövoimala</b>: polttoaine tai ydinreaktio kuumentaa veden höyryksi, höyry pyörittää <b>turbiinia</b> ja turbiini generaattoria.",
+  "Pelkkää sähköä tuottavan lämpövoimalan <b>hyötysuhde on enintään noin 45 %</b>.",
+  "<b>Yhteistuotanto</b>: lämpö johdetaan <b>kaukolämpöverkkoon</b>, hyötysuhde jopa 90 %."]},
+ {h:"Sähkön siirto", li:[
+  "Voimalaitokset on kytketty samaan <b>sähköverkkoon</b>, joten sähköä riittää myös huoltokatkojen ja kulutushuippujen aikana. Suomen verkko on yhteydessä naapurimaihin (tuonti ja vienti).",
+  "Siirrossa käytetään <b>suurta jännitettä</b>, jotta <b>virta on pieni</b> ja johtojen <b>lämpöhäviöt pienet</b>.",
+  "<b>Kantaverkon</b> siirtojännitteet: <b>400 kV, 220 kV ja 110 kV</b>.",
+  "Ketju: voimalaitos (6–20 kV) → muuntaja nostaa → siirto 110–400 kV → muuntajat laskevat → teollisuus 10–20 kV ja kodit 230 V."]},
+ {h:"Muuntaja", li:[
+  "Osat: <b>ensiökäämi</b>, <b>toisiokäämi</b> ja yhteinen <b>rautasydän</b>. Käämit ovat kaksi erillistä virtapiiriä.",
+  "Toiminta: ensiökäämin vaihtovirta synnyttää muuttuvan magneettikentän → rautasydän välittää sen toisiokäämiin → siihen indusoituu jännite.",
+  "Toimii <b>vain vaihtovirralla</b>, koska tasavirran kenttä ei muutu.",
+  "Enemmän kierroksia toisiossa → jännite <b>suurenee</b>. Vähemmän kierroksia → jännite <b>pienenee</b>.",
+  "Ihanteellinen muuntaja siirtää saman tehon: kun jännite pienenee, virta suurenee, ja päinvastoin.",
+  "Laturit alentavat jännitteen ja <b>tasasuuntaavat</b> virran tasavirraksi."],
+  f:["N₁ : N₂ = U₁ : U₂","N₁ : N₂ = I₂ : I₁","U₁ · I₁ = U₂ · I₂"]},
+ {h:"Kolmivaihevirta ja energian säästö", li:[
+  "<b>Kolmivaihevirta eli voimavirta</b>: kolme vaihejohdinta, joiden jännitteet vaihtelevat eri tahdissa (vaihe-ero 120°). Lisäksi nollajohdin ja suojajohdin.",
+  "Jokaisen vaiheen ja nollan välillä on 230 V. Tavallisessa pistorasiassa on yksi vaihe ja nolla.",
+  "Suuritehoiset laitteet (liesi, kiuas) käyttävät kaikkia kolmea vaihetta. Voimavirtatöitä saa tehdä vain sähköasentaja.",
+  "<b>Energiamerkintä</b> kertoo laitteen energiankulutuksen (kWh vuodessa). Säästö: vältä turhaa käyttöä ja valitse energiatehokas laite."]}
+]};
+
+/* Monivalinta: ensimmäinen vaihtoehto on oikea, järjestys sekoitetaan näytettäessä */
+const MC = [
+[30,"Kuinka suuri on kodin pistorasian verkkojännite?",["230 V","12 V","400 kV","25 V"],"Vaihe- ja nollajohtimen välillä on 230 V."],
+[30,"Miten kodin sähkölaitteet on kytketty toisiinsa nähden?",["Rinnan","Sarjaan","Peräkkäin yhdeksi lenkiksi","Ei mitenkään, ne ovat irrallaan verkosta"],"Rinnankytkennässä jokainen laite muodostaa oman virtapiirinsä ja toimii muista riippumatta."],
+[30,"Mikä on sulakkeen tehtävä?",["Katkaista virta, kun se kasvaa liian suureksi","Nostaa jännitettä","Mitata kulutettua energiaa","Muuttaa vaihtovirta tasavirraksi"],"Sulake suojaa johtoja ylikuumenemiselta ja estää tulipaloja."],
+[30,"Mikä laite suojaa nimenomaan ihmistä sähköiskulta?",["Vikavirtasuojakytkin","Energiamittari","Aikakytkin","Termostaatti"],"Vikavirtasuojakytkin katkaisee virran nopeasti, jos virtaa karkaa piiristä esimerkiksi ihmisen kautta maahan."],
+[30,"Kuinka monta johdinta on suojamaadoitetun laitteen virtajohdossa?",["Kolme","Kaksi","Yksi","Neljä"],"Vaihe- ja nollajohtimen lisäksi suojajohdin, joka yhdistää rungon maahan."],
+[30,"Mistä suojaeristetyn laitteen tunnistaa?",["Kaksi johdinta, kapea pistotulppa ja kaksi sisäkkäistä neliötä","Kolme johdinta ja metallikuori","Paristokotelosta","Punaisesta voimavirtapistokkeesta"],"Kuori on eristävää ainetta, joten suojajohdinta ei tarvita."],
+[30,"Kuinka suuri jännite leluissa saa enintään olla?",["25 V","230 V","110 V","2,5 V"],"Pienoisjännite on niin alhainen, ettei sähköisku ole vaarallinen."],
+[30,"Mikä on sähkötehon tunnus ja yksikkö?",["P ja watti (W)","U ja voltti (V)","I ja ampeeri (A)","E ja joule (J)"],"P = U · I, yksikkönä watti."],
+[30,"Millä yksiköllä sähköenergia laskutetaan?",["Kilowattitunti (kWh)","Kilowatti (kW)","Ampeeri (A)","Voltti (V)"],"kWh on energian yksikkö: 1 kW:n teho tunnin ajan."],
+[30,"Millä kaavalla lasketaan laitteen kuluttama energia?",["E = P · t","E = U : I","E = P : t","E = U + I"],"Energia on tehon ja käyttöajan tulo."],
+[30,"Samaan sulakkeeseen kytketään liian monta laitetta yhtä aikaa. Mitä tapahtuu?",["Kokonaisvirta kasvaa ja sulake katkaisee virran","Jännite nousee yli 230 voltin","Laitteet toimivat hitaammin","Ei mitään, sulake reagoi vain oikosulkuun"],"Rinnankytkennässä laitteiden virrat lasketaan yhteen."],
+[30,"Mitä näistä sähkötöistä saa tehdä itse?",["Vaihtaa sulakkeen ja lampun","Asentaa uuden pistorasian","Korjata voimavirtajohdon","Vetää uuden johdon seinän sisään"],"Asennukset kuuluvat sähköalan ammattilaiselle."],
+[30,"Mitä CE-merkintä tarkoittaa?",["Valmistaja ilmoittaa laitteen täyttävän EU:n vaatimukset","Laite on valmistettu Euroopassa","Laite on suojamaadoitettu","Laite kuluttaa vähän energiaa"],"Se ei kerro valmistusmaata eikä energiankulutusta."],
+[30,"Miksi hiustenkuivaajaa ei saa käyttää märin käsin?",["Vesi johtaa sähköä ja sähköiskun vaara kasvaa","Kuivaaja kuluttaa silloin enemmän energiaa","Sulake ei toimi kosteassa","Jännite laskee liian pieneksi"],"Märkä iho johtaa sähköä selvästi paremmin kuin kuiva."],
+[30,"Kumpi laite kuluttaa enemmän energiaa?",["2000 W:n kiuas tunnin ajan","20 W:n lamppu 50 tunnin ajan","Molemmat yhtä paljon","Ei voi tietää ilman jännitettä"],"Kiuas 2 kWh, lamppu 0,02 kW · 50 h = 1 kWh."],
+
+[31,"Kuka havaitsi, että sähkövirta kääntää kompassineulaa?",["Hans Christian Ørsted","Michael Faraday","Alessandro Volta","Isaac Newton"],"Ørsted päätteli, että sähköllä ja magnetismilla on yhteys."],
+[31,"Mitä virtajohtimen ympärille syntyy?",["Magneettikenttä","Tyhjiö","Vaihtojännite","Suojamaadoitus"],"Sähkövirta synnyttää aina magneettikentän."],
+[31,"Mikä on sähkömagneetti?",["Käämi, jossa kulkee sähkövirta","Kestomagneetti, joka on lämmitetty","Paristo, jossa on kaksi napaa","Sulake, jossa on rautasydän"],"Yleensä käämin sisällä on lisäksi rautasydän."],
+[31,"Mikä näistä EI voimista sähkömagneettia?",["Käämin kierrosten vähentäminen","Virran suurentaminen","Rautasydämen lisääminen","Kierrosten lisääminen"],"Vähemmän kierroksia tarkoittaa heikompaa kenttää."],
+[31,"Miten sähkömagneetti eroaa kestomagneetista?",["Sen kenttä katoaa, kun virta katkaistaan","Sillä ei ole napoja","Se vetää puoleensa vain kuparia","Se toimii vain vaihtovirralla"],"Siksi se sopii esimerkiksi sähkölukkoon ja romunosturiin."],
+[31,"Mitä sähkömagneettinen induktio tarkoittaa?",["Muuttuva magneettikenttä synnyttää käämiin jännitteen","Sähkövirta lämmittää johdinta","Magneetti vetää rautaa puoleensa","Jännite jakautuu sarjaankytkennässä"],"Olennaista on kentän muutos."],
+[31,"Magneetti pidetään paikallaan käämin sisällä. Mitä jännitemittari näyttää?",["Nollaa","Suurta tasaista jännitettä","Vaihtojännitettä 50 Hz","Jännite kasvaa koko ajan"],"Ilman kentän muutosta ei indusoidu jännitettä."],
+[31,"Millä tavalla indusoituva jännite saadaan suuremmaksi?",["Liikuttamalla magneettia nopeammin","Pitämällä magneetti paikallaan","Vähentämällä käämin kierroksia","Käyttämällä heikompaa magneettia"],"Myös kierrosten lisääminen ja voimakkaampi magneetti auttavat."],
+[31,"Mitä vaihtovirta tarkoittaa?",["Virran suunta vaihtuu jatkuvasti edestakaisin","Virta kulkee vain yhteen suuntaan","Virta on välillä kokonaan poikki minuutteja","Jännite on aina 12 V"],"Pistorasian virta on vaihtovirtaa."],
+[31,"Millaista virtaa paristosta ja akusta saadaan?",["Tasavirtaa","Vaihtovirtaa","Kolmivaihevirtaa","Ei virtaa lainkaan"],"Tasavirran suunta pysyy koko ajan samana."],
+[31,"Verkkovirran taajuus on 50 Hz. Kuinka monta kertaa sekunnissa virran suunta vaihtuu?",["100","50","25","230"],"Yhdessä jaksossa suunta vaihtuu kahdesti: 2 · 50 = 100."],
+[31,"Mitä generaattori tekee?",["Muuntaa liike-energiaa sähköenergiaksi","Muuntaa sähköenergiaa liike-energiaksi","Varastoi sähköenergiaa","Laskee jännitteen pienoisjännitteeksi"],"Sen toiminta perustuu induktioon."],
+[31,"Mitä sähkömoottori tekee?",["Muuntaa sähköenergiaa liike-energiaksi","Muuntaa liike-energiaa sähköksi","Muuntaa tasavirran vaihtovirraksi","Katkaisee liian suuren virran"],"Moottori on generaattorin vastakohta."],
+[31,"Kuka keksi sähkömagneettisen induktion?",["Michael Faraday","Hans Christian Ørsted","Thomas Edison","Albert Einstein"],"Faradayn työ johti generaattorin ja sähkömoottorin keksimiseen."],
+[31,"Mihin sähkömoottorin pyöriminen perustuu?",["Kestomagneetin ja sähkömagneetin välisiin veto- ja poistovoimiin","Johtimen lämpenemiseen","Sulakkeen palamiseen","Ilmanpaineeseen"],"Virrallinen käämi on sähkömagneetti, jota kestomagneetti kääntää."],
+
+[32,"Mikä energianmuunnos tapahtuu vesivoimalassa?",["Veden potentiaalienergia → liike-energia → sähköenergia","Lämpöenergia → potentiaalienergia","Sähköenergia → liike-energia","Kemiallinen energia → lämpö → valo"],"Padottu vesi virtaa turbiinin läpi ja turbiini pyörittää generaattoria."],
+[32,"Mikä pyörittää turbiinia lämpövoimalaitoksessa?",["Kuuma, korkeapaineinen vesihöyry","Savukaasu","Jäähdytysvesi","Sähkömoottori"],"Vesi höyrystetään polttoaineen tai ydinreaktion lämmöllä."],
+[32,"Kuinka suuri on pelkkää sähköä tuottavan lämpövoimalan hyötysuhde enimmillään?",["Noin 45 %","Noin 90 %","100 %","Noin 5 %"],"Yli puolet energiasta menee hukkalämmöksi."],
+[32,"Miksi yhteistuotantovoimalan hyötysuhde voi olla jopa 90 %?",["Syntyvä lämpö käytetään kaukolämpönä","Se käyttää suurempaa jännitettä","Siinä ei ole turbiinia","Se toimii vain öisin"],"Lämpö ei mene hukkaan vaan lämmittää rakennuksia."],
+[32,"Miksi sähkön siirrossa käytetään suurta jännitettä?",["Virta on silloin pieni ja lämpöhäviöt pienet","Sähkö kulkee silloin nopeammin","Johdot voidaan jättää eristämättä","Suuri jännite on turvallisempi"],"Sama teho siirtyy pienemmällä virralla, eivätkä johdot lämpene turhaan."],
+[32,"Mitkä ovat kantaverkon siirtojännitteet?",["400 kV, 220 kV ja 110 kV","230 V, 110 V ja 12 V","20 kV, 10 kV ja 6 kV","1000 kV ja 500 kV"],"Lähellä käyttöpaikkoja jännite alennetaan muuntajilla."],
+[32,"Mitkä ovat muuntajan pääosat?",["Ensiökäämi, toisiokäämi ja rautasydän","Turbiini, generaattori ja lauhdutin","Kestomagneetti, hiilisauvat ja akseli","Sulake, kytkin ja nollajohdin"],"Käämit ovat samalla rautasydämellä mutta eri virtapiireissä."],
+[32,"Miksi muuntaja ei toimi tasavirralla?",["Tasavirran magneettikenttä ei muutu, joten jännitettä ei indusoidu","Tasavirran jännite on liian suuri","Rautasydän ei johda tasavirtaa","Tasavirta polttaa sulakkeen aina"],"Induktio vaatii muuttuvan magneettikentän."],
+[32,"Toisiokäämissä on enemmän kierroksia kuin ensiökäämissä. Mitä jännitteelle tapahtuu?",["Se suurenee","Se pienenee","Se pysyy samana","Se muuttuu tasajännitteeksi"],"Jännite muuttuu kierroslukujen suhteessa."],
+[32,"Muuntaja pienentää jännitettä. Mitä virralle tapahtuu?",["Se suurenee","Se pienenee","Se pysyy samana","Se loppuu"],"Ihanteellisessa muuntajassa teho säilyy: U₁ · I₁ = U₂ · I₂."],
+[32,"Mitä kännykän laturi tekee verkkovirralle?",["Alentaa jännitteen ja tasasuuntaa virran","Nostaa jännitteen 400 volttiin","Muuttaa taajuuden 100 hertsiin","Ei mitään, se on pelkkä johto"],"Akku tarvitsee pientä tasajännitettä."],
+[32,"Mitä voimavirta on?",["Kolmivaihevirtaa, jossa on kolme vaihejohdinta","Tasavirtaa suurella jännitteellä","Pienoisjännitettä","Virtaa, jonka taajuus on 150 Hz"],"Sitä käyttävät suuritehoiset laitteet kuten liesi ja kiuas."],
+[32,"Miksi voimalaitokset on kytketty samaan sähköverkkoon?",["Sähköä riittää myös huoltokatkojen ja kulutushuippujen aikana","Jännite saadaan pysymään 12 voltissa","Muuntajia ei silloin tarvita","Sähkön hinta olisi muuten nolla"],"Yhden laitoksen katko ei pimennä kotia, koska muut tuottavat verkkoon."],
+[32,"Kuinka suuri jännite on kolmivaihejärjestelmässä yhden vaiheen ja nollajohtimen välillä?",["230 V","690 V","77 V","110 kV"],"Tavalliseen pistorasiaan on kytketty yksi vaihe ja nolla."],
+[32,"Mitä laitteen energiamerkintä kertoo?",["Laitteen energiankulutuksen ja energialuokan","Laitteen valmistusmaan","Sulakkeen koon","Verkkojännitteen taajuuden"],"Kulutus ilmoitetaan yleensä kilowattitunteina vuodessa."]
+];
+
+const OPEN = [
+[30,"Selitä, miten sulake toimii ja miksi sitä tarvitaan.","Sulake on virtapiirin heikoin kohta. Kun virta kasvaa liian suureksi (liikaa laitteita tai oikosulku), sulake katkaisee virran: posliinisulakkeessa lanka sulaa poikki, automaattisulake laukeaa. Näin johdot eivät kuumene liikaa eikä syty tulipaloa."],
+[30,"Miksi joidenkin sähkölaitteiden johdossa on kolme johdinta?","Ne ovat suojamaadoitettuja. Kolmas johdin eli suojajohdin yhdistää laitteen rungon maahan. Jos laite rikkoutuu ja kuori tulee jännitteiseksi, syntyy oikosulku ja sulake tai vikavirtasuojakytkin katkaisee virran, eikä käyttäjä saa sähköiskua."],
+[30,"Vertaa suojamaadoitusta, suojaeristystä ja pienoisjännitettä.","Suojamaadoitus: runko yhdistetty maahan suojajohtimella, kolme johdinta. Suojaeristys: kuori eristävää ainetta kuten muovia, kaksi johdinta ja kapea pistotulppa. Pienoisjännite: muuntaja laskee jännitteen niin alas (leluissa enintään 25 V), ettei sähköisku ole vaarallinen."],
+[30,"Mitkä asiat vaikuttavat sähkötehon suuruuteen?","Jännite ja sähkövirta. Teho on niiden tulo, P = U · I. Mitä suurempi jännite ja mitä suurempi virta, sitä suurempi teho."],
+[30,"Mitä sähköpääkeskuksen pääkytkimellä ohjataan? Milloin sitä tarvitaan?","Pääkytkin katkaisee virran kodin kaikista sähkölaitteista kerralla. Sitä tarvitaan esimerkiksi sähkötapaturmassa ja ennen sähkötöitä, jotta työ tehdään jännitteettömänä."],
+[30,"Mitä sähköiskussa tapahtuu ja miten toimit, jos joku saa sähköiskun?","Virta kulkee vaihejohtimesta ihmisen kautta nollajohtimeen tai maahan. Se häiritsee hermoston sähköisiä signaaleja ja voi aiheuttaa lihaskouristuksia. Virta pitää katkaista heti esimerkiksi pääkytkimestä ennen kuin uhriin kosketaan."],
+[30,"Miksi samaan jatkojohtoon ei kannata kytkeä yhtä aikaa vedenkeitintä, mikroa ja kahvinkeitintä?","Laitteet ovat rinnan, joten niiden virrat lasketaan yhteen. Suuritehoisten laitteiden yhteisvirta voi ylittää sulakkeen kestävyyden (esim. 16 A eli noin 3,7 kW), jolloin johto lämpenee ja sulake palaa."],
+[30,"Mistä osista sähkölasku muodostuu, ja mitä arvokilvestä voi lukea?","Sähkölasku muodostuu kulutetusta energiasta ja sen siirrosta. Arvokilvestä näkee laitteen perustiedot kuten käyttöjännitteen, virran ja tehon sekä merkinnät kuten CE ja suojaeristyksen symbolin."],
+
+[31,"Miten rakennetaan sähkömagneetti ja miten siitä saa voimakkaamman?","Johdin kierretään käämiksi rautasydämen (esim. naulan) ympärille ja kytketään jännitelähteeseen. Voimakkaamman saa lisäämällä kierroksia, suurentamalla virtaa ja käyttämällä rautasydäntä."],
+[31,"Mitä tarkoittaa sähkömagneettinen induktio?","Ilmiötä, jossa muuttuva magneettikenttä synnyttää jännitteen johtimen tai käämin päiden välille. Jos käämi on osa suljettua virtapiiriä, piirissä alkaa kulkea virta. Esimerkki: magneettia liikutetaan käämin sisällä."],
+[31,"Mitkä asiat vaikuttavat indusoituvan jännitteen suuruuteen?","Magneetin voimakkuus, käämin kierrosten määrä ja liikkeen nopeus: mitä suurempi kukin on, sitä suurempi jännite. Rautasydän käämin sisällä voimistaa ilmiötä. Jos magneetti on paikallaan, jännitettä ei synny."],
+[31,"Miten tasavirta eroaa vaihtovirrasta? Anna esimerkki kummastakin.","Tasavirran suunta pysyy koko ajan samana (paristo, akku). Vaihtovirran suunta vaihtuu jatkuvasti edestakaisin (pistorasia, generaattori). Verkkovirran suunta vaihtuu 100 kertaa sekunnissa."],
+[31,"Mitä eroa on generaattorilla ja sähkömoottorilla?","Generaattori muuntaa liike-energiaa sähköenergiaksi induktion avulla. Sähkömoottori toimii päinvastoin: se muuntaa sähköenergiaa liike-energiaksi. Rakenteeltaan ne ovat samankaltaisia (käämi ja magneetti)."],
+[31,"Mitä tarkoittaa, että vaihtovirran taajuus on 50 Hz?","Virta käy läpi 50 täyttä jaksoa sekunnissa eli kulkee samaan suuntaan 50 kertaa sekunnissa. Suunta vaihtuu siis 100 kertaa sekunnissa."],
+[31,"Selitä vaiheittain, miten sähkömoottori toimii.","1) Käämiin johdetaan virta, jolloin siitä tulee sähkömagneetti. 2) Kestomagneetin ja sähkömagneetin välinen vuorovaikutus (veto ja poisto) saa käämin pyörimään. 3) Pyörimisliike välitetään akselilla esimerkiksi porakoneen tai vatkaimen toimintaan."],
+[31,"Miten sähkölukko hyödyntää sähkömagneettia?","Kun käämiin kytketään virta, se muuttuu magneetiksi ja vetää rautaista salpaa puoleensa, jolloin ovi aukeaa (tai lukittuu). Kun virta katkaistaan, magneettikenttä katoaa ja jousi palauttaa salvan."],
+[31,"Miten generaattori tuottaa vaihtojännitettä?","Magneetti pyörii paikallaan olevan käämin sisällä (tai lähellä). Pyörivän magneetin kenttä muuttuu käämin kohdalla koko ajan ja navat vuorottelevat, joten käämin päiden välille indusoituu jännite, jonka napaisuus vaihtuu. Syntyy vaihtojännite."],
+
+[32,"Miksi sähkön siirrossa käytetään suuria jännitteitä?","Kun jännite on suuri, sama teho saadaan siirrettyä pienellä virralla. Pieni virta lämmittää johtoja vähemmän, joten energiaa menee vähemmän hukkaan lämpöhäviöinä."],
+[32,"Kuvaile sähkön matka voimalaitokselta kotiin.","Generaattori tuottaa sähkön (6–20 kV). Muuntaja nostaa jännitteen siirtoa varten (110–400 kV kantaverkossa). Lähellä kuluttajia muuntajat laskevat jännitettä vaiheittain: teollisuudelle 10–20 kV ja koteihin 230 V."],
+[32,"Mitkä ovat muuntajan pääosat ja miten muuntaja toimii?","Ensiökäämi, toisiokäämi ja yhteinen rautasydän. Ensiökäämin vaihtovirta synnyttää muuttuvan magneettikentän, joka välittyy rautasydämen kautta toisiokäämiin ja indusoi siihen jännitteen. Jännite muuttuu kierroslukujen suhteessa."],
+[32,"Miten vesivoimalaitoksessa tuotetaan sähköä?","Padotulla vedellä on potentiaalienergiaa. Kun vesi virtaa alas voimalan läpi, se pyörittää turbiinia (liike-energia). Turbiini on yhdistetty generaattoriin, joka muuntaa liike-energian sähköksi."],
+[32,"Mistä tuulivoimalan, vesivoimalan ja lämpövoimalan energia on peräisin?","Tuulivoima: liikkuvan ilman liike-energiasta. Vesivoima: padotun veden potentiaalienergiasta. Lämpövoima: polttoaineen (hiili, kaasu, puu, turve) palamisesta tai ydinreaktiosta vapautuvasta lämmöstä. Pohjimmiltaan tuuli, vesi ja polttoaineet saavat energiansa Auringosta, ydinvoima ei."],
+[32,"Miksi monissa kodin pienlaitteissa on muuntaja?","Ne toimivat verkkojännitettä pienemmällä jännitteellä (esim. kännykkä, kannettava, lelut). Muuntaja laskee 230 V:n jännitteen laitteelle sopivaksi ja turvalliseksi. Usein virta myös tasasuunnataan."],
+[32,"Miksi yhteistuotantolaitos on tehokkaampi kuin pelkkää sähköä tuottava lämpövoimala?","Pelkässä sähköntuotannossa suuri osa energiasta menee hukkalämmöksi (hyötysuhde enintään noin 45 %). Yhteistuotannossa lämpö johdetaan kaukolämpöverkkoon lämmittämään rakennuksia, joten hyötysuhde voi olla jopa 90 %."],
+[32,"Mitä kolmivaihevirta on ja missä sitä käytetään?","Vaihtovirran muoto, jossa on kolme vaihejohdinta. Niiden jännitteet vaihtelevat samalla taajuudella mutta eri tahdissa (vaihe-ero 120°). Jokaisen vaiheen ja nollan välillä on 230 V. Sitä käyttävät suuritehoiset laitteet kuten sähköliesi ja kiuas."],
+[32,"Keksi kolme tapaa säästää sähköä kotona.","Esimerkiksi: sammuta valot ja laitteet, kun et käytä niitä, lyhennä suihkuaikaa ja saunan lämmitysaikaa, pese täysiä koneellisia, laske huonelämpötilaa ja valitse energiamerkinnän perusteella vähän kuluttava laite."]
+];
+
+/* Laskut: [luku, tehtävä, vastaus, yksikkö, ratkaisu] */
+const CALC = [
+[30,"Pölynimuri toimii verkkojännitteellä, ja sen läpi kulkee 3,5 A:n virta. Laske imurin teho.",805,"W","U = 230 V, I = 3,5 A<br>P = U · I = 230 V · 3,5 A = 805 W"],
+[30,"Kännykän laturi antaa 5,0 V:n jännitteen ja 2,0 A:n virran. Laske teho.",10,"W","P = U · I = 5,0 V · 2,0 A = 10 W"],
+[30,"Ledilampun jännite on 12 V ja virta 500 mA. Laske teho.",6,"W","I = 500 mA = 0,5 A<br>P = U · I = 12 V · 0,5 A = 6 W"],
+[30,"Vedenkeittimen teho on 2000 W. Kuinka suuri virta sen läpi kulkee verkkojännitteellä?",8.7,"A","P = U · I, joten I = P : U<br>I = 2000 W : 230 V ≈ 8,7 A"],
+[30,"Silitysraudan teho on 2400 W. Laske sen läpi kulkeva virta (230 V).",10.4,"A","I = P : U = 2400 W : 230 V ≈ 10,4 A"],
+[30,"Sulakkeen kestoksi on merkitty 10 A. Kuinka suuritehoisen laitteen siihen voi enintään kytkeä (230 V)?",2300,"W","P = U · I = 230 V · 10 A = 2300 W = 2,3 kW"],
+[30,"Samaan 16 A:n sulakkeeseen kytketään vedenkeitin (2200 W), mikro (1200 W) ja leivänpaahdin (900 W). Laske kokonaisvirta. Kestääkö sulake?",18.7,"A","Kokonaisteho = 2200 + 1200 + 900 = 4300 W<br>I = P : U = 4300 W : 230 V ≈ 18,7 A<br>18,7 A on yli 16 A, joten sulake ei kestä."],
+[30,"Television teho on 100 W. Sitä katsotaan 4 tuntia päivässä 30 päivän ajan. Laske kulutettu energia.",12,"kWh","P = 100 W = 0,1 kW, t = 4 h · 30 = 120 h<br>E = P · t = 0,1 kW · 120 h = 12 kWh"],
+[30,"Sähkökiuas (6 kW) on päällä 1,5 tuntia. Sähkön hinta on 15 snt/kWh. Paljonko saunominen maksaa?",1.35,"€","E = P · t = 6 kW · 1,5 h = 9 kWh<br>Hinta = 9 kWh · 15 snt/kWh = 135 snt = 1,35 €"],
+[30,"Hiustenkuivaajaa (1500 W) käytetään 10 minuuttia. Laske kulutettu energia kilowattitunteina.",0.25,"kWh","P = 1,5 kW, t = 10 min = 10 : 60 h ≈ 0,167 h<br>E = P · t = 1,5 kW · 0,167 h = 0,25 kWh"],
+[30,"Pakastimen keskimääräinen teho on 50 W, ja se on päällä koko vuoden. Paljonko käyttö maksaa vuodessa, kun hinta on 15 snt/kWh?",65.7,"€","P = 0,05 kW, t = 365 · 24 h = 8760 h<br>E = 0,05 kW · 8760 h = 438 kWh<br>Hinta = 438 kWh · 15 snt/kWh = 6570 snt = 65,70 €"],
+[30,"Sähkölämmitteisen omakotitalon kulutus on 20 000 kWh vuodessa. Paljonko sähkö maksaa vuodessa hinnalla 12 snt/kWh?",2400,"€","20 000 kWh · 12 snt/kWh = 240 000 snt = 2400 €"],
+[30,"60 W:n lamppu palaa 5 minuuttia. Laske energia jouleina.",18000,"J","t = 5 min = 300 s<br>E = P · t = 60 W · 300 s = 18 000 Ws = 18 000 J"],
+[30,"Vedenkeitin (2200 W) kiehauttaa veden 3 minuutissa. Hinta on 15 snt/kWh. Paljonko kiehautus maksaa sentteinä?",1.65,"snt","P = 2,2 kW, t = 3 min = 0,05 h<br>E = 2,2 kW · 0,05 h = 0,11 kWh<br>Hinta = 0,11 kWh · 15 snt/kWh = 1,65 snt"],
+[30,"Kannettavan tietokoneen läpi kulkee verkkojännitteellä 150 mA:n virta. Laske teho.",34.5,"W","I = 150 mA = 0,15 A<br>P = U · I = 230 V · 0,15 A = 34,5 W"],
+
+[31,"Verkkovirran taajuus on 50 Hz. Kuinka monta kertaa virran suunta vaihtuu 10 sekunnissa?",1000,"kertaa","Suunta vaihtuu 2 kertaa jakson aikana: 2 · 50 = 100 kertaa sekunnissa<br>10 s · 100 = 1000 kertaa"],
+[31,"Kuinka kauan yksi vaihtovirran jakso kestää, kun taajuus on 50 Hz?",0.02,"s","Sekunnissa on 50 jaksoa, joten yksi jakso kestää 1 s : 50 = 0,02 s"],
+[31,"Yhdysvalloissa verkkovirran taajuus on 60 Hz. Kuinka monta kertaa sekunnissa virran suunta vaihtuu?",120,"kertaa","2 · 60 = 120 kertaa sekunnissa"],
+
+[32,"Muuntajan ensiökäämissä on 1000 ja toisiokäämissä 250 kierrosta. Ensiöjännite on 230 V. Laske toisiojännite.",57.5,"V","N₁ : N₂ = U₁ : U₂<br>1000 : 250 = 4, eli jännite pienenee neljäsosaan<br>U₂ = 230 V : 4 = 57,5 V"],
+[32,"Ensiökäämissä on 200 ja toisiokäämissä 800 kierrosta. Ensiöjännite on 12 V. Laske toisiojännite.",48,"V","Toisiossa on 4 kertaa enemmän kierroksia, joten jännite nelinkertaistuu<br>U₂ = 12 V · 4 = 48 V"],
+[32,"Ensiökäämin kierrosluku on 4500 ja toisiokäämin 900. Muuntaja kytketään 230 V:n verkkojännitteeseen. Laske toisiojännite.",46,"V","4500 : 900 = 230 V : U₂<br>U₂ = 900 · 230 V : 4500 = 46 V"],
+[32,"Laturin muuntajan pitää muuttaa 230 V jännitteeksi 5 V. Ensiökäämissä on 4600 kierrosta. Montako kierrosta tarvitaan toisiokäämiin?",100,"kierrosta","N₁ : N₂ = U₁ : U₂<br>230 V : 5 V = 46, eli kierroksia tarvitaan 46 kertaa vähemmän<br>N₂ = 4600 : 46 = 100"],
+[32,"N₁ = 300 ja N₂ = 900. Ensiövirta on 3,0 A. Laske toisiovirta.",1,"A","Jännite kolminkertaistuu, joten virta pienenee kolmasosaan<br>N₁ : N₂ = I₂ : I₁<br>I₂ = 3,0 A : 3 = 1,0 A"],
+[32,"N₁ = 2400 ja N₂ = 120. Toisiovirta on 4,0 A. Laske ensiövirta.",0.2,"A","2400 : 120 = 20, eli jännite pienenee ja virta kasvaa 20-kertaiseksi toisiossa<br>I₁ = I₂ : 20 = 4,0 A : 20 = 0,2 A"],
+[32,"Muuntaja laskee 230 V:n jännitteen 11,5 volttiin. Toisiokäämissä on 60 kierrosta. Montako kierrosta on ensiökäämissä?",1200,"kierrosta","230 V : 11,5 V = 20<br>N₁ = 20 · 60 = 1200"],
+[32,"Ihanteellisen muuntajan ensiöjännite on 230 V ja ensiövirta 0,5 A. Toisiojännite on 23 V. Laske toisiovirta.",5,"A","Teho säilyy: U₁ · I₁ = U₂ · I₂<br>230 V · 0,5 A = 115 W<br>I₂ = 115 W : 23 V = 5 A"],
+[32,"Muuntajassa N₁ = 1200 ja N₂ = 3000. Toisiojännite on 60 V. Laske ensiöjännite.",24,"V","N₁ : N₂ = U₁ : U₂<br>U₁ = 60 V · 1200 : 3000 = 24 V"],
+[32,"Samassa muuntajassa (N₁ = 1200, N₂ = 3000) ensiövirta on 2,5 A. Laske toisiovirta.",1,"A","N₁ : N₂ = I₂ : I₁<br>I₂ = 2,5 A · 1200 : 3000 = 1,0 A"],
+[32,"Sähköasemalla jännite lasketaan 110 kV:sta 20 kV:iin. Ensiökäämissä on 5500 kierrosta. Montako kierrosta on toisiokäämissä?",1000,"kierrosta","110 kV : 20 kV = 5,5<br>N₂ = 5500 : 5,5 = 1000"],
+[32,"Voimalaitoksen generaattori tuottaa 20 kV:n jännitteen, joka nostetaan 400 kV:iin. Kuinka moninkertainen toisiokäämin kierrosluku on ensiökäämiin verrattuna?",20,"-kertainen","Kierrosluvut ovat samassa suhteessa kuin jännitteet<br>400 kV : 20 kV = 20"],
+[32,"Voimalinjassa siirretään 2 000 000 W:n teho 400 000 V:n jännitteellä. Kuinka suuri virta johdossa kulkee?",5,"A","I = P : U = 2 000 000 W : 400 000 V = 5 A<br>Vertaa: 230 V:n jännitteellä virta olisi noin 8700 A."]
+];
+
+/* ---------- tila ---------- */
+const KEY = "fy9-sahko-kertaus";
+let S = {mc:{}, open:{}, calc:{}, ch:0};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+function shuffle(n){ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+const ORDER = MC.map(m => shuffle(m[2].length));
+
+const view = document.getElementById("view");
+const VIEWS = ["tiivistelma","monivalinta","sanalliset","laskut"];
+function current(){ const h = location.hash.replace("#",""); return VIEWS.includes(h) ? h : "tiivistelma"; }
+function inCh(c){ return !S.ch || S.ch === c; }
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+
+/* luvun valinta */
+const chips = document.getElementById("chips");
+function renderChips(){
+  chips.innerHTML="";
+  [[0,"Kaikki luvut"],[30,"30 Kodin sähkölaitteet"],[31,"31 Induktio"],[32,"32 Tuottaminen ja siirto"]].forEach(([c,t])=>{
+    const b = el("button","chip",t); b.type="button"; b.setAttribute("aria-pressed", String(S.ch===c));
+    b.onclick=()=>{ S.ch=c; save(); renderChips(); render(); window.scrollTo(0,0); };
+    chips.appendChild(b);
+  });
+}
+
+function chapterHead(c){ return el("h2","chapter",'<span class="no">'+c+'</span>'+CH[c]); }
+
+/* ---------- tiivistelmä ---------- */
+function renderSummary(){
+  view.appendChild(el("div","intro","<h2>Tiivistelmä</h2>"));
+  [30,31,32].filter(inCh).forEach(c=>{
+    view.appendChild(chapterHead(c));
+    SUMMARY[c].forEach(s=>{
+      const card = el("section","card","<h3>"+s.h+"</h3><ul>"+s.li.map(x=>"<li>"+x+"</li>").join("")+"</ul>");
+      if (s.f) card.appendChild(el("div","formula", s.f.map(x=>"<span>"+x+"</span>").join("")));
+      view.appendChild(card);
+    });
+  });
+  const t = el("section","card",'<h3>Suureet ja yksiköt</h3><div class="wide"><table>'+
+    "<tr><th>Suure</th><th>Tunnus</th><th>Yksikkö</th></tr>"+
+    "<tr><td>Jännite</td><td>U</td><td>voltti, V</td></tr>"+
+    "<tr><td>Sähkövirta</td><td>I</td><td>ampeeri, A</td></tr>"+
+    "<tr><td>Teho</td><td>P</td><td>watti, W</td></tr>"+
+    "<tr><td>Energia</td><td>E</td><td>joule, J tai kWh</td></tr>"+
+    "<tr><td>Aika</td><td>t</td><td>s tai h</td></tr>"+
+    "<tr><td>Kierrosluku</td><td>N</td><td>ei yksikköä</td></tr>"+
+    "<tr><td>Taajuus</td><td>f</td><td>hertsi, Hz</td></tr></table></div>");
+  view.appendChild(t);
+}
+
+/* ---------- monivalinta ---------- */
+function renderMC(){
+  const ids = MC.map((m,i)=>i).filter(i=>inCh(MC[i][0]));
+  const answered = ids.filter(i=>S.mc[i]!=null), right = answered.filter(i=>S.mc[i]===0);
+  view.appendChild(el("div","intro","<h2>Monivalinta</h2><span class=\"score\">Oikein "+right.length+" / "+ids.length+"</span>"));
+  let last=0, n=0;
+  ids.forEach(i=>{
+    const [c,q,opts,exp] = MC[i];
+    if (c!==last){ view.appendChild(chapterHead(c)); last=c; n=0; }
+    n++;
+    const card = el("section","card"); card.appendChild(el("p","q",'<span class="n">'+n+".</span>"+q));
+    const box = el("div","opts");
+    const done = S.mc[i]!=null;
+    ORDER[i].forEach(k=>{
+      const b = el("button","opt",opts[k]); b.type="button";
+      if (done){ b.disabled=true; if(k===0) b.classList.add("right"); else if(k===S.mc[i]) b.classList.add("wrong"); }
+      b.onclick=()=>{ S.mc[i]=k; save(); const y=window.scrollY; render(); window.scrollTo(0,y); };
+      box.appendChild(b);
+    });
+    card.appendChild(box);
+    if (done){
+      const ok = S.mc[i]===0;
+      card.appendChild(el("div","fb "+(ok?"ok":"no"),'<span class="verdict">'+(ok?"Oikein.":"Väärin. Oikea vastaus: "+opts[0])+"</span>"+exp));
+    }
+    view.appendChild(card);
+  });
+  resetBtn("Tyhjennä monivalintojen vastaukset", ()=>{ ids.forEach(i=>delete S.mc[i]); });
+}
+
+/* ---------- sanalliset ---------- */
+function renderOpen(){
+  const ids = OPEN.map((m,i)=>i).filter(i=>inCh(OPEN[i][0]));
+  const known = ids.filter(i=>S.open[i] && S.open[i].k===1).length;
+  view.appendChild(el("div","intro","<h2>Sanalliset</h2><span class=\"score\">Osattu "+known+" / "+ids.length+"</span>"));
+  let last=0, n=0;
+  ids.forEach(i=>{
+    const [c,q,a] = OPEN[i];
+    if (c!==last){ view.appendChild(chapterHead(c)); last=c; n=0; }
+    n++;
+    const st = S.open[i] || {};
+    const card = el("section","card"); card.appendChild(el("p","q",'<span class="n">'+n+".</span>"+q));
+    const ta = document.createElement("textarea"); ta.placeholder="Kirjoita oma vastauksesi tähän"; ta.value = st.t || "";
+    ta.setAttribute("aria-label","Oma vastaus");
+    card.appendChild(ta);
+    const row = el("div","row");
+    const show = el("button","btn","Näytä mallivastaus"); show.type="button";
+    row.appendChild(show); card.appendChild(row);
+    const hint = el("p","hint","Mallivastaus aukeaa, kun olet kirjoittanut oman vastauksen."); card.appendChild(hint);
+    const ans = el("div","fb sol"); ans.hidden = true; ans.textContent = a; card.appendChild(ans);
+    const self = el("div","self"); self.hidden = true;
+    const b1 = el("button","btn ghost","Osasin"), b2 = el("button","btn ghost","Kertaan vielä"); b1.type=b2.type="button";
+    self.append(b1,b2); card.appendChild(self);
+    function sync(){
+      const enough = ta.value.trim().length >= 8;
+      show.disabled = !enough && !st.r;
+      hint.hidden = enough || !!st.r;
+      if (st.r){ ans.hidden=false; self.hidden=false; show.hidden=true; }
+      b1.classList.toggle("on", st.k===1); b2.classList.toggle("on", st.k===2);
+    }
+    ta.oninput=()=>{ st.t=ta.value; S.open[i]=st; save(); sync(); };
+    show.onclick=()=>{ st.r=1; S.open[i]=st; save(); sync(); };
+    b1.onclick=()=>{ st.k=1; S.open[i]=st; save(); sync(); updateScore(); };
+    b2.onclick=()=>{ st.k=2; S.open[i]=st; save(); sync(); updateScore(); };
+    function updateScore(){
+      const k = ids.filter(j=>S.open[j] && S.open[j].k===1).length;
+      view.querySelector(".score").textContent = "Osattu "+k+" / "+ids.length;
+    }
+    sync();
+    view.appendChild(card);
+  });
+  resetBtn("Tyhjennä sanallisten vastaukset", ()=>{ ids.forEach(i=>delete S.open[i]); });
+}
+
+/* ---------- laskut ---------- */
+function parseNum(s){ return parseFloat(String(s).replace(/\s/g,"").replace(",", ".")); }
+function fmt(x){ return String(x).replace(".", ","); }
+function renderCalc(){
+  const ids = CALC.map((m,i)=>i).filter(i=>inCh(CALC[i][0]));
+  const count = ()=>ids.filter(i=>S.calc[i] && S.calc[i].ok).length;
+  view.appendChild(el("div","intro","<h2>Laskut</h2><span class=\"score\">Oikein "+count()+" / "+ids.length+"</span>"));
+  view.appendChild(el("p","hint","Laske paperilla tai laskimella ja kirjoita pelkkä luku. Ratkaisu aukeaa ensimmäisen yrityksen jälkeen."));
+  let last=0, n=0;
+  ids.forEach(i=>{
+    const [c,q,correct,unit,sol] = CALC[i];
+    if (c!==last){ view.appendChild(chapterHead(c)); last=c; n=0; }
+    n++;
+    const st = S.calc[i] || {tries:0};
+    const card = el("section","card"); card.appendChild(el("p","q",'<span class="n">'+n+".</span>"+q));
+    const row = el("div","row");
+    const inp = document.createElement("input"); inp.type="text"; inp.inputMode="decimal"; inp.placeholder="Vastaus"; inp.value = st.v || "";
+    inp.setAttribute("aria-label","Vastaus, yksikkö "+unit);
+    const u = el("span","unit",unit);
+    const chk = el("button","btn","Tarkista"); chk.type="button";
+    row.append(inp,u,chk); card.appendChild(row);
+    const fb = el("div","fb"); fb.hidden=true; card.appendChild(fb);
+    const showSol = el("button","btn ghost","Näytä ratkaisu"); showSol.type="button"; showSol.style.marginTop="10px"; showSol.hidden=true; card.appendChild(showSol);
+    const solBox = el("div","fb sol",sol); solBox.hidden=true; card.appendChild(solBox);
+    function sync(){
+      if (st.tries>0){
+        fb.hidden=false;
+        fb.className = "fb "+(st.ok?"ok":"no");
+        fb.innerHTML = '<span class="verdict">'+(st.ok ? "Oikein: "+fmt(correct)+" "+unit : "Ei vielä oikein. Tarkista yksikkömuunnokset ja kokeile uudelleen.")+"</span>";
+        showSol.hidden = !!st.s;
+      }
+      if (st.s) solBox.hidden=false;
+    }
+    function check(){
+      const v = parseNum(inp.value);
+      if (isNaN(v)){ fb.hidden=false; fb.className="fb no"; fb.innerHTML='<span class="verdict">Kirjoita vastaus numerona, esimerkiksi 8,7</span>'; return; }
+      st.v = inp.value; st.tries++;
+      st.ok = Math.abs(v-correct) <= Math.max(Math.abs(correct)*0.03, 0.0005);
+      S.calc[i]=st; save(); sync();
+      view.querySelector(".score").textContent = "Oikein "+count()+" / "+ids.length;
+    }
+    chk.onclick=check;
+    inp.onkeydown=e=>{ if(e.key==="Enter") check(); };
+    showSol.onclick=()=>{ st.s=1; S.calc[i]=st; save(); sync(); };
+    sync();
+    view.appendChild(card);
+  });
+  resetBtn("Tyhjennä laskujen vastaukset", ()=>{ ids.forEach(i=>delete S.calc[i]); });
+}
+
+function resetBtn(label, fn){
+  const b = el("button","btn ghost reset",label); b.type="button";
+  b.onclick=()=>{ if(confirm(label+"?")){ fn(); save(); render(); window.scrollTo(0,0); } };
+  view.appendChild(b);
+}
+
+function render(){
+  const v = current();
+  document.querySelectorAll("nav.tabs a").forEach(a=>{
+    if (a.getAttribute("href")==="#"+v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  });
+  view.innerHTML="";
+  ({tiivistelma:renderSummary, monivalinta:renderMC, sanalliset:renderOpen, laskut:renderCalc})[v]();
+}
+window.addEventListener("hashchange", ()=>{ render(); window.scrollTo(0,0); });
+renderChips(); render();
+</script>
+</body>
+</html>

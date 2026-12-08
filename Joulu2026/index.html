@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nalan joulukalenteri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Playfair+Display:ital,wght@0,700;1,700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#f3cf7a; --gold-l:#fff1c4; --gold-d:#b98a2e;
+    --red:#a81e28; --red-d:#5e0d14; --night:#140a08; --cream:#fff7e6; --ink:#2b1810;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Nunito",system-ui,sans-serif;color:var(--cream);background:var(--night);overflow-x:hidden}
+
+  /* Sumennettu taustakuva koko sivun taakse */
+  .backdrop{position:fixed;inset:-40px;z-index:0;background:url("kuvat/tausta.jpg") center/cover;
+    filter:blur(22px) brightness(.42) saturate(1.15)}
+  .backdrop::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(10,4,3,.75) 100%)}
+  #snow{position:fixed;inset:0;z-index:5;pointer-events:none}
+
+  /* Valoköynnös */
+  .lights{position:relative;z-index:2;display:flex;justify-content:space-around;height:30px;
+    border-top:2px solid #1d120c;margin:0 -10px}
+  .lights i{width:11px;height:16px;margin-top:5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;position:relative;
+    background:var(--c);box-shadow:0 0 12px 3px var(--c);animation:twinkle 2.4s ease-in-out infinite alternate}
+  .lights i::before{content:"";position:absolute;top:-6px;left:3px;width:5px;height:6px;background:#2a1b12;border-radius:1px}
+  .lights i:nth-child(4n+1){--c:#ff5a4d}
+  .lights i:nth-child(4n+2){--c:#ffd35a;animation-delay:-.8s}
+  .lights i:nth-child(4n+3){--c:#59d98a;animation-delay:-1.6s}
+  .lights i:nth-child(4n+4){--c:#6fb8ff;animation-delay:-2.1s}
+  .lights i:nth-child(odd){margin-top:9px}
+  @keyframes twinkle{0%{opacity:.35;filter:brightness(.7)}100%{opacity:1;filter:brightness(1.25)}}
+
+  header{position:relative;z-index:2;text-align:center;padding:4px 16px 12px}
+  h1{font-family:"Berkshire Swash","Playfair Display",Georgia,serif;font-weight:400;margin:0;
+    font-size:clamp(2.2rem,6.2vw,4.2rem);line-height:1.1;
+    background:linear-gradient(180deg,#fff6d8 10%,var(--gold) 55%,#c98f2c 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 2px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(243,207,122,.35))}
+  .sub{display:flex;gap:10px 18px;justify-content:center;flex-wrap:wrap;margin-top:4px;
+    font-weight:800;font-size:clamp(.82rem,2vw,1rem);letter-spacing:.02em}
+  .pill{background:rgba(20,10,8,.55);border:1px solid rgba(243,207,122,.45);padding:5px 14px;border-radius:999px;
+    backdrop-filter:blur(6px);color:var(--gold-l)}
+
+  main{position:relative;z-index:2;padding:0 16px 34px;display:grid;place-items:center}
+  .frame{width:min(100%,1180px,calc((100vh - 200px)*1.3));min-width:min(100%,620px);
+    padding:clamp(7px,1vw,12px);border-radius:16px;
+    background:linear-gradient(135deg,#fbe6a4,#b98a2e 28%,#f7dc95 50%,#9a6f1f 74%,#f3cf7a);
+    box-shadow:0 30px 80px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.5),0 0 60px rgba(243,207,122,.18)}
+  .board{position:relative;display:grid;aspect-ratio:1.3;border-radius:8px;overflow:hidden;
+    grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);
+    gap:clamp(6px,1.1vw,14px);padding:clamp(8px,1.4vw,18px);
+    background:#2a1710 url("kuvat/tausta.jpg") 50% 40%/cover;
+    box-shadow:inset 0 0 0 2px rgba(60,30,10,.8),inset 0 0 50px rgba(0,0,0,.55)}
+  body.narrow .frame{width:min(100%,560px);min-width:0}
+  body.narrow .board{aspect-ratio:2/3;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(7,1fr);background-position:50% 50%}
+
+  .door{all:unset;position:relative;cursor:pointer;perspective:900px;border-radius:7px;min-width:0;min-height:0}
+  .door:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .inside{position:absolute;inset:0;border-radius:7px;overflow:hidden;background:#1a0c08;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
+  .inside img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transform:scale(1.15);
+    transition:opacity .8s .35s,transform 1.4s .35s cubic-bezier(.2,.7,.2,1)}
+  .door.open .inside img{opacity:1;transform:none}
+  .inside::after{content:"";position:absolute;inset:0;border-radius:7px;pointer-events:none;
+    box-shadow:inset 0 0 0 2px var(--gold),inset 0 3px 14px 2px rgba(0,0,0,.75)}
+  .badge{position:absolute;left:6px;top:6px;min-width:1.9em;height:1.9em;padding:0 .3em;display:grid;place-items:center;
+    border-radius:999px;background:var(--red);border:1.5px solid var(--gold);color:var(--gold-l);
+    font:700 clamp(.62rem,1.2vw,.9rem)/1 "Playfair Display",Georgia,serif;opacity:0;transition:opacity .5s .8s;
+    box-shadow:0 2px 6px rgba(0,0,0,.6);z-index:1}
+  .door.open .badge{opacity:1}
+  .door.open:hover .inside img{transform:scale(1.07);transition:transform .5s}
+
+  .flap{position:absolute;inset:0;border-radius:7px;display:grid;place-items:center;overflow:hidden;
+    transform-origin:left center;backface-visibility:hidden;
+    transition:transform 1.1s cubic-bezier(.5,0,.2,1),opacity .45s .6s,filter .3s,box-shadow .3s;
+    background-image:url("kuvat/tausta.jpg");background-repeat:no-repeat;background-origin:border-box;
+    border:1.5px dashed rgba(255,232,170,.9);
+    box-shadow:0 0 0 1px rgba(30,12,4,.55),0 3px 10px rgba(0,0,0,.45),inset 0 0 22px rgba(20,8,2,.45)}
+  .flap::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 50%,rgba(20,8,3,.62) 0,rgba(20,8,3,.18) 55%,rgba(20,8,3,.05) 100%)}
+  .num{position:relative;font:italic 700 clamp(1.3rem,3.4vw,2.9rem)/1 "Playfair Display",Georgia,serif;
+    background:linear-gradient(180deg,#fffbe8,var(--gold) 60%,#d9a441);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.9)) drop-shadow(0 0 8px rgba(0,0,0,.7))}
+  body.narrow .num{font-size:clamp(1.4rem,7.5vw,2.6rem)}
+  .door:not(.locked):not(.open):hover .flap{transform:rotateY(-16deg);filter:brightness(1.18)}
+  .door.locked:hover .flap{filter:brightness(1.08)}
+  .door.open .flap{transform:rotateY(-118deg);opacity:0;pointer-events:none}
+  .door.today:not(.open) .flap{border-style:solid;border-color:#fff;animation:glow 1.5s ease-in-out infinite alternate}
+  .door.today:not(.open) .flap::after{content:"Tänään";position:absolute;left:50%;bottom:9%;transform:translateX(-50%);
+    font:800 clamp(.5rem,1vw,.72rem)/1 "Nunito",sans-serif;letter-spacing:.14em;text-transform:uppercase;
+    background:var(--red);color:var(--gold-l);padding:4px 9px;border-radius:999px;border:1px solid var(--gold)}
+  @keyframes glow{from{box-shadow:0 0 0 1px rgba(30,12,4,.55),0 0 10px 2px rgba(255,220,130,.5),inset 0 0 22px rgba(20,8,2,.45)}
+    to{box-shadow:0 0 0 2px var(--gold),0 0 34px 12px rgba(255,220,130,.95),inset 0 0 12px rgba(255,220,130,.35)}}
+  .door.shake{animation:shake .5s}
+  @keyframes shake{15%{transform:translateX(-7px) rotate(-1.5deg)}35%{transform:translateX(7px) rotate(1.5deg)}55%{transform:translateX(-5px)}75%{transform:translateX(4px)}}
+
+  /* Luukku 24 */
+  .door.xmas .flap{border:2.5px solid var(--gold-l);outline:1.5px solid var(--gold);outline-offset:-7px}
+  .door.xmas .flap::before{background:radial-gradient(ellipse at 50% 50%,rgba(94,13,20,.82) 0,rgba(94,13,20,.5) 60%,rgba(40,6,10,.35) 100%)}
+  .door.xmas .num{font-size:clamp(2rem,5.6vw,4.4rem)}
+  body.narrow .door.xmas .num{font-size:clamp(2.2rem,11vw,3.6rem)}
+  .door.xmas .num::before,.door.xmas .num::after{content:"★";font-style:normal;font-size:.36em;vertical-align:middle;margin:0 .5em}
+  .door.xmas .flap i{position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,245,200,.5) 50%,transparent 60%);
+    background-size:250% 100%;animation:shimmer 4.5s linear infinite}
+  @keyframes shimmer{from{background-position:130% 0}to{background-position:-130% 0}}
+
+  .spark{position:fixed;z-index:30;pointer-events:none;color:var(--gold);font-size:18px;text-shadow:0 0 8px #fff3b0;
+    animation:spark .95s ease-out forwards}
+  @keyframes spark{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.2);opacity:0}}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);z-index:40;
+    background:linear-gradient(180deg,#fffaf0,#ffe9b8);color:var(--ink);font-weight:800;padding:12px 22px;border-radius:999px;
+    border:2px solid var(--gold-d);box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:0;transition:.35s cubic-bezier(.2,1.3,.4,1);
+    max-width:calc(100vw - 32px);text-align:center}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* Iso kuva */
+  dialog{border:0;padding:0;background:transparent;color:var(--cream);max-width:100vw;max-height:100vh;width:100vw;height:100vh;overflow:hidden}
+  dialog::backdrop{background:rgba(10,4,3,.9);backdrop-filter:blur(8px)}
+  .lb{width:100%;height:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:14px}
+  figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0;animation:pop .6s cubic-bezier(.2,1.2,.3,1)}
+  @keyframes pop{from{transform:scale(.82) translateY(20px);opacity:0}}
+  .pic{padding:clamp(5px,.8vw,10px);border-radius:14px;line-height:0;
+    background:linear-gradient(135deg,#fbe6a4,#b98a2e 28%,#f7dc95 50%,#9a6f1f 74%,#f3cf7a);
+    box-shadow:0 30px 90px rgba(0,0,0,.8),0 0 70px rgba(243,207,122,.25)}
+  .pic img{display:block;max-width:min(100%,calc(100vw - 150px));max-height:calc(100vh - 190px);border-radius:7px;width:auto;height:auto}
+  figcaption{display:flex;align-items:center;gap:14px;max-width:min(860px,100%);text-align:left}
+  .day{flex:none;display:grid;place-items:center;width:3.3em;height:3.3em;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#d43a44,var(--red-d));border:2px solid var(--gold);
+    font:italic 700 1.25rem/1 "Playfair Display",Georgia,serif;color:var(--gold-l);box-shadow:0 4px 14px rgba(0,0,0,.6)}
+  .txt{font-weight:800;font-size:clamp(.98rem,2.1vw,1.3rem);line-height:1.35;text-shadow:0 2px 8px #000}
+  .txt em{display:block;font:400 clamp(1.5rem,3.6vw,2.3rem)/1.1 "Berkshire Swash",Georgia,serif;color:var(--gold);margin-bottom:2px}
+  .nav,.x{all:unset;cursor:pointer;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;
+    background:rgba(255,241,196,.12);border:1px solid rgba(243,207,122,.5);color:var(--gold-l);font-size:1.6rem;transition:.2s}
+  .nav:hover,.x:hover{background:var(--gold);color:var(--ink)}
+  .nav:disabled{opacity:.18;pointer-events:none}
+  .nav:focus-visible,.x:focus-visible{outline:2px solid #fff}
+  .x{position:absolute;top:14px;right:14px;font-size:1.3rem}
+  @media (max-width:640px){
+    .lb{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:center;gap:18px;padding:10px}
+    figure{grid-column:1/-1;grid-row:1}.pic img{max-width:100%;max-height:calc(100vh - 260px)}
+    .nav{grid-row:2;justify-self:center}#prev{grid-column:1}#next{grid-column:2}
+  }
+  @media (prefers-reduced-motion:reduce){#snow{display:none}*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="backdrop"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" aria-hidden="true"></div>
+<header>
+  <h1>Nalan joulukalenteri</h1>
+  <div class="sub"><span class="pill" id="count"></span><span class="pill" id="prog"></span></div>
+</header>
+<main><div class="frame"><div class="board" id="board"></div></div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dlg" aria-label="Luukun kuva">
+  <div class="lb">
+    <button class="nav" id="prev" aria-label="Edellinen avattu luukku">‹</button>
+    <figure>
+      <div class="pic"><img id="big" alt=""></div>
+      <figcaption><span class="day" id="capDay"></span><span class="txt" id="capTxt"></span></figcaption>
+    </figure>
+    <button class="nav" id="next" aria-label="Seuraava avattu luukku">›</button>
+  </div>
+  <button class="x" id="close" aria-label="Sulje">✕</button>
+</dialog>
+
+<script>
+/* ============ ASETUKSET ============ */
+const VUOSI = 2026;                       // kalenterin vuosi
+const kuva = n => `kuvat/${String(n).padStart(2,'0')}.jpg`;
+const TAUSTA = {w:1024, h:1536};          // taustakuvan mittasuhteet
+
+const TEKSTIT = [
+ 'Seikkailu alkaa! Nala odottaa joulua lumisessa satumetsässä lyhdyn valossa.',
+ 'Prätkä-Nala kaasuttaa halki talvisen metsän – huivi hulmuten!',
+ 'Nala joulutorilla: valoja, glögin tuoksua ja piparisydämiä.',
+ 'Hop! Nala treenaa ja loikkaa jättirenkaan yli auringonlaskussa.',
+ 'Leipuri-Nala kaulii pipareita. Taikinaa ei saa syödä… ainakaan kaikkea.',
+ 'Hyvää itsenäisyyspäivää! Nala antaa tassua Linnan juhlissa.',
+ 'Revontulileiri: nuotio, kuuma kaakao ja koko taivas liekeissä.',
+ 'Tutkimusmatkailija Nala sademetsässä – papukaija ja apina oppaina.',
+ 'Nala vetää lahjarekeä tunturimaisemassa. Nallekin pääsi kyytiin!',
+ 'Kunnari! Nala lyö pesäpallon taivaan tuuliin.',
+ 'Moottorikelkalla mökille – lumi pöllyää ja Nalaa naurattaa.',
+ 'Hai-jaa! Nala näyttää kamppailukehässä, kuka on mestari.',
+ 'Lucian päivä: Nala löysi piparkakkutalon. Saakohan sitä maistaa?',
+ 'Voimaa löytyy! Nala nostaa painoja crossfit-salilla.',
+ 'Pulkkamäessä! Nala laskee kelkalla niin, että huivi on suorana.',
+ 'Hengähdystauko: Nala muistelee syksyn ruskaa vanhan kivisillan luona.',
+ 'Joulusauna lämpiää. Nala kuuraa lauteet puhtaiksi – saunapesu Nalan tapaan!',
+ 'Kapteeni Nala ohjaa joululaivaa revontulien alla.',
+ 'Majakanvartija Nala tähystää, näkyykö joulupukkia jo horisontissa.',
+ 'Ylös pilvien yläpuolelle! Nala kuumailmapallolla Lapin taivaalla.',
+ 'Joulusiivous! Nala imuroi, jotta tontut kehtaavat tulla kylään.',
+ 'Nala apulaisena Joulupukin pajalla – paketit valmistuvat tassun käänteessä.',
+ 'Enää yksi yö! Nala koristelee joulukuusen yhdessä perheen kanssa.',
+ 'Nala ja Petteri Punakuono johtavat Joulupukin rekeä halki jouluyön!'
+];
+
+/* Luukkujen paikat: [päivä, sarake, rivi, leveys, korkeus]. Luukku 24 on keskellä. */
+const LEVEA = [ // 6 x 5
+ [7,1,1,2,1],[19,3,1,1,1],[3,4,1,1,1],[14,5,1,2,1],
+ [11,1,2,1,1],[22,2,2,1,1],[5,3,2,1,1],[16,4,2,1,1],[9,5,2,1,1],[1,6,2,1,2],
+ [18,1,3,1,2],[13,2,3,1,1],[24,3,3,2,1],[21,5,3,1,1],
+ [8,2,4,1,1],[15,3,4,1,1],[2,4,4,1,1],[23,5,4,1,1],[6,6,4,1,1],
+ [17,1,5,1,1],[4,2,5,2,1],[20,4,5,1,1],[10,5,5,1,1],[12,6,5,1,1]];
+const KAPEA = [ // 4 x 7
+ [7,1,1,2,1],[19,3,1,1,1],[3,4,1,1,1],
+ [14,1,2,1,1],[11,2,2,1,1],[22,3,2,1,1],[5,4,2,1,1],
+ [16,1,3,1,1],[9,2,3,1,1],[1,3,3,1,1],[18,4,3,1,1],
+ [13,1,4,1,1],[24,2,4,2,1],[21,4,4,1,1],
+ [8,1,5,1,1],[15,2,5,1,1],[2,3,5,1,1],[23,4,5,1,1],
+ [6,1,6,1,1],[17,2,6,1,1],[20,3,6,1,1],[10,4,6,1,1],
+ [4,1,7,2,1],[12,3,7,2,1]];
+
+/* ============ PÄIVÄMÄÄRÄT JA TILA ============ */
+const now=new Date();
+const avautuu=n=>now>=new Date(VUOSI,11,n);
+const tanaan=(now.getFullYear()===VUOSI&&now.getMonth()===11)?now.getDate():0;
+
+const KEY='nalan-joulukalenteri-'+VUOSI+'-v2';
+let opened=[];try{opened=(JSON.parse(localStorage.getItem(KEY))||[]).filter(avautuu)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(opened))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const board=$('board'),toast=$('toast'),dlg=$('dlg');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let tt;function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2800)}
+
+function status(){
+  const aatto=new Date(VUOSI,11,24),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const y=Math.round((aatto-d0)/864e5);
+  $('count').textContent=y>1?`🎄 Jouluaattoon ${y} yötä`:y===1?'🎄 Enää yksi yö jouluaattoon!':y===0?'🎄 Hyvää joulua!':'🎄 Joulu tuli ja meni – nähdään ensi vuonna!';
+  $('prog').textContent=`🐾 Avattu ${opened.length} / 24`;
+}
+
+/* ============ LUUKUT ============ */
+const doors={};
+for(let n=1;n<=24;n++){
+  const b=document.createElement('button');
+  b.className='door'+(n===24?' xmas':'');b.setAttribute('aria-label','Luukku '+n);
+  b.innerHTML=`<span class="inside"><span class="badge">${n}</span></span><span class="flap">${n===24?'<i></i>':''}<span class="num">${n}</span></span>`;
+  if(!avautuu(n))b.classList.add('locked');
+  if(n===tanaan)b.classList.add('today');
+  if(opened.includes(n)){fill(b,n);b.classList.add('open')}
+  b.onclick=()=>click(n);
+  doors[n]=b;board.append(b);
+}
+function fill(b,n){
+  const ins=b.firstChild;if(ins.querySelector('img'))return;
+  const im=new Image();im.alt=TEKSTIT[n-1];im.src=kuva(n);ins.prepend(im);
+}
+function click(n){
+  const b=doors[n];
+  if(!avautuu(n)){
+    b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+    const y=n-tanaan;
+    say(tanaan&&y===1?`Maltahan vielä! Luukku ${n} aukeaa huomenna 🎄`:`Maltahan vielä! Luukku ${n} aukeaa ${n}. joulukuuta 🎄`);
+    return;
+  }
+  if(b.classList.contains('open'))return show(n);
+  fill(b,n);
+  requestAnimationFrame(()=>b.classList.add('open'));
+  opened.push(n);save();status();sparkle(b,n===24?34:16);
+  setTimeout(()=>show(n),reduce?0:1250);
+}
+function sparkle(el,k){
+  if(reduce)return;
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let i=0;i<k;i++){
+    const s=document.createElement('span'),a=Math.PI*2*i/k+Math.random()*.5,d=70+Math.random()*120;
+    s.className='spark';s.textContent=i%3?'✦':'★';
+    s.style.cssText=`left:${cx-9}px;top:${cy-9}px;--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px;font-size:${10+Math.random()*16}px`;
+    document.body.append(s);setTimeout(()=>s.remove(),1000);
+  }
+}
+
+/* Asettelu: leveä (6x5) tai kapea (4x7) + luukkujen kansiin oikea pala taustakuvasta */
+const mq=matchMedia('(max-width:720px), (max-aspect-ratio:4/5)');
+function layout(){
+  document.body.classList.toggle('narrow',mq.matches);
+  (mq.matches?KAPEA:LEVEA).forEach(([n,c,r,w,h])=>{doors[n].style.gridArea=`${r} / ${c} / span ${h} / span ${w}`;board.append(doors[n])});
+  paint();
+}
+function paint(){
+  const gw=board.clientWidth,gh=board.clientHeight,py=mq.matches?.5:.4;
+  const sc=Math.max(gw/TAUSTA.w,gh/TAUSTA.h),sw=TAUSTA.w*sc,sh=TAUSTA.h*sc,ox=(gw-sw)*.5,oy=(gh-sh)*py;
+  for(const n in doors){const d=doors[n],f=d.lastChild;
+    f.style.backgroundSize=`${sw}px ${sh}px`;
+    f.style.backgroundPosition=`${ox-d.offsetLeft}px ${oy-d.offsetTop}px`}
+}
+mq.addEventListener('change',layout);
+new ResizeObserver(paint).observe(board);
+layout();status();
+
+/* ============ ISO KUVA ============ */
+let cur=0;
+function show(n){
+  cur=n;
+  $('big').src=kuva(n);$('big').alt=TEKSTIT[n-1];
+  $('capDay').textContent=n+'.12.';
+  $('capTxt').innerHTML=(n===24?'<em>Hyvää joulua!</em>':'')+TEKSTIT[n-1];
+  const s=[...opened].sort((a,b)=>a-b),i=s.indexOf(n);
+  $('prev').disabled=i<=0;$('next').disabled=i<0||i>=s.length-1;
+  if(!dlg.open)dlg.showModal();
+  const f=dlg.querySelector('figure');f.style.animation='none';void f.offsetWidth;f.style.animation='';
+}
+function step(d){const s=[...opened].sort((a,b)=>a-b),i=s.indexOf(cur)+d;if(s[i])show(s[i])}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('close').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('lb'))dlg.close()});
+addEventListener('keydown',e=>{if(!dlg.open)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+
+/* ============ KORISTEET ============ */
+document.querySelector('.lights').innerHTML='<i></i>'.repeat(Math.max(14,Math.min(34,Math.round(innerWidth/42))));
+
+(function snow(){
+  if(reduce)return;
+  const c=$('snow'),x=c.getContext('2d');let W,H,fl=[];
+  const mk=top=>({x:Math.random()*W,y:top?-10:Math.random()*H,r:1+Math.random()*3.2,v:.35+Math.random()*1.1,p:Math.random()*6.28,o:.35+Math.random()*.55});
+  function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(d,0,0,d,0,0);
+    const k=Math.round(Math.min(150,W*H/11000));fl=Array.from({length:k},()=>mk(false))}
+  size();addEventListener('resize',size);
+  (function tick(){
+    x.clearRect(0,0,W,H);
+    for(const f of fl){f.y+=f.v*(.6+f.r*.22);f.p+=.012;f.x+=Math.sin(f.p)*.45;
+      if(f.y>H+10)Object.assign(f,mk(true));
+      x.globalAlpha=f.o;x.fillStyle='#fff';x.beginPath();x.arc(f.x,f.y,f.r,0,6.28);x.fill()}
+    requestAnimationFrame(tick)})();
+})();
+</script>
+</body>
+</html>

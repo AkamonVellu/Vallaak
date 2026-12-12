@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yhtälöt: treenipaketti kokeeseen</title>
+<meta name="claude:search" content="Kahdeksannen luokan matematiikan kertaussivu yhtälöistä suomeksi. Alussa teoria selitetään esimerkeillä, sen jälkeen on harjoitustehtäviä kolmessa vaikeustasossa (arvosanat 5-6, 7-8 ja 9-10). Jokaiseen tehtävään voi kirjoittaa vastauksen, avata vinkin ja katsoa ratkaisun vaihe vaiheelta. Sanallisissa tehtävissä seikkailevat Nala-koira ja CrossFit-treenit.">
+<style>
+:root{--bg:#fbf7f1;--card:#fff;--ink:#26221d;--mute:#6f675d;--line:#e6ddd0;--acc:#0f7b6c;--acc2:#e9f5f2;--op:#b4531a;--l1:#2f8f4e;--l2:#c9820a;--l3:#c8443b;--ok:#2f8f4e;--no:#c8443b;--soft:#f4ede2}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1917;--card:#26231f;--ink:#f1ebe2;--mute:#a89f93;--line:#3a352f;--acc:#4fc3b0;--acc2:#1f3531;--op:#f0a264;--l1:#5fc481;--l2:#f0b445;--l3:#f0766d;--ok:#5fc481;--no:#f0766d;--soft:#2e2a25}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:0 16px 80px}
+h1{font-size:1.9rem;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:1.4rem;margin:44px 0 6px;letter-spacing:-.01em;scroll-margin-top:64px}
+h3{font-size:1.08rem;margin:0 0 8px}
+p{margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.mute{color:var(--mute)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.fr>span:last-child{padding:0 3px}
+.eqs{font-variant-numeric:tabular-nums;margin:10px 0;border-left:3px solid var(--acc);padding:4px 0 4px 12px}
+.eqs .r{display:flex;gap:14px;align-items:center;padding:4px 0;flex-wrap:wrap}
+.eqs .e{font-weight:600;min-width:9.5em;font-size:1.06em}
+.eqs .o{color:var(--op);font-weight:600;white-space:nowrap}
+.eqs .n{color:var(--mute);font-size:.92em;flex-basis:100%;margin-top:-2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.top div{max-width:760px;margin:0 auto;padding:8px 12px;display:flex;gap:8px;overflow-x:auto}
+nav.top button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:.92rem;font-weight:600;cursor:pointer}
+nav.top button .c{font-weight:500;color:var(--mute);margin-left:4px}
+.hero{padding:28px 0 4px}
+.hero .tag{display:inline-block;background:var(--acc2);color:var(--acc);font-weight:700;font-size:.82rem;border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.plan{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:p}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:flex-start}
+.plan li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--card);font-weight:700;display:grid;place-items:center;font-size:.9rem}
+</style>
+<nav class="top"><div>
+<button data-go="teoria">Teoria</button>
+<button data-go="taso1">Taso 1<span class="c" id="c1"></span></button>
+<button data-go="taso2">Taso 2<span class="c" id="c2"></span></button>
+<button data-go="taso3">Taso 3<span class="c" id="c3"></span></button>
+<button data-go="koe">Koepäivän vinkit</button>
+</div></nav>
+
+<main>
+<div class="hero">
+<span class="tag">8. lk matematiikka · yhtälöt</span>
+<h1>Yhtälöt haltuun: treenipaketti kokeeseen 🐾</h1>
+<p class="mute">Yhtälön ratkaiseminen on kuin CrossFit-liike: tekniikka opitaan ensin kevyellä painolla, ja sitten lisätään kuormaa. Peruslaskut sinulla jo sujuvat. Tässä paketissa treenataan erityisesti sitä, miten sanallinen tai sovellettu tehtävä muutetaan tavalliseksi yhtälöksi.</p>
+</div>
+
+<div class="card">
+<h3>Näin käytät tätä sivua</h3>
+<ol class="plan">
+<li><span>Lue teoria läpi. Jokaisessa kohdassa on esimerkki, jossa näkyy jokainen välivaihe.</span></li>
+<li><span>Tee tehtävät paperille ja kirjoita vastaus ruutuun. Sivu kertoo, menikö oikein.</span></li>
+<li><span>Jos jäät jumiin, avaa ensin <b>Vinkki</b>. Vasta sitten <b>Ratkaisu vaihe vaiheelta</b>.</span></li>
+<li><span>Taso 3 on vaikea, ja se on tarkoituskin. Lue ratkaisu rauhassa ja yritä sitten sama tehtävä uudestaan ilman apua.</span></li>
+</ol>
+</div>
+
+<style>
+.dict{width:100%;border-collapse:collapse;font-size:.97rem}
+.dict td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.dict td:last-child{font-weight:700;white-space:nowrap;text-align:right}
+.box{background:var(--soft);border-radius:12px;padding:12px 14px;margin:12px 0}
+.box b.t{display:block;margin-bottom:4px}
+.warn{border-left:4px solid var(--l3)}
+.good{border-left:4px solid var(--l1)}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--acc);color:var(--card);font-weight:800;margin-right:8px;font-size:.95rem}
+.steps5{margin:8px 0 0;padding-left:22px}
+.steps5 li{margin-bottom:6px}
+.x{color:var(--no);font-weight:700}.v{color:var(--ok);font-weight:700}
+</style>
+
+<h2 id="teoria">Teoria: kuusi asiaa, jotka pitää osata</h2>
+<p class="mute">Merkki <span style="color:var(--op);font-weight:700">‖</span> tarkoittaa: "tämä tehdään yhtälön molemmille puolille".</p>
+
+<div class="card">
+<h3><span class="num">1</span>Lauseke vai yhtälö?</h3>
+<p><b>Lauseke</b> on pelkkä lasku, esimerkiksi 3x + 2. Siinä ei ole yhtäsuuruusmerkkiä. <b>Yhtälössä</b> kaksi lauseketta on merkitty yhtä suuriksi: 3x + 2 = x + 6. Yhtälöllä on vasen puoli ja oikea puoli.</p>
+<p><b>Yhtälön ratkaisu</b> on se x:n arvo, jolla molemmat puolet ovat yhtä suuret. Sen voi aina tarkistaa sijoittamalla.</p>
+<div class="box"><b class="t">Esimerkki: onko x = 2 yhtälön 3x + 2 = x + 6 ratkaisu?</b>
+Vasen puoli: 3 · 2 + 2 = 8. Oikea puoli: 2 + 6 = 8. Molemmat ovat 8, joten <span class="v">kyllä on</span>.</div>
+<div class="box good"><b class="t">Supervoima kokeessa</b>Sijoittamalla voit tarkistaa <i>jokaisen</i> vastauksesi itse. Jos puolet eivät täsmää, jossain on virhe, ja ehdit vielä korjata sen.</div>
+<p class="mute" style="margin:0">Negatiivinen luku sijoitetaan sulkeissa: jos x = −1, niin 3x on 3 · (−1) = −3 ja −x on −(−1) = 1.</p>
+</div>
+
+<div class="card">
+<h3><span class="num">2</span>Vaaka: tee sama molemmille puolille</h3>
+<p>Ajattele yhtälöä vaakana tai levytankona. Jos lisäät tai otat pois saman painon <b>molemmista päistä</b>, tanko pysyy tasapainossa. Tavoite: x jää yksin toiselle puolelle.</p>
+<p>Jokainen laskutoimitus kumotaan vastakkaisella:</p>
+<table class="dict">
+<tr><td>x:ään on lisätty luku (x + 7)</td><td>‖ − 7</td></tr>
+<tr><td>x:stä on vähennetty luku (x − 4)</td><td>‖ + 4</td></tr>
+<tr><td>x on kerrottu luvulla (3x)</td><td>‖ : 3</td></tr>
+<tr><td>x on jaettu luvulla (x / 5)</td><td>‖ · 5</td></tr>
+</table>
+<div class="eqs">
+<div class="r"><span class="e">−2x − 5 = 1</span><span class="o">‖ + 5</span></div>
+<div class="r"><span class="e">−2x = 6</span><span class="o">‖ : (−2)</span><span class="n">Jos x:n kerroin on negatiivinen, jaetaan negatiivisella luvulla.</span></div>
+<div class="r"><span class="e">x = −3</span></div>
+</div>
+<div class="eqs">
+<div class="r"><span class="e"><span class="fr"><span>x</span><span>8</span></span> + 2 = 0</span><span class="o">‖ − 2</span></div>
+<div class="r"><span class="e"><span class="fr"><span>x</span><span>8</span></span> = −2</span><span class="o">‖ · 8</span></div>
+<div class="r"><span class="e">x = −16</span></div>
+</div>
+<p class="mute" style="margin:0">Järjestys: ensin plussat ja miinukset pois, vasta lopuksi kerto tai jako.</p>
+</div>
+
+<div class="card">
+<h3><span class="num">3</span>x molemmilla puolilla</h3>
+<p>Kun x:iä on kummallakin puolella, kerää <b>x:t toiselle puolelle ja pelkät luvut toiselle</b>.</p>
+<div class="eqs">
+<div class="r"><span class="e">4x − 1 = x − 7</span><span class="o">‖ − x</span><span class="n">x:t vasemmalle</span></div>
+<div class="r"><span class="e">3x − 1 = −7</span><span class="o">‖ + 1</span><span class="n">luvut oikealle</span></div>
+<div class="r"><span class="e">3x = −6</span><span class="o">‖ : 3</span></div>
+<div class="r"><span class="e">x = −2</span></div>
+</div>
+<div class="box"><b class="t">Oikotie: termin siirto</b>Kun termi siirtyy yhtäsuuruusmerkin toiselle puolelle, sen <b>etumerkki vaihtuu</b>. Esimerkiksi −7x + 3 = −5x + 7 muuttuu muotoon −7x + 5x = 7 − 3, eli −2x = 4, eli x = −2.</div>
+<p><b>Vastaus voi olla murtoluku</b>, eikä se ole merkki virheestä:</p>
+<div class="eqs">
+<div class="r"><span class="e">6x + 2 = 7</span><span class="o">‖ − 2</span></div>
+<div class="r"><span class="e">6x = 5</span><span class="o">‖ : 6</span></div>
+<div class="r"><span class="e">x = <span class="fr"><span>5</span><span>6</span></span></span><span class="n">Supista, jos voi: esimerkiksi 6/4 = 3/2. Miinusmerkki kirjoitetaan murtoluvun eteen.</span></div>
+</div>
+</div>
+
+<div class="card">
+<h3><span class="num">4</span>Sulkeet pois ensin</h3>
+<p>Sulkeiden edessä oleva luku kerrotaan <b>jokaisella</b> sulkeiden sisällä olevalla termillä.</p>
+<div class="eqs">
+<div class="r"><span class="e">2(3x + 5) = −2(x − 1)</span><span class="n">2 · 3x ja 2 · 5. Oikealla −2 · x ja −2 · (−1) = +2.</span></div>
+<div class="r"><span class="e">6x + 10 = −2x + 2</span><span class="o">‖ + 2x</span></div>
+<div class="r"><span class="e">8x + 10 = 2</span><span class="o">‖ − 10</span></div>
+<div class="r"><span class="e">8x = −8</span><span class="o">‖ : 8</span></div>
+<div class="r"><span class="e">x = −1</span></div>
+</div>
+<div class="box warn"><b class="t">Miinus sulkeiden edessä kääntää kaikki merkit</b>
+−(x − 4) = −x + 4 &nbsp;ja&nbsp; −2(3x − 4) = −6x + 8.<br>Plus sulkeiden edessä ei muuta mitään: +(−2x + 1) = −2x + 1.</div>
+<p class="mute" style="margin:0">Kun sulkeet on poistettu, yhdistä samanmuotoiset termit kummallakin puolella (x:t keskenään, luvut keskenään) ennen kuin alat siirtää mitään.</p>
+</div>
+
+<div class="card">
+<h3><span class="num">5</span>Sanallinen tehtävä: sanoista yhtälöksi</h3>
+<p>Tämä on se kohta, jossa pieni twisti yleensä sotkee. Hyvä uutinen: sanalliset tehtävät käyttävät aina samoja sanoja. Kun osaat sanakirjan, tehtävä on käännöstyötä.</p>
+<table class="dict">
+<tr><td>lukujen x ja 4 <b>summa</b></td><td>x + 4</td></tr>
+<tr><td>lukujen x ja 4 <b>erotus</b></td><td>x − 4</td></tr>
+<tr><td>lukujen 4 ja x <b>tulo</b></td><td>4x</td></tr>
+<tr><td>lukujen x ja 4 <b>osamäärä</b></td><td><span class="fr"><span>x</span><span>4</span></span></td></tr>
+<tr><td>lukuun x lisätään 6</td><td>x + 6</td></tr>
+<tr><td>luvusta x vähennetään 6</td><td>x − 6</td></tr>
+<tr><td>luvusta 12 vähennetään x</td><td>12 − x</td></tr>
+<tr><td>luku x kaksinkertaisena</td><td>2x</td></tr>
+<tr><td>3 enemmän kuin x</td><td>x + 3</td></tr>
+<tr><td>3 vähemmän kuin x</td><td>x − 3</td></tr>
+<tr><td>"saadaan", "on", "on yhtä suuri kuin"</td><td>=</td></tr>
+</table>
+<div class="box warn"><b class="t">Kaksi ansaa</b>
+<b>Järjestys:</b> "luvusta 12 vähennetään x" on 12 − x, ei x − 12. Se luku, <i>josta</i> vähennetään, tulee ensin.<br>
+<b>Sulkeet:</b> jos summa tai erotus kerrotaan jollain, se laitetaan sulkeisiin. "Lukuun x lisätään 5 ja summa kerrotaan kolmella" on 3(x + 5), ei 3x + 5.</div>
+
+<p><b>Viiden askeleen resepti</b> toimii jokaiseen sanalliseen tehtävään:</p>
+<ol class="steps5">
+<li><b>Mikä on x?</b> Kirjoita se paperille sanoin: "x = aamulenkin pituus".</li>
+<li><b>Muut asiat x:n avulla.</b> Jos jokin on "2 enemmän", se on x + 2.</li>
+<li><b>Yhtälö.</b> Etsi lause, joka kertoo mitkä asiat ovat yhtä suuria (yhteensä, saadaan, yhtä pitkät).</li>
+<li><b>Ratkaise</b> kuten mikä tahansa yhtälö.</li>
+<li><b>Vastaa kysymykseen.</b> Lue kysymys uudestaan. x ei aina ole vastaus!</li>
+</ol>
+
+<div class="box"><b class="t">Esimerkki: Nalan lenkit 🐕</b>
+Nala kävi kaksi lenkkiä. Iltalenkki oli 2 km pidempi kuin aamulenkki. Yhteensä lenkkejä kertyi 8 km. Kuinka pitkä iltalenkki oli?
+<ol class="steps5">
+<li>x = aamulenkin pituus (km)</li>
+<li>Iltalenkki on 2 km pidempi, eli x + 2</li>
+<li>Yhteensä 8 km: x + (x + 2) = 8</li>
+<li>2x + 2 = 8, joten 2x = 6 ja x = 3</li>
+<li>Kysyttiin <i>iltalenkkiä</i>: x + 2 = 3 + 2 = <b>5 km</b>. (Tarkistus: 3 + 5 = 8 ✓)</li>
+</ol></div>
+
+<p><b>Kuviotehtävät</b> ovat samaa lajia. Piiri on kaikkien sivujen summa, joten yhtälö on "sivut yhteensä = piiri". Lopuksi sijoita x jokaiseen sivuun.</p>
+<div class="box"><b class="t">Esimerkki: kolmion piiri on 27, sivut ovat x, x + 2 ja 3x − 5</b>
+x + (x + 2) + (3x − 5) = 27, eli 5x − 3 = 27, eli 5x = 30, eli x = 6.<br>
+Sivut: 6, &nbsp;6 + 2 = 8 &nbsp;ja&nbsp; 3 · 6 − 5 = 13. (Tarkistus: 6 + 8 + 13 = 27 ✓)</div>
+<p class="mute" style="margin:0">Neliössä on neljä yhtä pitkää sivua, joten piiri on 4 · sivu. Suorakulmiossa piiri on 2 · pituus + 2 · leveys.</p>
+</div>
+
+<div class="card">
+<h3><span class="num">6</span>Yleisimmät virheet (ja "etsi virhe" -tehtävät)</h3>
+<p>Kokeessa on usein tehtävä, jossa pitää löytää valmiista ratkaisusta virhe. Käy rivit läpi yksi kerrallaan ja kysy: tehtiinkö merkitty toimitus oikein <b>molemmille</b> puolille?</p>
+<table class="dict">
+<tr><td><span class="x">✗</span> Toimitus tehdään vain toiselle puolelle: 5x − 5 = 15 ‖ + 5 ja saadaan 5x = 15</td><td><span class="v">5x = 20</span></td></tr>
+<tr><td><span class="x">✗</span> Miinus sulkeiden edessä unohtuu: 2x − (x − 3) = 2x − x − 3</td><td><span class="v">2x − x + 3</span></td></tr>
+<tr><td><span class="x">✗</span> Kerrotaan vain ensimmäinen termi: 4(x + 2) = 4x + 2</td><td><span class="v">4x + 8</span></td></tr>
+<tr><td><span class="x">✗</span> Etumerkki katoaa jaossa: −2x = 4, saadaan x = 2</td><td><span class="v">x = −2</span></td></tr>
+<tr><td><span class="x">✗</span> Jaetaan väärin päin: 3x = 1, saadaan x = 3</td><td><span class="v">x = <span class="fr"><span>1</span><span>3</span></span></span></td></tr>
+<tr><td><span class="x">✗</span> Jako ennen plussan poistoa niin, että vain osa jaetaan: 3x − 2 = 3 ‖ : 3 ja saadaan x − 2 = 1</td><td><span class="v">ensin ‖ + 2</span></td></tr>
+</table>
+</div>
+
+<style>
+.lvl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{font-size:.8rem;font-weight:800;color:#fff;border-radius:999px;padding:4px 12px}
+.p1{background:var(--l1)}.p2{background:var(--l2)}.p3{background:var(--l3)}
+@media (prefers-color-scheme:dark){.pill{color:#1b1917}}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .3s}
+.task{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.task.done{border-color:var(--ok)}
+.task .hd{display:flex;gap:8px;align-items:center;font-size:.82rem;font-weight:700;color:var(--mute);margin-bottom:6px}
+.task .hd .ok{color:var(--ok);margin-left:auto}
+.task .q{font-size:1.06rem;margin-bottom:10px}
+.task .q b.eq{font-size:1.14em;white-space:nowrap}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.ans label{font-weight:700}
+.ans input{width:110px;font:inherit;font-size:1.05rem;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.ans button,.ch button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;background:var(--acc);color:var(--card);cursor:pointer}
+.ch{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ch button{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.fb{font-weight:600;min-height:1.4em;margin:4px 0}
+.fb.y{color:var(--ok)}.fb.n{color:var(--no)}
+details{border-top:1px solid var(--line);padding:10px 0 0;margin-top:8px}
+summary{cursor:pointer;font-weight:700;color:var(--acc);padding:2px 0}
+details .in{padding:8px 0 2px}
+.say{margin:8px 0}
+.res{background:var(--acc2);border-radius:10px;padding:10px 12px;margin-top:8px;font-weight:600}
+</style>
+
+<h2 id="taso1" class="lvl">Taso 1: perusliikkeet <span class="pill p1">arvosana 5-6</span></h2>
+<p class="mute">Yksi tai kaksi välivaihetta. Näiden pitää sujua varmasti, koska kaikki muu rakentuu niiden päälle.</p>
+<div class="bar"><i id="b1"></i></div>
+<div id="t1"></div>
+
+<h2 id="taso2" class="lvl">Taso 2: kuormaa lisää <span class="pill p2">arvosana 7-8</span></h2>
+<p class="mute">Tässä on tavoitearvosanan alue: x molemmilla puolilla, sulkeet, murtolukuvastaukset ja sanalliset tehtävät. Jos nämä sujuvat, seiska on hyvin lähellä.</p>
+<div class="bar"><i id="b2"></i></div>
+<div id="t2"></div>
+
+<h2 id="taso3" class="lvl">Taso 3: kisataso <span class="pill p3">arvosana 9-10</span></h2>
+<p class="mute">Monta asiaa yhtä aikaa. Ei haittaa, jos et heti osaa: avaa ratkaisu, lue se rivi riviltä ja kokeile sitten samaa tehtävää tyhjälle paperille. Sekin on treeniä.</p>
+<div class="bar"><i id="b3"></i></div>
+<div id="t3"></div>
+
+<h2 id="koe">Koepäivän vinkit</h2>
+<div class="card">
+<ol class="steps5" style="margin:0">
+<li><b>Kirjoita jokainen välivaihe omalle rivilleen</b> ja merkitse ‖-viivan taakse, mitä teet. Välivaiheista saa pisteitä, vaikka lopputulos menisi pieleen.</li>
+<li><b>Yksi toimitus kerrallaan.</b> Kiire tuo merkkivirheitä.</li>
+<li><b>Tarkista sijoittamalla</b> alkuperäiseen yhtälöön, jos aikaa jää. Aloita tehtävistä, joissa oli miinuksia tai sulkeita.</li>
+<li><b>Sanallisessa tehtävässä</b> kirjoita ensin "x = ..." sanoin. Lue lopuksi kysymys uudestaan ja vastaa siihen, mitä kysyttiin.</li>
+<li><b>Kuviotehtävässä</b> sijoita x lopuksi jokaiseen sivuun ja laske, että summa on annettu piiri.</li>
+<li><b>Jos jäät jumiin</b>, siirry seuraavaan ja palaa myöhemmin. Helpot pisteet ensin talteen.</li>
+</ol>
+</div>
+<p class="mute" style="text-align:center;margin-top:28px">Tsemppiä kokeeseen! Nala pitää tassut pystyssä. 🐾</p>
+</main>
+
+<script>
+const F=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
+const E=s=>'<b class="eq">'+s+'</b>';
+// sol: [eq, op, note] tai merkkijono (selittävä teksti)
+const T=[
+// ---------- TASO 1 ----------
+{id:"a1",l:1,k:"Lauseke vai yhtälö",q:"Mikä näistä on yhtälö? &nbsp; A: 4x − 7 &nbsp;&nbsp; B: 4x − 7 = 9 &nbsp;&nbsp; C: 2x + x − 1",ch:["A","B","C"],a:"B",
+ h:"Yhtälössä on aina yhtäsuuruusmerkki.",
+ sol:["Vain B:ssä on yhtäsuuruusmerkki (=), eli kaksi lauseketta on merkitty yhtä suuriksi. A ja C ovat lausekkeita."],res:"B on yhtälö"},
+{id:"a2",l:1,k:"Onko ratkaisu?",q:"Onko x = 3 yhtälön "+E("2x + 1 = x + 4")+" ratkaisu?",ch:["Kyllä","Ei"],a:"Kyllä",
+ h:"Sijoita x:n paikalle 3 kummallekin puolelle ja laske erikseen.",
+ sol:["Vasen puoli: 2 · 3 + 1 = 7","Oikea puoli: 3 + 4 = 7","Molemmat puolet ovat 7, eli yhtä suuret."],res:"Kyllä, x = 3 on ratkaisu"},
+{id:"a3",l:1,k:"Onko ratkaisu?",q:"Onko x = −2 yhtälön "+E("3x + 7 = −x − 5")+" ratkaisu?",ch:["Kyllä","Ei"],a:"Ei",
+ h:"Negatiivinen luku sijoitetaan sulkeissa: 3 · (−2) ja −(−2).",
+ sol:["Vasen puoli: 3 · (−2) + 7 = −6 + 7 = 1","Oikea puoli: −(−2) − 5 = 2 − 5 = −3","1 ei ole sama kuin −3."],res:"Ei ole ratkaisu"},
+{id:"a4",l:1,k:"Yksi vaihe",q:"Ratkaise "+E("x + 7 = 12"),a:5,h:"x:ään on lisätty 7. Kumoa se vähentämällä 7 molemmilta puolilta.",
+ sol:[["x + 7 = 12","‖ − 7"],["x = 5"]],res:"x = 5"},
+{id:"a5",l:1,k:"Yksi vaihe",q:"Ratkaise "+E("x − 4 = 9"),a:13,h:"Kumoa miinus 4 lisäämällä 4 molemmille puolille.",
+ sol:[["x − 4 = 9","‖ + 4"],["x = 13"]],res:"x = 13"},
+{id:"a6",l:1,k:"Yksi vaihe",q:"Ratkaise "+E("3x = 2x + 6"),a:6,h:"Vähennä 2x molemmilta puolilta, niin x:t jäävät vain vasemmalle.",
+ sol:[["3x = 2x + 6","‖ − 2x"],["x = 6","","3x − 2x = x"]],res:"x = 6"},
+{id:"a7",l:1,k:"Yksi vaihe",q:"Ratkaise "+E("4x = 20"),a:5,h:"4x tarkoittaa 4 · x. Kertominen kumotaan jakamalla.",
+ sol:[["4x = 20","‖ : 4"],["x = 5"]],res:"x = 5"},
+{id:"a8",l:1,k:"Yksi vaihe",q:"Ratkaise "+E("−3x = 12"),a:-4,h:"Jaa molemmat puolet luvulla −3. Positiivinen jaettuna negatiivisella on negatiivinen.",
+ sol:[["−3x = 12","‖ : (−3)"],["x = −4","","12 : (−3) = −4"]],res:"x = −4"},
+{id:"a9",l:1,k:"Yksi vaihe",q:"Ratkaise "+E(F("x","5")+" = 3"),a:15,h:"x on jaettu viidellä. Kumoa se kertomalla viidellä.",
+ sol:[[F("x","5")+" = 3","‖ · 5"],["x = 15"]],res:"x = 15"},
+{id:"a10",l:1,k:"Kaksi vaihetta",q:"Ratkaise "+E("2x + 3 = 11"),a:4,h:"Ensin plus 3 pois, sitten jako kahdella.",
+ sol:[["2x + 3 = 11","‖ − 3"],["2x = 8","‖ : 2"],["x = 4"]],res:"x = 4"},
+{id:"a11",l:1,k:"Kaksi vaihetta",q:"Ratkaise "+E(F("x","2")+" − 1 = 4"),a:10,h:"Ensin miinus 1 pois (lisää 1), sitten kerro kahdella.",
+ sol:[[F("x","2")+" − 1 = 4","‖ + 1"],[F("x","2")+" = 5","‖ · 2"],["x = 10"]],res:"x = 10"},
+{id:"a12",l:1,k:"Sanallinen 🐾",q:"Nala sai aamulla x namia ja illalla 4 namia. Yhteensä Nala sai 10 namia. Montako namia Nala sai aamulla?",a:6,u:"namia",
+ h:"Aamu + ilta = yhteensä. Kirjoita se yhtälöksi.",
+ sol:["x = aamun namit. Illalla 4. Yhteensä 10.",["x + 4 = 10","‖ − 4"],["x = 6"]],res:"Nala sai aamulla 6 namia"},
+{id:"a13",l:1,k:"Sanallinen 🏋️",q:"Treenissä tehdään 3 kierrosta, ja jokaisella kierroksella on x burpeeta. Yhteensä burpeita tulee 36. Montako burpeeta on yhdellä kierroksella?",a:12,u:"burpeeta",
+ h:"3 kierrosta, joissa jokaisessa x burpeeta, on yhteensä 3 · x.",
+ sol:["x = burpeet yhdellä kierroksella. Kolmella kierroksella 3x.",["3x = 36","‖ : 3"],["x = 12"]],res:"12 burpeeta kierroksella"},
+
+// ---------- TASO 2 ----------
+{id:"b1",l:2,k:"x molemmilla puolilla",q:"Ratkaise "+E("5x + 2 = 2x + 11"),a:3,h:"Vähennä ensin 2x molemmilta puolilta, sitten 2.",
+ sol:[["5x + 2 = 2x + 11","‖ − 2x"],["3x + 2 = 11","‖ − 2"],["3x = 9","‖ : 3"],["x = 3"],"Tarkistus: 5 · 3 + 2 = 17 ja 2 · 3 + 11 = 17 ✓"],res:"x = 3"},
+{id:"b2",l:2,k:"x molemmilla puolilla",q:"Ratkaise "+E("4x − 3 = 5x + 6"),a:-9,h:"Kun vähennät 5x, vasemmalle jää −x. Lopuksi jaa luvulla −1.",
+ sol:[["4x − 3 = 5x + 6","‖ − 5x"],["−x − 3 = 6","‖ + 3"],["−x = 9","‖ : (−1)","−x tarkoittaa −1 · x"],["x = −9"],"Toinen tapa: vähennä 4x, jolloin saat −3 = x + 6 ja siitä x = −9. x saa jäädä myös oikealle puolelle."],res:"x = −9"},
+{id:"b3",l:2,k:"x molemmilla puolilla",q:"Ratkaise "+E("−2x + 7 = x − 8"),a:5,h:"Vähennä x molemmilta puolilta: −2x − x = −3x.",
+ sol:[["−2x + 7 = x − 8","‖ − x"],["−3x + 7 = −8","‖ − 7"],["−3x = −15","‖ : (−3)","negatiivinen jaettuna negatiivisella on positiivinen"],["x = 5"]],res:"x = 5"},
+{id:"b4",l:2,k:"Murtolukuvastaus",q:"Ratkaise "+E("8x + 1 = 4")+" &nbsp;(vastaa murtolukuna, esim. 2/5)",a:3/8,h:"Saat 8x = 3. Jaa molemmat puolet kahdeksalla. Vastaus ei ole kokonaisluku.",
+ sol:[["8x + 1 = 4","‖ − 1"],["8x = 3","‖ : 8"],["x = "+F("3","8"),"","Oikea puoli ylös, x:n kerroin alas. Ei supistu."]],res:"x = 3/8"},
+{id:"b5",l:2,k:"Jakolasku mukana",q:"Ratkaise "+E(F("x","4")+" + 3 = 1"),a:-8,h:"Vähennä ensin 3. Oikealle tulee negatiivinen luku.",
+ sol:[[F("x","4")+" + 3 = 1","‖ − 3"],[F("x","4")+" = −2","‖ · 4"],["x = −8"]],res:"x = −8"},
+{id:"b6",l:2,k:"Sulkeet",q:"Ratkaise "+E("3(x + 2) = 18"),a:4,h:"Kerro 3 sekä x:llä että luvulla 2.",
+ sol:[["3(x + 2) = 18","","3 · x ja 3 · 2"],["3x + 6 = 18","‖ − 6"],["3x = 12","‖ : 3"],["x = 4"]],res:"x = 4"},
+{id:"b7",l:2,k:"Sulkeet",q:"Ratkaise "+E("2(x − 3) = x + 5"),a:11,h:"Poista sulkeet: 2 · x ja 2 · (−3). Kerää sitten x:t vasemmalle.",
+ sol:[["2(x − 3) = x + 5"],["2x − 6 = x + 5","‖ − x"],["x − 6 = 5","‖ + 6"],["x = 11"]],res:"x = 11"},
+{id:"b8",l:2,k:"Miinus sulkeiden edessä",q:"Ratkaise "+E("4x − (x − 2) = 11"),a:3,h:"Miinus sulkeiden edessä kääntää molemmat merkit: −(x − 2) = −x + 2.",
+ sol:[["4x − (x − 2) = 11","","merkit kääntyvät"],["4x − x + 2 = 11","","yhdistetään 4x − x"],["3x + 2 = 11","‖ − 2"],["3x = 9","‖ : 3"],["x = 3"]],res:"x = 3"},
+{id:"b9",l:2,k:"Etsi virhe",q:"Tässä ratkaisussa on virhe. Etsi se ja ratkaise yhtälö oikein.<br><br>3x − 5 = x + 7 &nbsp;‖ − x<br>2x − 5 = 7 &nbsp;‖ + 5<br>2x = 2 &nbsp;‖ : 2<br>x = 1",a:6,h:"Katso riviä, jossa lisätään 5. Tehtiinkö se oikein molemmille puolille?",
+ sol:["Virhe on kolmannella rivillä: oikealla puolella piti laskea 7 + 5 = 12, mutta siellä laskettiin 7 − 5 = 2.",["3x − 5 = x + 7","‖ − x"],["2x − 5 = 7","‖ + 5"],["2x = 12","‖ : 2"],["x = 6"]],res:"x = 6"},
+{id:"b10",l:2,k:"Lausekkeet yhtä suuret",q:"Millä x:n arvolla lausekkeet "+E("4x + 1")+" ja "+E("x + 10")+" ovat yhtä suuret?",a:3,h:"Kirjoita lausekkeiden väliin yhtäsuuruusmerkki. Siinä on yhtälösi.",
+ sol:["Merkitään lausekkeet yhtä suuriksi:",["4x + 1 = x + 10","‖ − x"],["3x + 1 = 10","‖ − 1"],["3x = 9","‖ : 3"],["x = 3"]],res:"x = 3"},
+{id:"b11",l:2,k:"P(x) ja Q(x)",q:"Olkoon P(x) = 3x − 1 ja Q(x) = −x + 7. Ratkaise yhtälö "+E("P(x) = Q(x)")+".",a:2,h:"P(x) ja Q(x) ovat vain lausekkeiden nimiä. Kirjoita niiden paikalle itse lausekkeet.",
+ sol:["Korvataan nimet lausekkeilla:",["3x − 1 = −x + 7","‖ + x"],["4x − 1 = 7","‖ + 1"],["4x = 8","‖ : 4"],["x = 2"]],res:"x = 2"},
+{id:"b12",l:2,k:"Sanallinen",q:"Kun lukujen 3 ja x tuloon lisätään 5, saadaan 26. Muodosta yhtälö ja ratkaise x.",a:7,h:"Lukujen 3 ja x tulo on 3x. Siihen lisätään 5. \"Saadaan\" on yhtäsuuruusmerkki.",
+ sol:["tulo = 3x, siihen lisätään 5, saadaan 26:",["3x + 5 = 26","‖ − 5"],["3x = 21","‖ : 3"],["x = 7"]],res:"x = 7"},
+{id:"b13",l:2,k:"Sanallinen",q:"Kun luvusta 20 vähennetään luku x, saadaan lukujen x ja 4 summa. Muodosta yhtälö ja ratkaise x.",a:8,h:"\"Luvusta 20 vähennetään x\" on 20 − x (ei x − 20). Summa on x + 4.",
+ sol:["vasen puoli 20 − x, oikea puoli x + 4:",["20 − x = x + 4","‖ − x"],["20 − 2x = 4","‖ − 20"],["−2x = −16","‖ : (−2)"],["x = 8"],"Tarkistus: 20 − 8 = 12 ja 8 + 4 = 12 ✓"],res:"x = 8"},
+{id:"b14",l:2,k:"Sanallinen 🐾",q:"Nalalla on kaksi lelua. Narulelu maksoi x euroa ja vinkupallo 3 euroa enemmän kuin narulelu. Yhteensä lelut maksoivat 17 euroa. Paljonko <b>vinkupallo</b> maksoi?",a:10,u:"€",
+ h:"Narulelu x, vinkupallo x + 3. Summa on 17. Muista lopuksi, kumman hintaa kysyttiin.",
+ sol:["1. x = narulelun hinta","2. Vinkupallo on 3 € enemmän: x + 3","3. Yhteensä 17 €:",["x + (x + 3) = 17"],["2x + 3 = 17","‖ − 3"],["2x = 14","‖ : 2"],["x = 7"],"5. Kysyttiin vinkupalloa: x + 3 = 7 + 3 = 10. Tarkistus: 7 + 10 = 17 ✓"],res:"Vinkupallo maksoi 10 €"},
+{id:"b15",l:2,k:"Sanallinen 🏋️",q:"Levytanko painaa 15 kg. Sen kumpaankin päähän laitetaan yksi samanpainoinen levy, ja koko paketti painaa 55 kg. Kuinka paljon yksi levy painaa?",a:20,u:"kg",
+ h:"Levyjä on kaksi, joten ne painavat yhteensä 2x. Tanko + levyt = 55.",
+ sol:["x = yhden levyn paino. Kaksi levyä painaa 2x.",["2x + 15 = 55","‖ − 15"],["2x = 40","‖ : 2"],["x = 20"]],res:"Yksi levy painaa 20 kg"},
+{id:"b16",l:2,k:"Kuvio",q:"Kolmion sivut ovat x, x + 3 ja 2x − 1. Kolmion piiri on 30. Kuinka pitkä on kolmion <b>pisin</b> sivu?",a:13,
+ h:"Piiri on sivujen summa. Ratkaise x, laske sitten kaikki kolme sivua ja valitse pisin.",
+ sol:["Sivut yhteensä = piiri:",["x + (x + 3) + (2x − 1) = 30","","x:t: x + x + 2x = 4x. Luvut: 3 − 1 = 2"],["4x + 2 = 30","‖ − 2"],["4x = 28","‖ : 4"],["x = 7"],"Sivut: 7, &nbsp;7 + 3 = 10 &nbsp;ja&nbsp; 2 · 7 − 1 = 13. Tarkistus: 7 + 10 + 13 = 30 ✓"],res:"Pisin sivu on 13"},
+
+// ---------- TASO 3 ----------
+{id:"c1",l:3,k:"Sulkeet molemmilla puolilla",q:"Ratkaise "+E("3(2x − 1) = 4(x + 2) + 1"),a:6,h:"Poista kummatkin sulkeet. Yhdistä oikealla puolella luvut ennen kuin siirrät mitään.",
+ sol:[["3(2x − 1) = 4(x + 2) + 1","","3 · 2x ja 3 · (−1); 4 · x ja 4 · 2"],["6x − 3 = 4x + 8 + 1","","oikealla 8 + 1 = 9"],["6x − 3 = 4x + 9","‖ − 4x"],["2x − 3 = 9","‖ + 3"],["2x = 12","‖ : 2"],["x = 6"],"Tarkistus: 3 · (12 − 1) = 33 ja 4 · 8 + 1 = 33 ✓"],res:"x = 6"},
+{id:"c2",l:3,k:"Miinus ja sulkeet",q:"Ratkaise "+E("2x − 3(x − 4) = 5 + 2(x + 2)"),a:1,h:"−3 kerrotaan sekä x:llä että luvulla −4. Huomaa: −3 · (−4) = +12.",
+ sol:[["2x − 3(x − 4) = 5 + 2(x + 2)","","−3 · x = −3x ja −3 · (−4) = +12"],["2x − 3x + 12 = 5 + 2x + 4","","yhdistetään: 2x − 3x = −x ja 5 + 4 = 9"],["−x + 12 = 2x + 9","‖ − 2x"],["−3x + 12 = 9","‖ − 12"],["−3x = −3","‖ : (−3)"],["x = 1"],"Tarkistus: 2 − 3 · (−3) = 11 ja 5 + 2 · 3 = 11 ✓"],res:"x = 1"},
+{id:"c3",l:3,k:"Sulkeet ja murtoluku",q:"Ratkaise "+E("4(x + 1) = −2(x − 3) + 1")+" &nbsp;(vastaa murtolukuna)",a:0.5,h:"Oikealla: −2 · x = −2x ja −2 · (−3) = +6. Vastaus on murtoluku, joka pitää supistaa.",
+ sol:[["4(x + 1) = −2(x − 3) + 1"],["4x + 4 = −2x + 6 + 1","","oikealla 6 + 1 = 7"],["4x + 4 = −2x + 7","‖ + 2x"],["6x + 4 = 7","‖ − 4"],["6x = 3","‖ : 6"],["x = "+F("3","6")+" = "+F("1","2"),"","supistetaan kolmella"]],res:"x = 1/2"},
+{id:"c4",l:3,k:"Kirjain a yhtälössä",q:"Millä luvun a arvolla yhtälön "+E("3x + a = x + 9")+" ratkaisu on x = 2?",a:5,l2:"a =",
+ h:"Tiedät jo x:n! Sijoita x = 2 yhtälöön. Jäljelle jää yhtälö, jossa tuntematon on a.",
+ sol:["Sijoitetaan x = 2:",["3 · 2 + a = 2 + 9"],["6 + a = 11","‖ − 6"],["a = 5"],"Tarkistus: yhtälö 3x + 5 = x + 9 antaa 2x = 4 eli x = 2 ✓"],res:"a = 5"},
+{id:"c5",l:3,k:"Sanallinen, sulkeet",q:"Kun lukuun x lisätään 4 ja summa kerrotaan kolmella, saadaan lukujen x ja 2 erotus. Muodosta yhtälö ja ratkaise x.",a:-7,
+ h:"Summa (x + 4) kerrotaan kolmella, joten se tarvitsee sulkeet: 3(x + 4). Erotus on x − 2.",
+ sol:["\"Lukuun x lisätään 4\": x + 4. \"Summa kerrotaan kolmella\": 3(x + 4). \"Saadaan lukujen x ja 2 erotus\": = x − 2.",["3(x + 4) = x − 2"],["3x + 12 = x − 2","‖ − x"],["2x + 12 = −2","‖ − 12"],["2x = −14","‖ : 2"],["x = −7"],"Tarkistus: 3 · (−7 + 4) = −9 ja −7 − 2 = −9 ✓"],res:"x = −7"},
+{id:"c6",l:3,k:"Sanallinen 🏋️",q:"Treenissä on kolme liikettä. Kyykkyjä on x kappaletta. Burpeita on 5 vähemmän kuin kyykkyjä. Vatsalihasliikkeitä on kaksi kertaa niin monta kuin burpeita. Yhteensä toistoja on 65. Montako <b>vatsalihasliikettä</b> treenissä on?",a:30,u:"kpl",
+ h:"Kyykyt x, burpeet x − 5, vatsat 2(x − 5). Huomaa sulkeet! Summa on 65.",
+ sol:["1. x = kyykkyjen määrä","2. Burpeet: x − 5. Vatsat: kaksi kertaa burpeet, eli 2(x − 5)","3. Yhteensä 65:",["x + (x − 5) + 2(x − 5) = 65","","2 · x ja 2 · (−5)"],["x + x − 5 + 2x − 10 = 65","","x:t: 4x. Luvut: −5 − 10 = −15"],["4x − 15 = 65","‖ + 15"],["4x = 80","‖ : 4"],["x = 20"],"5. Kyykyt 20, burpeet 20 − 5 = 15, vatsat 2 · 15 = 30. Tarkistus: 20 + 15 + 30 = 65 ✓"],res:"Vatsalihasliikkeitä on 30"},
+{id:"c7",l:3,k:"Sanallinen 🐾",q:"Nalalle ostetaan namipusseja. Iso pussi maksaa x euroa ja pieni pussi 2 euroa vähemmän. Ostetaan 2 isoa ja 3 pientä pussia, ja ne maksavat yhteensä 24 euroa. Paljonko <b>pieni pussi</b> maksaa?",a:4,u:"€",
+ h:"Pieni pussi maksaa x − 2. Kolme pientä maksaa 3(x − 2), kaksi isoa 2x.",
+ sol:["1. x = ison pussin hinta","2. Pieni pussi: x − 2. Kaksi isoa: 2x. Kolme pientä: 3(x − 2)","3. Yhteensä 24 €:",["2x + 3(x − 2) = 24"],["2x + 3x − 6 = 24"],["5x − 6 = 24","‖ + 6"],["5x = 30","‖ : 5"],["x = 6"],"5. Kysyttiin pientä pussia: 6 − 2 = 4. Tarkistus: 2 · 6 + 3 · 4 = 12 + 12 = 24 ✓"],res:"Pieni pussi maksaa 4 €"},
+{id:"c8",l:3,k:"Kuvio, kaksi piiriä",q:"Neliön sivun pituus on x + 3. Suorakulmion sivut ovat 2x − 1 ja x + 2. Kuvioiden piirit ovat yhtä pitkät. Kuinka pitkä on <b>neliön sivu</b>?",a:8,
+ h:"Neliön piiri: 4(x + 3). Suorakulmion piiri: 2(2x − 1) + 2(x + 2). Merkitse ne yhtä suuriksi.",
+ sol:["Neliössä on 4 samaa sivua, suorakulmiossa kumpaakin sivua 2 kappaletta:",["4(x + 3) = 2(2x − 1) + 2(x + 2)"],["4x + 12 = 4x − 2 + 2x + 4","","oikealla: 4x + 2x = 6x ja −2 + 4 = 2"],["4x + 12 = 6x + 2","‖ − 4x"],["12 = 2x + 2","‖ − 2","x saa jäädä oikealle puolelle"],["10 = 2x","‖ : 2"],["5 = x"],"x = 5 ei vielä ole vastaus. Neliön sivu: 5 + 3 = 8.","Tarkistus: neliön piiri 4 · 8 = 32. Suorakulmion sivut 9 ja 7, piiri 2 · 9 + 2 · 7 = 32 ✓"],res:"Neliön sivu on 8"},
+{id:"c9",l:3,k:"Etsi virheet",q:"Tässä ratkaisussa on kaksi virhettä. Etsi ne ja ratkaise yhtälö oikein.<br><br>x − 2(1 − x) = 7<br>x − 2 − 2x = 7<br>−x − 2 = 7 &nbsp;‖ + 2<br>−x = 9<br>x = 9",a:3,
+ h:"Tarkista sulkeiden poisto: paljonko on −2 · (−x)? Katso myös viimeistä riviä.",
+ sol:["Virhe 1 (rivi 2): −2 · (−x) = +2x, ei −2x.","Virhe 2 (viimeinen rivi): yhtälöstä −x = 9 seuraisi x = −9, eli etumerkki katosi.","Oikea ratkaisu:",["x − 2(1 − x) = 7"],["x − 2 + 2x = 7"],["3x − 2 = 7","‖ + 2"],["3x = 9","‖ : 3"],["x = 3"],"Tarkistus: 3 − 2 · (1 − 3) = 3 − 2 · (−2) = 3 + 4 = 7 ✓"],res:"x = 3"}
+];
+
+const KEY="yhtalot8-v1";let done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+
+function parse(s){
+  s=String(s).trim().toLowerCase().replace(/\s/g,"").replace(/[−–]/g,"-").replace(/,/g,".").replace(/^[xa]=/,"").replace(/(kg|km|kpl|€|eur|euroa)$/,"");
+  if(s==="")return NaN;
+  if(s.includes("/")){const p=s.split("/");if(p.length!==2)return NaN;const a=parseFloat(p[0]),b=parseFloat(p[1]);return b?a/b:NaN}
+  return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN;
+}
+function solHTML(sol){
+  let h="",open=false;
+  sol.forEach(s=>{
+    if(typeof s==="string"){if(open){h+="</div>";open=false}h+='<p class="say">'+s+"</p>"}
+    else{if(!open){h+='<div class="eqs">';open=true}
+      h+='<div class="r"><span class="e">'+s[0]+"</span>"+(s[1]?'<span class="o">'+s[1]+"</span>":"")+(s[2]?'<span class="n">'+s[2]+"</span>":"")+"</div>"}
+  });
+  if(open)h+="</div>";return h;
+}
+function progress(){
+  [1,2,3].forEach(l=>{
+    const all=T.filter(t=>t.l===l),n=all.filter(t=>done[t.id]).length;
+    document.getElementById("c"+l).textContent=n+"/"+all.length;
+    document.getElementById("b"+l).style.width=(100*n/all.length)+"%";
+  });
+}
+function build(){
+  [1,2,3].forEach(l=>{
+    const box=document.getElementById("t"+l);
+    T.filter(t=>t.l===l).forEach((t,i)=>{
+      const d=document.createElement("div");d.className="task"+(done[t.id]?" done":"");
+      let h='<div class="hd"><span>Tehtävä '+l+"."+(i+1)+" · "+t.k+'</span><span class="ok">'+(done[t.id]?"✓ tehty":"")+"</span></div>";
+      h+='<div class="q">'+t.q+"</div>";
+      if(t.ch)h+='<div class="ch">'+t.ch.map(c=>"<button type=\"button\" data-c=\""+c+"\">"+c+"</button>").join("")+"</div>";
+      else h+='<form class="ans"><label>'+(t.l2||(t.u?"Vastaus:":"x ="))+'</label><input inputmode="text" autocomplete="off" autocapitalize="off" aria-label="Vastaus">'+(t.u?"<span>"+t.u+"</span>":"")+'<button type="submit">Tarkista</button></form>';
+      h+='<div class="fb" aria-live="polite"></div>';
+      h+='<details><summary>💡 Vinkki</summary><div class="in">'+t.h+"</div></details>";
+      h+='<details><summary>📝 Ratkaisu vaihe vaiheelta</summary><div class="in">'+solHTML(t.sol)+'<div class="res">Vastaus: '+t.res+"</div></div></details>";
+      d.innerHTML=h;box.appendChild(d);
+      const fb=d.querySelector(".fb");let tries=0;
+      const right=()=>{fb.className="fb y";fb.textContent=["Oikein! 💪","Juuri näin! 🐾","Hienoa, oikein!","Täysosuma!"][Math.floor(Math.random()*4)];
+        done[t.id]=1;save();d.classList.add("done");d.querySelector(".ok").textContent="✓ tehty";progress()};
+      const wrong=m=>{tries++;fb.className="fb n";fb.textContent=m||(tries<2?"Ei vielä. Tarkista etumerkit ja kokeile uudestaan.":"Ei vielä. Avaa vinkki tai katso ratkaisu ja etsi, missä kohdassa oma laskusi eroaa.")};
+      if(t.ch)d.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>b.dataset.c===t.a?right():wrong("Ei aivan. Mieti vielä tai avaa vinkki."));
+      else d.querySelector("form").onsubmit=e=>{e.preventDefault();const v=parse(d.querySelector("input").value);
+        if(isNaN(v))return wrong("Kirjoita vastaus lukuna, esim. 5, −3 tai 2/5.");
+        Math.abs(v-t.a)<1e-6?right():(Math.abs(v+t.a)<1e-6&&t.a!==0?wrong("Luku on oikea, mutta etumerkki on väärin. Tarkista plussat ja miinukset."):wrong())};
+    });
+  });
+  progress();
+}
+document.querySelectorAll("nav.top button").forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.go);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});
+build();
+</script>
+</body>
+</html>

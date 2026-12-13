@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yhtälöt: treenipaketti kokeeseen</title>
-<meta name="claude:search" content="Kahdeksannen luokan matematiikan kertaussivu yhtälöistä suomeksi. Alussa teoria selitetään esimerkeillä, sen jälkeen on harjoitustehtäviä kolmessa vaikeustasossa (arvosanat 5-6, 7-8 ja 9-10). Jokaiseen tehtävään voi kirjoittaa vastauksen, avata vinkin ja katsoa ratkaisun vaihe vaiheelta. Sanallisissa tehtävissä seikkailevat Nala-koira ja CrossFit-treenit.">
+<meta name="claude:search" content="Kahdeksannen luokan matematiikan kertaussivu yhtälöistä suomeksi. Alussa teoria selitetään esimerkeillä, sen jälkeen on harjoitustehtäviä neljässä tasossa: lämmittely negatiivisista kertoimista ja etumerkeistä sekä arvosanatasot 5-6, 7-8 ja 9-10. Jokaiseen tehtävään voi kirjoittaa vastauksen, avata vinkin ja katsoa ratkaisun vaihe vaiheelta. Sanallisissa tehtävissä seikkailevat Nala-koira ja CrossFit-treenit.">
 <style>
 :root{--bg:#fbf7f1;--card:#fff;--ink:#26221d;--mute:#6f675d;--line:#e6ddd0;--acc:#0f7b6c;--acc2:#e9f5f2;--op:#b4531a;--l1:#2f8f4e;--l2:#c9820a;--l3:#c8443b;--ok:#2f8f4e;--no:#c8443b;--soft:#f4ede2}
 @media (prefers-color-scheme:dark){:root{--bg:#1b1917;--card:#26231f;--ink:#f1ebe2;--mute:#a89f93;--line:#3a352f;--acc:#4fc3b0;--acc2:#1f3531;--op:#f0a264;--l1:#5fc481;--l2:#f0b445;--l3:#f0766d;--ok:#5fc481;--no:#f0766d;--soft:#2e2a25}}
@@ -24,6 +24,8 @@ p{margin:0 0 12px}
 .eqs .r{display:flex;gap:14px;align-items:center;padding:4px 0;flex-wrap:wrap}
 .eqs .e{font-weight:600;min-width:9.5em;font-size:1.06em}
 .eqs .o{color:var(--op);font-weight:600;white-space:nowrap}
+.eqs .r.m{background:var(--soft);border-radius:8px;padding:6px 8px;margin:2px 0 2px -8px}
+.eqs .r.m .e{font-weight:500}
 .eqs .n{color:var(--mute);font-size:.92em;flex-basis:100%;margin-top:-2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -43,6 +45,7 @@ nav.top button .c{font-weight:500;color:var(--mute);margin-left:4px}
 </style>
 <nav class="top"><div>
 <button data-go="teoria">Teoria</button>
+<button data-go="taso0">Taso 0<span class="c" id="c0"></span></button>
 <button data-go="taso1">Taso 1<span class="c" id="c1"></span></button>
 <button data-go="taso2">Taso 2<span class="c" id="c2"></span></button>
 <button data-go="taso3">Taso 3<span class="c" id="c3"></span></button>
@@ -59,7 +62,7 @@ nav.top button .c{font-weight:500;color:var(--mute);margin-left:4px}
 <div class="card">
 <h3>Näin käytät tätä sivua</h3>
 <ol class="plan">
-<li><span>Lue teoria läpi. Jokaisessa kohdassa on esimerkki, jossa näkyy jokainen välivaihe.</span></li>
+<li><span>Lue teoria läpi. Esimerkeissä harmaa välirivi näyttää, mitä molemmille puolille tehdään, ja sen alla lukee, mitä kummallakin puolella tapahtuu.</span></li>
 <li><span>Tee tehtävät paperille ja kirjoita vastaus ruutuun. Sivu kertoo, menikö oikein.</span></li>
 <li><span>Jos jäät jumiin, avaa ensin <b>Vinkki</b>. Vasta sitten <b>Ratkaisu vaihe vaiheelta</b>.</span></li>
 <li><span>Taso 3 on vaikea, ja se on tarkoituskin. Lue ratkaisu rauhassa ja yritä sitten sama tehtävä uudestaan ilman apua.</span></li>
@@ -80,7 +83,7 @@ nav.top button .c{font-weight:500;color:var(--mute);margin-left:4px}
 .x{color:var(--no);font-weight:700}.v{color:var(--ok);font-weight:700}
 </style>
 
-<h2 id="teoria">Teoria: kuusi asiaa, jotka pitää osata</h2>
+<h2 id="teoria">Teoria: seitsemän asiaa, jotka pitää osata</h2>
 <p class="mute">Merkki <span style="color:var(--op);font-weight:700">‖</span> tarkoittaa: "tämä tehdään yhtälön molemmille puolille".</p>
 
 <div class="card">
@@ -103,12 +106,12 @@ Vasen puoli: 3 · 2 + 2 = 8. Oikea puoli: 2 + 6 = 8. Molemmat ovat 8, joten <spa
 <tr><td>x on kerrottu luvulla (3x)</td><td>‖ : 3</td></tr>
 <tr><td>x on jaettu luvulla (x / 5)</td><td>‖ · 5</td></tr>
 </table>
-<div class="eqs">
+<div class="eqs" data-auto>
 <div class="r"><span class="e">−2x − 5 = 1</span><span class="o">‖ + 5</span></div>
 <div class="r"><span class="e">−2x = 6</span><span class="o">‖ : (−2)</span><span class="n">Jos x:n kerroin on negatiivinen, jaetaan negatiivisella luvulla.</span></div>
 <div class="r"><span class="e">x = −3</span></div>
 </div>
-<div class="eqs">
+<div class="eqs" data-auto>
 <div class="r"><span class="e"><span class="fr"><span>x</span><span>8</span></span> + 2 = 0</span><span class="o">‖ − 2</span></div>
 <div class="r"><span class="e"><span class="fr"><span>x</span><span>8</span></span> = −2</span><span class="o">‖ · 8</span></div>
 <div class="r"><span class="e">x = −16</span></div>
@@ -117,17 +120,56 @@ Vasen puoli: 3 · 2 + 2 = 8. Oikea puoli: 2 + 6 = 8. Molemmat ovat 8, joten <spa
 </div>
 
 <div class="card">
-<h3><span class="num">3</span>x molemmilla puolilla</h3>
+<h3><span class="num">3</span>Mitä −x ja −5x tarkoittavat? (x:n kerroin)</h3>
+<p>Luku x:n edessä on <b>kerroin</b>. Se kertoo, millä luvulla x on kerrottu. Kertomerkki vain jätetään kirjoittamatta.</p>
+<table class="dict">
+<tr><td>5x</td><td>5 · x</td></tr>
+<tr><td>x &nbsp;(ykköstä ei kirjoiteta)</td><td>1 · x</td></tr>
+<tr><td>−x &nbsp;(ykkönen on piilossa)</td><td>−1 · x</td></tr>
+<tr><td>−5x</td><td>−5 · x</td></tr>
+</table>
+<p style="margin-top:12px">Yhtälö on valmis vasta, kun toisella puolella on <b>pelkkä x</b>, eli 1 · x. Rivi "−x = 5" ei siis ole vielä vastaus: se kertoo, mitä −x on, mutta kysymys on, mitä x on.</p>
+<p><b>Kertoimesta pääsee eroon jakamalla kertoimella itsellään</b>, etumerkki mukana. Mikä tahansa luku jaettuna itsellään on 1:</p>
+<p style="text-align:center;font-weight:700">5 : 5 = 1 &nbsp;&nbsp;&nbsp; −1 : (−1) = 1 &nbsp;&nbsp;&nbsp; −5 : (−5) = 1</p>
+<div class="eqs" data-auto>
+<div class="r"><span class="e">−x = 5</span><span class="o">‖ : (−1)</span><span class="n">−x on −1 · x, eli kerroin on −1. Jaetaan sillä.</span></div>
+<div class="r"><span class="e">x = −5</span><span class="n">Tarkistus: −(−5) = 5 ✓</span></div>
+</div>
+<div class="box"><b class="t">Toinen tapa ajatella samaa</b>−x on x:n <b>vastaluku</b>. Jos x:n vastaluku on 5, niin x itse on −5. Luvulla −1 jakaminen tekee juuri tämän: se vaihtaa <i>molempien puolien</i> etumerkin. Siksi −x = −3 antaa x = 3.</div>
+<div class="eqs" data-auto>
+<div class="r"><span class="e">−5x = 20</span><span class="o">‖ : (−5)</span><span class="n">Kerroin on −5. Jaetaan sillä, jotta x:n eteen jää 1.</span></div>
+<div class="r"><span class="e">x = −4</span><span class="n">Tarkistus: −5 · (−4) = 20 ✓</span></div>
+</div>
+<div class="box warn"><b class="t">Miksi ei voi vain pyyhkiä miinusta pois?</b>Jos muutat vain vasemman puolen merkin, vaaka kallistuu: −x = 5 ja x = 5 ovat eri yhtälöt. Kaikki tehdään aina molemmille puolille.<br><br><b>Miksi ei jaeta luvulla 5, kun kerroin on −5?</b> Silloin saisit −x = 4, ja x:n edessä olisi yhä miinus. Joutuisit vielä jakamaan luvulla −1. Kertoimella −5 jakaminen hoitaa molemmat kerralla.</div>
+<p><b>Etumerkkisääntö jaossa ja kertolaskussa:</b></p>
+<table class="dict">
+<tr><td>sama merkki: plus ja plus, tai miinus ja miinus</td><td>tulos on +</td></tr>
+<tr><td>eri merkki: plus ja miinus</td><td>tulos on −</td></tr>
+<tr><td>esim. −20 : (−5)</td><td>4</td></tr>
+<tr><td>esim. 20 : (−5) &nbsp;ja&nbsp; −20 : 5</td><td>−4</td></tr>
+</table>
+<p class="mute" style="margin:12px 0 0">Huomaa: jos yhtälö on 5x = −15, kerroin on plus 5. Silloin jaetaan luvulla 5, ja miinus tulee vastaukseen oikealta puolelta: x = −3.</p>
+</div>
+
+<div class="card">
+<h3><span class="num">4</span>x molemmilla puolilla</h3>
 <p>Kun x:iä on kummallakin puolella, kerää <b>x:t toiselle puolelle ja pelkät luvut toiselle</b>.</p>
-<div class="eqs">
+<div class="eqs" data-auto>
 <div class="r"><span class="e">4x − 1 = x − 7</span><span class="o">‖ − x</span><span class="n">x:t vasemmalle</span></div>
 <div class="r"><span class="e">3x − 1 = −7</span><span class="o">‖ + 1</span><span class="n">luvut oikealle</span></div>
 <div class="r"><span class="e">3x = −6</span><span class="o">‖ : 3</span></div>
 <div class="r"><span class="e">x = −2</span></div>
 </div>
-<div class="box"><b class="t">Oikotie: termin siirto</b>Kun termi siirtyy yhtäsuuruusmerkin toiselle puolelle, sen <b>etumerkki vaihtuu</b>. Esimerkiksi −7x + 3 = −5x + 7 muuttuu muotoon −7x + 5x = 7 − 3, eli −2x = 4, eli x = −2.</div>
+<p>Harmaalla pohjalla oleva rivi näyttää, mitä oikeasti tapahtuu: sama termi kirjoitetaan <b>molempien puolten perään</b>. Toisella puolella se kumoaa siellä olleen termin (x − x = 0), toisella se yhdistyy muihin.</p>
+<div class="box"><b class="t">Mitä "termin siirtäminen" oikeasti on</b>Termi ei hyppää yhtäsuuruusmerkin yli. Se poistetaan toiselta puolelta vähentämällä tai lisäämällä, ja sama pitää tehdä toisellekin puolelle. Lopputulos <i>näyttää</i> siltä, että termi siirtyi ja sen etumerkki vaihtui:
+<table class="dict" style="margin-top:8px">
+<tr><td>4x = <b>x</b> − 6 &nbsp;→ vähennetään x molemmilta</td><td>4x <b>− x</b> = −6</td></tr>
+<tr><td>3x <b>− 1</b> = −7 &nbsp;→ lisätään 1 molemmille</td><td>3x = −7 <b>+ 1</b></td></tr>
+<tr><td>2x <b>+ 5</b> = 9 &nbsp;→ vähennetään 5 molemmilta</td><td>2x = 9 <b>− 5</b></td></tr>
+</table>
+<p style="margin:10px 0 0">Muistisääntö: plus muuttuu miinukseksi ja miinus plussaksi, kun termi vaihtaa puolta. Jos olet epävarma, kirjoita aina se harmaa välirivi näkyviin. Se on hitaampi, mutta varma.</p></div>
 <p><b>Vastaus voi olla murtoluku</b>, eikä se ole merkki virheestä:</p>
-<div class="eqs">
+<div class="eqs" data-auto>
 <div class="r"><span class="e">6x + 2 = 7</span><span class="o">‖ − 2</span></div>
 <div class="r"><span class="e">6x = 5</span><span class="o">‖ : 6</span></div>
 <div class="r"><span class="e">x = <span class="fr"><span>5</span><span>6</span></span></span><span class="n">Supista, jos voi: esimerkiksi 6/4 = 3/2. Miinusmerkki kirjoitetaan murtoluvun eteen.</span></div>
@@ -135,9 +177,9 @@ Vasen puoli: 3 · 2 + 2 = 8. Oikea puoli: 2 + 6 = 8. Molemmat ovat 8, joten <spa
 </div>
 
 <div class="card">
-<h3><span class="num">4</span>Sulkeet pois ensin</h3>
+<h3><span class="num">5</span>Sulkeet pois ensin</h3>
 <p>Sulkeiden edessä oleva luku kerrotaan <b>jokaisella</b> sulkeiden sisällä olevalla termillä.</p>
-<div class="eqs">
+<div class="eqs" data-auto>
 <div class="r"><span class="e">2(3x + 5) = −2(x − 1)</span><span class="n">2 · 3x ja 2 · 5. Oikealla −2 · x ja −2 · (−1) = +2.</span></div>
 <div class="r"><span class="e">6x + 10 = −2x + 2</span><span class="o">‖ + 2x</span></div>
 <div class="r"><span class="e">8x + 10 = 2</span><span class="o">‖ − 10</span></div>
@@ -150,7 +192,7 @@ Vasen puoli: 3 · 2 + 2 = 8. Oikea puoli: 2 + 6 = 8. Molemmat ovat 8, joten <spa
 </div>
 
 <div class="card">
-<h3><span class="num">5</span>Sanallinen tehtävä: sanoista yhtälöksi</h3>
+<h3><span class="num">6</span>Sanallinen tehtävä: sanoista yhtälöksi</h3>
 <p>Tämä on se kohta, jossa pieni twisti yleensä sotkee. Hyvä uutinen: sanalliset tehtävät käyttävät aina samoja sanoja. Kun osaat sanakirjan, tehtävä on käännöstyötä.</p>
 <table class="dict">
 <tr><td>lukujen x ja 4 <b>summa</b></td><td>x + 4</td></tr>
@@ -196,7 +238,7 @@ Sivut: 6, &nbsp;6 + 2 = 8 &nbsp;ja&nbsp; 3 · 6 − 5 = 13. (Tarkistus: 6 + 8 + 
 </div>
 
 <div class="card">
-<h3><span class="num">6</span>Yleisimmät virheet (ja "etsi virhe" -tehtävät)</h3>
+<h3><span class="num">7</span>Yleisimmät virheet (ja "etsi virhe" -tehtävät)</h3>
 <p>Kokeessa on usein tehtävä, jossa pitää löytää valmiista ratkaisusta virhe. Käy rivit läpi yksi kerrallaan ja kysy: tehtiinkö merkitty toimitus oikein <b>molemmille</b> puolille?</p>
 <table class="dict">
 <tr><td><span class="x">✗</span> Toimitus tehdään vain toiselle puolelle: 5x − 5 = 15 ‖ + 5 ja saadaan 5x = 15</td><td><span class="v">5x = 20</span></td></tr>
@@ -211,7 +253,7 @@ Sivut: 6, &nbsp;6 + 2 = 8 &nbsp;ja&nbsp; 3 · 6 − 5 = 13. (Tarkistus: 6 + 8 + 
 <style>
 .lvl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pill{font-size:.8rem;font-weight:800;color:#fff;border-radius:999px;padding:4px 12px}
-.p1{background:var(--l1)}.p2{background:var(--l2)}.p3{background:var(--l3)}
+.p0{background:var(--acc)}.p1{background:var(--l1)}.p2{background:var(--l2)}.p3{background:var(--l3)}
 @media (prefers-color-scheme:dark){.pill{color:#1b1917}}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 4px}
 .bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .3s}
@@ -235,6 +277,11 @@ details .in{padding:8px 0 2px}
 .say{margin:8px 0}
 .res{background:var(--acc2);border-radius:10px;padding:10px 12px;margin-top:8px;font-weight:600}
 </style>
+
+<h2 id="taso0" class="lvl">Taso 0: lämmittely <span class="pill p0">pohja kuntoon</span></h2>
+<p class="mute">Ennen varsinaisia tehtäviä: mitä −x ja −5x tarkoittavat, millä luvulla jaetaan ja miten etumerkit käyttäytyvät. Kun nämä ovat varmoja, kaikki muu helpottuu.</p>
+<div class="bar"><i id="b0"></i></div>
+<div id="t0"></div>
 
 <h2 id="taso1" class="lvl">Taso 1: perusliikkeet <span class="pill p1">arvosana 5-6</span></h2>
 <p class="mute">Yksi tai kaksi välivaihetta. Näiden pitää sujua varmasti, koska kaikki muu rakentuu niiden päälle.</p>
@@ -270,6 +317,40 @@ const F=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
 const E=s=>'<b class="eq">'+s+'</b>';
 // sol: [eq, op, note] tai merkkijono (selittävä teksti)
 const T=[
+// ---------- TASO 0 ----------
+{id:"z1",l:0,k:"Kerroin",q:"Mikä on x:n kerroin lausekkeessa "+E("−5x")+"?",a:-5,l2:"kerroin =",h:"Kerroin on se luku, jolla x kerrotaan. Etumerkki kuuluu mukaan.",
+ sol:["−5x tarkoittaa −5 · x. Kerroin on koko luku etumerkkeineen."],res:"kerroin on −5"},
+{id:"z2",l:0,k:"Kerroin",q:"Mikä on x:n kerroin lausekkeessa "+E("−x")+"?",ch:["1","−1","0"],a:"−1",h:"Näkyvissä ei ole lukua, mutta x:n edessä on miinus. Mikä luku on piilossa?",
+ sol:["−x tarkoittaa −1 · x. Ykköstä ei kirjoiteta näkyviin, mutta se on siellä.","Samalla tavalla pelkkä x tarkoittaa 1 · x."],res:"kerroin on −1"},
+{id:"z3",l:0,k:"Etumerkit",q:"Laske "+E("12 : (−3)"),a:-4,l2:"=",h:"Laske ensin ilman merkkejä: 12 : 3. Mieti sitten merkki: eri merkit antavat miinuksen.",
+ sol:["12 : 3 = 4.","Luvuilla on eri merkit (plus ja miinus), joten tulos on negatiivinen."],res:"−4"},
+{id:"z4",l:0,k:"Etumerkit",q:"Laske "+E("−20 : (−5)"),a:4,l2:"=",h:"Sama merkki molemmilla (miinus ja miinus) antaa plussan.",
+ sol:["20 : 5 = 4.","Molemmat luvut ovat negatiivisia, joten tulos on positiivinen."],res:"4"},
+{id:"z5",l:0,k:"Etumerkit",q:"Laske "+E("−9 : (−1)"),a:9,l2:"=",h:"Luvulla −1 jakaminen ei muuta luvun kokoa. Se vaihtaa vain etumerkin.",
+ sol:["9 : 1 = 9.","Miinus jaettuna miinuksella on plus.","Muista tämä: luvulla −1 jakaminen kääntää etumerkin. −9 muuttuu luvuksi 9, ja 9 muuttuisi luvuksi −9."],res:"9"},
+{id:"z6",l:0,k:"Millä jaetaan?",q:"Yhtälö on "+E("−4x = 12")+". Millä luvulla jaat molemmat puolet, jotta jäljelle jää pelkkä x?",ch:["4","−4","12"],a:"−4",h:"Jaetaan aina x:n kertoimella itsellään, etumerkki mukana.",
+ sol:["x:n kerroin on −4. Kun jaetaan kertoimella itsellään, x:n eteen jää 1, koska −4 : (−4) = 1.","Jos jakaisit luvulla 4, saisit −x = 3. Se ei ole vielä valmis, koska x:n edessä on yhä miinus."],res:"jaetaan luvulla −4"},
+{id:"z7",l:0,k:"Mitä tehdään ensin?",q:"Yhtälö on "+E("3x + 2 = 11")+". Mikä on ensimmäinen vaihe?",ch:["‖ − 2","‖ : 3","‖ + 2"],a:"‖ − 2",h:"Ensin plussat ja miinukset pois x-termin vierestä, vasta lopuksi jako.",
+ sol:["Vasemmalla on 3x ja sen vieressä + 2. Ensin poistetaan + 2 vähentämällä 2 molemmilta puolilta.",["3x + 2 = 11","‖ − 2"],["3x = 9","‖ : 3"],["x = 3"]],res:"ensin ‖ − 2"},
+{id:"z8",l:0,k:"Termin siirto",q:"Yhtälössä "+E("x + 7 = 10")+" termi + 7 siirretään oikealle puolelle. Miltä oikea puoli näyttää sen jälkeen?",ch:["10 + 7","10 − 7"],a:"10 − 7",h:"Termi poistetaan vasemmalta vähentämällä 7. Sama pitää tehdä oikealle.",
+ sol:["Siirto tarkoittaa oikeasti sitä, että molemmilta puolilta vähennetään 7:",["x + 7 = 10","‖ − 7"],["x = 3"],"Vasemmalta + 7 hävisi, ja oikealle ilmestyi − 7. Siksi sanotaan, että etumerkki vaihtuu siirrossa."],res:"10 − 7"},
+{id:"z9",l:0,k:"Negatiivinen vastaus",q:"Ratkaise "+E("x + 6 = 2"),a:-4,h:"Vähennä 6 molemmilta puolilta. Oikealle tulee 2 − 6, joka menee pakkasen puolelle.",
+ sol:[["x + 6 = 2","‖ − 6"],["x = −4"],"Tarkistus: −4 + 6 = 2 ✓"],res:"x = −4"},
+{id:"z10",l:0,k:"−x",q:"Ratkaise "+E("−x = 5"),a:-5,h:"−x tarkoittaa −1 · x. Jaa molemmat puolet luvulla −1.",
+ sol:["−x tarkoittaa −1 · x, eli x:n kerroin on −1. Jaetaan sillä.",["−x = 5","‖ : (−1)"],["x = −5"],"Tarkistus: −(−5) = 5 ✓","Toinen tapa ajatella: −x on x:n vastaluku. Jos vastaluku on 5, itse luku on −5."],res:"x = −5"},
+{id:"z11",l:0,k:"−x",q:"Ratkaise "+E("−x = −3"),a:3,h:"Jaa molemmat puolet luvulla −1. Molempien puolien etumerkki vaihtuu.",
+ sol:[["−x = −3","‖ : (−1)"],["x = 3"],"Tarkistus: −(3) = −3 ✓"],res:"x = 3"},
+{id:"z12",l:0,k:"Negatiivinen kerroin",q:"Ratkaise "+E("−2x = 10"),a:-5,h:"Kerroin on −2. Jaa molemmat puolet luvulla −2.",
+ sol:["x:n kerroin on −2. Jaetaan sillä.",["−2x = 10","‖ : (−2)"],["x = −5"],"Tarkistus: −2 · (−5) = 10 ✓"],res:"x = −5"},
+{id:"z13",l:0,k:"Negatiivinen kerroin",q:"Ratkaise "+E("−5x = −20"),a:4,h:"Kerroin on −5. Miinus jaettuna miinuksella on plus.",
+ sol:[["−5x = −20","‖ : (−5)"],["x = 4"],"Tarkistus: −5 · 4 = −20 ✓"],res:"x = 4"},
+{id:"z14",l:0,k:"Tarkkana!",q:"Ratkaise "+E("5x = −15"),a:-3,h:"Nyt kerroin on plus 5. Jaa luvulla 5, ei luvulla −5.",
+ sol:["x:n kerroin on 5 (positiivinen). Miinus on oikealla puolella, ei kertoimessa.",["5x = −15","‖ : 5"],["x = −3"],"Tarkistus: 5 · (−3) = −15 ✓"],res:"x = −3"},
+{id:"z15",l:0,k:"Kaksi vaihetta",q:"Ratkaise "+E("−x + 4 = 10"),a:-6,h:"Ensin + 4 pois. Saat −x = 6, joka ei ole vielä valmis.",
+ sol:[["−x + 4 = 10","‖ − 4"],["−x = 6","‖ : (−1)","Ei vielä valmis: x:n edessä on miinus."],["x = −6"],"Tarkistus: −(−6) + 4 = 6 + 4 = 10 ✓"],res:"x = −6"},
+{id:"z16",l:0,k:"Kaksi vaihetta",q:"Ratkaise "+E("−3x − 2 = 10"),a:-4,h:"Ensin − 2 pois lisäämällä 2. Sitten jako kertoimella −3.",
+ sol:[["−3x − 2 = 10","‖ + 2"],["−3x = 12","‖ : (−3)"],["x = −4"],"Tarkistus: −3 · (−4) − 2 = 12 − 2 = 10 ✓"],res:"x = −4"},
+
 // ---------- TASO 1 ----------
 {id:"a1",l:1,k:"Lauseke vai yhtälö",q:"Mikä näistä on yhtälö? &nbsp; A: 4x − 7 &nbsp;&nbsp; B: 4x − 7 = 9 &nbsp;&nbsp; C: 2x + x − 1",ch:["A","B","C"],a:"B",
  h:"Yhtälössä on aina yhtäsuuruusmerkki.",
@@ -377,24 +458,68 @@ function parse(s){
   if(s.includes("/")){const p=s.split("/");if(p.length!==2)return NaN;const a=parseFloat(p[0]),b=parseFloat(p[1]);return b?a/b:NaN}
   return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN;
 }
+const N=n=>String(n).replace("-","−");
+const P=n=>n<0?"("+N(n)+")":N(n);
+const X=a=>a===1?"x":a===-1?"−x":N(a)+"x";
+const O=t=>'<span class="o">'+t+"</span>";
+function side(s){
+  if(s.includes("("))return null;
+  const p=s.trim().split(/ ([+−]) /);let a=0,c=0,hx=false,hc=false,o=false;
+  for(let i=0;i<p.length;i+=2){const t=p[i].trim(),sg=i&&p[i-1]==="−"?-1:1;let m;
+    if(m=t.match(/^(−?)(\d*)x$/)){a+=sg*(m[1]?-1:1)*(m[2]?+m[2]:1);hx=true}
+    else if(m=t.match(/^(−?)(\d+)$/)){c+=sg*(m[1]?-1:1)*+m[2];hc=true}
+    else o=true}
+  return{a,c,hx,hc,o};
+}
+// Väliriviksi: sama toimitus näkyviin molemmille puolille + sanallinen selitys
+function mid(eq,op){
+  const m=op.match(/^‖\s*([+−:·])\s*\(?(−?)(\d*)(x?)\)?$/);if(!m)return null;
+  const i=eq.indexOf(" = ");if(i<0)return null;
+  const L=eq.slice(0,i),R=eq.slice(i+3),k=m[1],isx=!!m[4],v=(m[2]?-1:1)*(m[3]?+m[3]:1),sL=side(L),sR=side(R);
+  if(k==="+"||k==="−"){
+    const t=isx?X(Math.abs(v)):N(Math.abs(v)),d=(k==="−"?-1:1)*v,f=isx?X:N;
+    const say=(s,nm)=>{if(!s)return"";const cur=isx?s.a:s.c,has=isx?s.hx:s.hc,nw=cur+d;
+      if(!has)return nm+": mukaan tulee "+k+" "+t+".";
+      return nm+": "+f(cur)+" "+k+" "+t+" = "+(nw===0?"0, eli "+(isx?"x:t häviävät":"luku häviää")+" tältä puolelta":f(nw))+"."};
+    return{row:L+" "+O(k+" "+t)+" = "+R+" "+O(k+" "+t),note:[say(sL,"Vasen puoli"),say(sR,"Oikea puoli")].filter(Boolean).join(" ")};
+  }
+  if(k===":"){
+    const one=(s,str,nm)=>{if(!s||s.o)return"";
+      if(s.hx&&!s.hc)return nm+": "+str+" : "+P(v)+" = "+(s.a===v?"x":X(s.a/v))+(s.a===v&&v!==1?", koska "+N(v)+" : "+P(v)+" = 1":"")+".";
+      if(s.hc&&!s.hx){const q=s.c/v;
+        const sg=v<0?(s.c<0?" (miinus jaettuna miinuksella on plus)":s.c>0?" (plus jaettuna miinuksella on miinus)":""):(s.c<0?" (miinus jaettuna plussalla on miinus)":"");
+        return nm+": "+N(s.c)+" : "+P(v)+(Number.isInteger(q)?" = "+N(q)+sg:" ei mene tasan, joten se jää murtoluvuksi")+"."}
+      return""};
+    return{row:F(L,O(N(v)))+" = "+F(R,O(N(v))),note:[one(sL,L,"Vasen puoli"),one(sR,R,"Oikea puoli")].filter(Boolean).join(" ")};
+  }
+  if(k==="·"){
+    const neg=sR&&sR.hc&&!sR.hx&&!sR.o&&sR.c<0;
+    let note="Vasen puoli: kertominen luvulla "+N(v)+" kumoaa jakamisen luvulla "+N(v)+", joten jää pelkkä x.";
+    if(sR&&sR.hc&&!sR.hx&&!sR.o)note+=" Oikea puoli: "+N(v)+" · "+P(sR.c)+" = "+N(v*sR.c)+".";
+    return{row:O(N(v)+" ·")+" "+L+" = "+O(N(v)+" ·")+" "+(neg?"("+R+")":R),note};
+  }
+  return null;
+}
 function solHTML(sol){
   let h="",open=false;
   sol.forEach(s=>{
     if(typeof s==="string"){if(open){h+="</div>";open=false}h+='<p class="say">'+s+"</p>"}
     else{if(!open){h+='<div class="eqs">';open=true}
-      h+='<div class="r"><span class="e">'+s[0]+"</span>"+(s[1]?'<span class="o">'+s[1]+"</span>":"")+(s[2]?'<span class="n">'+s[2]+"</span>":"")+"</div>"}
+      h+='<div class="r"><span class="e">'+s[0]+"</span>"+(s[1]?'<span class="o">'+s[1]+"</span>":"")+(s[2]?'<span class="n">'+s[2]+"</span>":"")+"</div>";
+      const m=s[1]&&mid(s[0],s[1]);
+      if(m)h+='<div class="r m"><span class="e">'+m.row+"</span>"+(m.note?'<span class="n">'+m.note+"</span>":"")+"</div>"}
   });
   if(open)h+="</div>";return h;
 }
 function progress(){
-  [1,2,3].forEach(l=>{
+  [0,1,2,3].forEach(l=>{
     const all=T.filter(t=>t.l===l),n=all.filter(t=>done[t.id]).length;
     document.getElementById("c"+l).textContent=n+"/"+all.length;
     document.getElementById("b"+l).style.width=(100*n/all.length)+"%";
   });
 }
 function build(){
-  [1,2,3].forEach(l=>{
+  [0,1,2,3].forEach(l=>{
     const box=document.getElementById("t"+l);
     T.filter(t=>t.l===l).forEach((t,i)=>{
       const d=document.createElement("div");d.className="task"+(done[t.id]?" done":"");
@@ -419,6 +544,10 @@ function build(){
   progress();
 }
 document.querySelectorAll("nav.top button").forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.go);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});
+document.querySelectorAll(".eqs[data-auto]").forEach(el=>{
+  const sol=[...el.querySelectorAll(".r")].map(r=>{const g=q=>r.querySelector(q);return[g(".e").innerHTML,g(".o")?g(".o").textContent:"",g(".n")?g(".n").innerHTML:""]});
+  el.outerHTML=solHTML(sol);
+});
 build();
 </script>
 </body>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suorat ja koordinaatisto, koetreeni</title>
+<meta name="claude:search" content="Yhdeksännen luokan matematiikan harjoitussivu suoran yhtälöstä ja koordinaatistosta. Sivulla on teoria-alustus kuvineen, liukusäätimillä kokeiltava suora y = kx + b sekä 24 tehtävää kolmella tasolla vastausten tarkistuksella, vihjeillä ja ratkaisuilla. Ruutupaperityylinen ulkoasu, toimii puhelimella. Kokeeseen valmistautuminen, kulmakerroin, vakiotermi, funktio, leikkauspiste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Idea: ruutuvihko. Vaalea ruutupaperi, tumma muste, vadelmanpunainen suora, turkoosi toinen suora. Yksi palsta, kortit tehtäville. */
+:root{--paper:#f3f6fb;--card:#fff;--ink:#16213d;--muted:#5b6785;--grid:#d5ddec;--line:#d81e6f;--line2:#0b8f8a;--ok:#1b8a4b;--bad:#c2362b;--soft:#e8edf7;
+--disp:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#10162a;--card:#19213b;--ink:#e9edf8;--muted:#9aa6c6;--grid:#2c3759;--line:#ff6aa9;--line2:#3fd0c8;--ok:#5bd08c;--bad:#ff8a7d;--soft:#222c4c}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#10162a;--card:#19213b;--ink:#e9edf8;--muted:#9aa6c6;--grid:#2c3759;--line:#ff6aa9;--line2:#3fd0c8;--ok:#5bd08c;--bad:#ff8a7d;--soft:#222c4c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--body);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+main{max-width:720px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;line-height:1.15;margin:0}
+h2{font-size:1.6rem}h3{font-size:1.15rem;margin-bottom:6px}
+p{margin:0 0 10px}p:last-child{margin-bottom:0}
+.m{font-family:var(--mono);font-size:.95em;white-space:nowrap;background:var(--soft);padding:1px 6px;border-radius:5px}
+.k{color:var(--line);font-weight:700}.b{color:var(--line2);font-weight:700}
+.box{background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:16px;box-shadow:4px 4px 0 var(--ink)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--line2);outline-offset:2px}
+svg.g{width:100%;max-width:300px;height:auto;display:block;background:var(--card);border:1px solid var(--grid);border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header h1{font-size:clamp(2rem,8vw,3rem);font-weight:800}
+header h1 span{color:var(--line)}
+header p{color:var(--muted);margin-top:8px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+nav a{background:var(--card);border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.92rem}
+</style>
+<header>
+<h1>Suorat ja <span>koordinaatisto</span></h1>
+<p>9. luokan koetreeni. Lue ensin alustus, kokeile suoraa liukusäätimillä ja tee sitten tehtäviä omalla tasollasi. Ota vihko ja kynä viereen.</p>
+<nav aria-label="Sivun osat">
+<a href="#alustus">Alustus</a><a href="#kokeile">Kokeile</a><a href="#taso1">Taso 1</a><a href="#taso2">Taso 2</a><a href="#taso3">Taso 3</a><a href="#muistilista">Muistilista</a>
+</nav>
+</header>
+
+<style>
+.theory{display:flex;flex-direction:column;gap:16px}
+.split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.split>div{flex:1 1 260px;min-width:0}
+.split>figure{flex:0 1 260px;margin:0}
+.steps{margin:6px 0 0;padding-left:22px}.steps li{margin-bottom:4px}
+table.t{border-collapse:collapse;font-family:var(--mono);font-variant-numeric:tabular-nums;margin:8px 0}
+table.t th,table.t td{border:1px solid var(--muted);padding:4px 12px;text-align:center}
+table.t th{background:var(--soft)}
+.note{border-left:4px solid var(--line2);padding:6px 12px;background:var(--soft);border-radius:0 6px 6px 0;margin-top:8px}
+</style>
+<section id="alustus" class="theory">
+<h2>Alustus</h2>
+
+<div class="box"><h3>1. Piste koordinaatistossa</h3>
+<div class="split"><div>
+<p>Pisteen paikka kerrotaan kahdella luvulla: <span class="m">(x, y)</span>. Järjestys on aina sama.</p>
+<ol class="steps"><li><b>x</b> kertoo, kuinka paljon mennään sivulle. Plussalla oikealle, miinuksella vasemmalle.</li>
+<li><b>y</b> kertoo, kuinka paljon mennään ylös tai alas. Plussalla ylös, miinuksella alas.</li></ol>
+<p class="note">Muistisääntö: ensin kävellään käytävää pitkin (x), sitten vasta noustaan portaita (y).</p>
+<p style="margin-top:10px">Kuvassa <span class="m">A = (3, 2)</span>, <span class="m">B = (−4, 1)</span>, <span class="m">C = (−2, −3)</span> ja <span class="m">D = (4, −4)</span>. Akselit jakavat tason neljään neljännekseen, jotka numeroidaan oikeasta yläkulmasta vastapäivään: I, II, III, IV.</p>
+</div><figure data-plot='{"pts":[[3,2,"A"],[-4,1,"B"],[-2,-3,"C"],[4,-4,"D"]],"quad":1}'></figure></div></div>
+
+<div class="box"><h3>2. Suoran yhtälö y = kx + b</h3>
+<div class="split"><div>
+<p>Melkein jokainen suora voidaan kirjoittaa muotoon <span class="m">y = <span class="k">k</span>x + <span class="b">b</span></span>. Kaksi lukua kertoo suorasta kaiken.</p>
+<p><span class="b">b on vakiotermi.</span> Se kertoo, missä kohdassa suora leikkaa y-akselin. Suora kulkee siis pisteen <span class="m">(0, b)</span> kautta.</p>
+<p><span class="k">k on kulmakerroin.</span> Se kertoo, kuinka paljon y muuttuu, kun x kasvaa yhdellä.</p>
+<ul class="steps"><li>k on positiivinen: suora <b>nousee</b> oikealle mentäessä</li><li>k on negatiivinen: suora <b>laskee</b></li><li>k = 0: suora on vaakasuora</li><li>mitä suurempi luku (ilman etumerkkiä), sitä jyrkempi suora</li></ul>
+<p style="margin-top:10px">Kuvassa <span class="m">y = <span class="k">2</span>x + <span class="b">1</span></span>. Suora leikkaa y-akselin kohdassa 1, ja jokaisella askeleella oikealle noustaan 2 ylös.</p>
+</div><figure data-plot='{"lines":[[2,1]],"tri":[0,1,1,2],"pts":[[0,1,"b = 1",1]]}'></figure></div></div>
+
+<div class="box"><h3>3. Suoran piirtäminen, kaksi tapaa</h3>
+<div class="split"><div>
+<p><b>Tapa A: taulukko.</b> Valitse muutama x, laske y ja merkitse pisteet. Esimerkkinä <span class="m">y = −x + 2</span>:</p>
+<table class="t"><tr><th>x</th><td>−1</td><td>0</td><td>2</td></tr><tr><th>y</th><td>3</td><td>2</td><td>0</td></tr></table>
+<p>Varo miinusta: kun x = −1, niin −x = −(−1) = 1, joten y = 1 + 2 = 3.</p>
+<p><b>Tapa B: b ja k.</b></p>
+<ol class="steps"><li>Merkitse piste y-akselille kohtaan b.</li><li>Siirry siitä 1 askel oikealle ja k askelta ylös (tai alas, jos k on negatiivinen). Merkitse piste.</li><li>Toista kerran ja piirrä viivaimella pisteiden kautta.</li></ol>
+<p class="note">Jos k on murtoluku, esimerkiksi ⅔: mene 3 oikealle ja 2 ylös. Nimittäjä sivulle, osoittaja ylös.</p>
+</div><figure data-plot='{"lines":[[-1,2]],"pts":[[-1,3,""],[0,2,""],[2,0,""]]}'></figure></div></div>
+
+<div class="box"><h3>4. Kulmakerroin kahdesta pisteestä</h3>
+<p>Jos tiedät kaksi suoran pistettä, kulmakerroin on <b>y:n muutos jaettuna x:n muutoksella</b>:</p>
+<p><span class="m">k = (y₂ − y₁) / (x₂ − x₁)</span></p>
+<p>Esimerkki: pisteet <span class="m">(1, 2)</span> ja <span class="m">(3, 8)</span>. Silloin <span class="m">k = (8 − 2) / (3 − 1) = 6 / 2 = 3</span>.</p>
+<p>Vakiotermin saat sijoittamalla toisen pisteen yhtälöön: <span class="m">2 = 3 · 1 + b</span>, joten <span class="m">b = −1</span>. Suora on <span class="m">y = 3x − 1</span>.</p>
+<p class="note">Vähennä molemmissa samassa järjestyksessä. Jos ylhäällä on toisen pisteen y ensin, alhaalla pitää olla saman pisteen x ensin.</p></div>
+
+<div class="box"><h3>5. Erikoissuorat ja leikkaavat suorat</h3>
+<div class="split"><div>
+<ul class="steps"><li><span class="m">y = 3</span> on <b>vaakasuora</b>: jokaisessa pisteessä y on 3.</li>
+<li><span class="m">x = −2</span> on <b>pystysuora</b>: jokaisessa pisteessä x on −2.</li>
+<li><b>Yhdensuuntaisilla</b> suorilla on sama kulmakerroin, esimerkiksi <span class="m">y = 2x + 1</span> ja <span class="m">y = 2x − 4</span>. Ne eivät leikkaa koskaan.</li>
+<li>Jos kulmakertoimet ovat eri, suorat <b>leikkaavat</b> yhdessä pisteessä.</li></ul>
+<p style="margin-top:10px"><b>Leikkauspiste laskemalla:</b> merkitse yhtälöiden oikeat puolet yhtä suuriksi. Suorille <span class="m">y = x + 1</span> ja <span class="m">y = −x + 3</span>:</p>
+<p><span class="m">x + 1 = −x + 3</span> → <span class="m">2x = 2</span> → <span class="m">x = 1</span>. Sijoita: <span class="m">y = 1 + 1 = 2</span>. Leikkauspiste on <span class="m">(1, 2)</span>.</p>
+</div><figure data-plot='{"lines":[[1,1],[-1,3,1]],"pts":[[1,2,"(1, 2)",1]]}'></figure></div></div>
+
+<div class="box"><h3>6. Funktio ja sen kuvaaja</h3>
+<p>Funktio on sääntö, joka antaa jokaiselle x:lle tasan yhden arvon. <span class="m">f(x) = 2x + 1</span> on sama asia kuin <span class="m">y = 2x + 1</span>, ja sen kuvaaja on suora.</p>
+<p><span class="m">f(3)</span> tarkoittaa: sijoita x:n paikalle 3. Siis <span class="m">f(3) = 2 · 3 + 1 = 7</span>.</p>
+<p><b>Nollakohta</b> on se x, jolla <span class="m">f(x) = 0</span>. Kuvaajassa se on kohta, jossa suora leikkaa x-akselin. Esimerkki: <span class="m">2x + 1 = 0</span> → <span class="m">x = −0,5</span>.</p>
+<p class="note">Kuvaajasta luetaan näin: funktion arvo kohdassa x = 2 löytyy, kun menet x-akselilla kohtaan 2, siirryt suoraan ylös tai alas kuvaajalle ja luet y:n arvon.</p></div>
+</section>
+
+<style>
+#kokeile .ctl{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;margin-top:12px}
+#kokeile input[type=range]{width:100%;accent-color:var(--line)}
+#eq{font-family:var(--mono);font-size:1.5rem;font-weight:700;margin:4px 0 8px}
+#desc{color:var(--muted)}
+</style>
+<section id="kokeile">
+<h2 style="margin-bottom:12px">Kokeile itse</h2>
+<div class="box"><div class="split">
+<figure id="exfig"></figure>
+<div>
+<div id="eq">y = 2x + 1</div>
+<p id="desc"></p>
+<div class="ctl">
+<label for="sk" class="k">k</label><input type="range" id="sk" min="-4" max="4" step="0.5" value="2"><output id="ok" for="sk">2</output>
+<label for="sb" class="b">b</label><input type="range" id="sb" min="-5" max="5" step="1" value="1"><output id="ob" for="sb">1</output>
+</div>
+<div id="extab"></div>
+</div></div></div>
+</section>
+
+<style>
+.lvl{display:flex;flex-direction:column;gap:14px}
+.lvlhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.lvlhead p{color:var(--muted);flex-basis:100%;margin:0}
+.prog{font-family:var(--mono);font-weight:700;font-size:.9rem;background:var(--ink);color:var(--paper);padding:2px 10px;border-radius:999px}
+.task{background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.task.done{border-color:var(--ok);box-shadow:inset 5px 0 0 var(--ok)}
+.task .n{font-family:var(--disp);font-weight:800;color:var(--line);margin-right:6px}
+.fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fields label{display:flex;align-items:center;gap:6px;font-family:var(--mono)}
+.fields input{font:inherit;font-family:var(--mono);width:5.2em;padding:7px 8px;border:1.5px solid var(--muted);border-radius:7px;background:var(--paper);color:var(--ink)}
+.fields input.good{border-color:var(--ok)}.fields input.wrong{border-color:var(--bad)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{background:var(--paper);color:var(--ink);border:1.5px solid var(--muted);border-radius:7px;padding:7px 12px;font-family:var(--mono)}
+.opts button.good{border-color:var(--ok);background:var(--ok);color:var(--card)}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.chk{background:var(--ink);color:var(--paper);border:0;border-radius:7px;padding:8px 16px;font-weight:700}
+.fb{font-weight:700;min-height:1.2em}.fb.good{color:var(--ok)}.fb.wrong{color:var(--bad)}
+.task details{border-top:1px dashed var(--grid);padding-top:8px}
+.task summary{cursor:pointer;color:var(--muted);font-weight:700}
+.task details>div{margin-top:8px}
+.reset{align-self:flex-start;background:none;border:1.5px solid var(--muted);color:var(--muted);border-radius:7px;padding:6px 12px}
+</style>
+<section id="taso1" class="lvl"><div class="lvlhead"><h2>Taso 1: perusteet haltuun</h2><span class="prog" data-prog="1"></span><p>Pisteet, kulmakerroin, vakiotermi ja y:n laskeminen. Nämä pitää osata varmasti.</p></div><div data-tasks="1"></div></section>
+<section id="taso2" class="lvl"><div class="lvlhead"><h2>Taso 2: koetaso</h2><span class="prog" data-prog="2"></span><p>Yhtälön lukeminen kuvasta, kulmakerroin kahdesta pisteestä ja funktion arvot. Tyypillisiä koetehtäviä.</p></div><div data-tasks="2"></div></section>
+<section id="taso3" class="lvl"><div class="lvlhead"><h2>Taso 3: kiitettävään</h2><span class="prog" data-prog="3"></span><p>Leikkauspisteet, yhtälön muodostaminen ja sanalliset tehtävät. Laske vihkoon välivaiheineen.</p></div><div data-tasks="3"></div>
+<button class="reset" id="reset" type="button">Tyhjennä kaikki merkinnät</button></section>
+<style>.lvl>[data-tasks]{display:flex;flex-direction:column;gap:14px}</style>
+
+<style>
+#muistilista ul{margin:0;padding-left:22px}#muistilista li{margin-bottom:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+</style>
+<section id="muistilista">
+<h2 style="margin-bottom:12px">Muistilista kokeeseen</h2>
+<div class="two">
+<div class="box"><h3>Osaan, kun pystyn</h3><ul>
+<li>merkitsemään pisteen ja lukemaan sen koordinaatit</li>
+<li>kertomaan yhtälöstä k:n ja b:n ja mitä ne tarkoittavat</li>
+<li>piirtämään suoran taulukon avulla sekä k:n ja b:n avulla</li>
+<li>lukemaan suoran yhtälön kuvasta</li>
+<li>laskemaan kulmakertoimen kahdesta pisteestä</li>
+<li>tarkistamaan, onko piste suoralla</li>
+<li>laskemaan funktion arvon ja nollakohdan</li>
+<li>ratkaisemaan kahden suoran leikkauspisteen</li></ul></div>
+<div class="box"><h3>Yleisimmät virheet</h3><ul>
+<li>x ja y menevät sekaisin. Aina ensin sivulle, sitten ylös.</li>
+<li>Miinusmerkki unohtuu: <span class="m">−2 · (−1) = +2</span>.</li>
+<li>k ja b vaihtavat paikkaa. <span class="m">y = 3 + 2x</span> on sama kuin <span class="m">y = 2x + 3</span>, eli k = 2.</li>
+<li><span class="m">y = x</span>: tässä k = 1 ja b = 0, vaikka niitä ei näy.</li>
+<li><span class="m">y = 3</span> on vaakasuora ja <span class="m">x = 3</span> pystysuora, ei toisin päin.</li>
+<li>Suora piirretään vain pisteiden väliin. Jatka viiva aina reunasta reunaan.</li></ul></div>
+</div>
+</section>
+
+</main>
+<script>
+const NS='http://www.w3.org/2000/svg';let uid=0;
+const fmt=n=>String(Math.round(n*100)/100).replace('-','−').replace('.',',');
+function eqText(k,b){let s='y = ';
+ if(k===0)return s+fmt(b);
+ s+=(k===1?'':k===-1?'−':fmt(k))+'x';
+ if(b>0)s+=' + '+fmt(b);if(b<0)s+=' − '+fmt(-b);return s}
+function plot(o){const S=300,R=6,u=S/(2*R),X=x=>(x+R)*u,Y=y=>(R-y)*u,id='c'+(++uid);
+ let h=`<svg class="g" viewBox="0 0 ${S} ${S}" role="img" aria-label="Koordinaatisto"><defs><clipPath id="${id}"><rect width="${S}" height="${S}"/></clipPath></defs>`;
+ for(let i=-R;i<=R;i++){h+=`<line x1="${X(i)}" y1="0" x2="${X(i)}" y2="${S}" stroke="var(--grid)" stroke-width="1"/><line x1="0" y1="${Y(i)}" x2="${S}" y2="${Y(i)}" stroke="var(--grid)" stroke-width="1"/>`}
+ h+=`<line x1="0" y1="${Y(0)}" x2="${S}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${S}" stroke="var(--ink)" stroke-width="1.6"/>`;
+ h+=`<path d="M${S-8} ${Y(0)-4}L${S-1} ${Y(0)}L${S-8} ${Y(0)+4}M${X(0)-4} 8L${X(0)} 1L${X(0)+4} 8" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+ h+=`<text x="${S-10}" y="${Y(0)-8}" font-size="12" font-style="italic" fill="var(--ink)">x</text><text x="${X(0)+8}" y="12" font-size="12" font-style="italic" fill="var(--ink)">y</text>`;
+ for(let i=-R+1;i<R;i++){if(!i)continue;h+=`<text x="${X(i)}" y="${Y(0)+12}" font-size="9" text-anchor="middle" fill="var(--muted)">${fmt(i)}</text><text x="${X(0)-5}" y="${Y(i)+3}" font-size="9" text-anchor="end" fill="var(--muted)">${fmt(i)}</text>`}
+ if(o.quad){[['I',3.5,4.8],['II',-3.5,4.8],['III',-3.5,-5],['IV',3.5,-5]].forEach(q=>h+=`<text x="${X(q[1])}" y="${Y(q[2])}" font-size="15" font-weight="700" text-anchor="middle" fill="var(--muted)" opacity=".55">${q[0]}</text>`)}
+ h+=`<g clip-path="url(#${id})">`;
+ (o.lines||[]).forEach(l=>{const c=l[2]?'var(--line2)':'var(--line)';h+=`<line x1="${X(-R)}" y1="${Y(l[0]*-R+l[1])}" x2="${X(R)}" y2="${Y(l[0]*R+l[1])}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`});
+ (o.v||[]).forEach(x=>h+=`<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${S}" stroke="var(--line2)" stroke-width="2.6"/>`);
+ if(o.tri){const[x,y,dx,dy]=o.tri;h+=`<path d="M${X(x)} ${Y(y)}H${X(x+dx)}V${Y(y+dy)}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="4 3"/><text x="${X(x+dx/2)}" y="${Y(y)+(dy>=0?13:-5)}" font-size="11" text-anchor="middle" fill="var(--ink)">${fmt(dx)}</text><text x="${X(x+dx)+5}" y="${Y(y+dy/2)+4}" font-size="11" fill="var(--ink)">${fmt(dy)}</text>`}
+ h+='</g>';
+ (o.pts||[]).forEach(p=>{h+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="var(--ink)" stroke="var(--card)" stroke-width="1.5"/>`;
+  if(p[2]){const left=p[3];h+=`<text x="${X(p[0])+(left?-8:8)}" y="${Y(p[1])-7}" font-size="12" font-weight="700" text-anchor="${left?'end':'start'}" fill="var(--ink)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${p[2]}</text>`}});
+ return h+'</svg>'}
+document.querySelectorAll('[data-plot]').forEach(f=>f.innerHTML=plot(JSON.parse(f.dataset.plot)));
+
+/* Kokeile */
+const sk=document.getElementById('sk'),sb=document.getElementById('sb');
+function explore(){const k=+sk.value,b=+sb.value;
+ document.getElementById('ok').textContent=fmt(k);document.getElementById('ob').textContent=fmt(b);
+ document.getElementById('eq').textContent=eqText(k,b);
+ document.getElementById('exfig').innerHTML=plot({lines:[[k,b]],tri:k?[0,b,1,k]:null,pts:[[0,b,'']]});
+ const dir=k>0?'Suora nousee: yksi askel oikealle, '+fmt(k)+' ylös.':k<0?'Suora laskee: yksi askel oikealle, '+fmt(-k)+' alas.':'Kulmakerroin on 0, joten suora on vaakasuora.';
+ document.getElementById('desc').textContent=dir+' Se leikkaa y-akselin kohdassa '+fmt(b)+'.';
+ const xs=[-1,0,1,2];
+ document.getElementById('extab').innerHTML='<table class="t"><tr><th>x</th>'+xs.map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr><tr><th>y</th>'+xs.map(x=>'<td>'+fmt(k*x+b)+'</td>').join('')+'</tr></table>'}
+sk.addEventListener('input',explore);sb.addEventListener('input',explore);explore();
+
+/* Tehtävät */
+const m=s=>'<span class="m">'+s+'</span>';
+const T={1:[
+{q:'Mitkä ovat pisteen A koordinaatit?',g:{pts:[[3,-2,'A']]},f:[['x =',3],['y =',-2]],hint:'Lähde origosta. Kuinka monta ruutua sivulle, kuinka monta ylös tai alas?',sol:'Origosta 3 oikealle ja 2 alas, eli '+m('A = (3, −2)')+'.'},
+{q:'Missä neljänneksessä piste '+m('(−4, 5)')+' sijaitsee?',c:['I','II','III','IV'],a:1,hint:'x on negatiivinen, eli mennään vasemmalle. y on positiivinen, eli ylös.',sol:'Vasemmalla ylhäällä on neljännes II.',sg:{pts:[[-4,5,'(−4, 5)']],quad:1}},
+{q:'Suoran yhtälö on '+m('y = 3x − 2')+'. Mikä on kulmakerroin ja mikä vakiotermi?',f:[['k =',3],['b =',-2]],hint:'k on x:n edessä oleva luku. b on yksinään oleva luku etumerkkeineen.',sol:'k = 3 ja b = −2. Miinusmerkki kuuluu vakiotermiin.'},
+{q:'Laske y, kun x = 2 suoralla '+m('y = 2x + 1')+'.',f:[['y =',5]],hint:'Sijoita x:n paikalle 2.',sol:m('y = 2 · 2 + 1 = 5')},
+{q:'Täydennä taulukko suoralle '+m('y = x − 3')+'.',f:[['x = −1: y =',-4],['x = 0: y =',-3],['x = 2: y =',-1]],hint:'Vähennä jokaisesta x:stä 3.',sol:m('−1 − 3 = −4')+', '+m('0 − 3 = −3')+', '+m('2 − 3 = −1')+'. Pisteet ovat (−1, −4), (0, −3) ja (2, −1).',sg:{lines:[[1,-3]],pts:[[-1,-4,''],[0,-3,''],[2,-1,'']]}},
+{q:'Onko suora '+m('y = −2x + 4')+' nouseva vai laskeva?',c:['nouseva','laskeva','vaakasuora'],a:1,hint:'Katso kulmakertoimen etumerkkiä.',sol:'k = −2 on negatiivinen, joten suora on laskeva.',sg:{lines:[[-2,4]]}},
+{q:'Missä pisteessä suora '+m('y = 4x − 1')+' leikkaa y-akselin?',f:[['x =',0],['y =',-1]],hint:'y-akselilla x on aina 0. Vakiotermi kertoo loput.',sol:'Suora leikkaa y-akselin pisteessä '+m('(0, −1)')+', koska b = −1.'},
+{q:'Lue kuvan suorasta vakiotermi ja kulmakerroin.',g:{lines:[[2,-1]]},f:[['b =',-1],['k =',2]],hint:'b: missä suora leikkaa y-akselin? k: valitse suoralta piste, mene 1 oikealle ja laske, montako ruutua noustaan.',sol:'Suora leikkaa y-akselin kohdassa −1, joten b = −1. Yksi oikealle, kaksi ylös, joten k = 2. Yhtälö on '+m('y = 2x − 1')+'.',sg:{lines:[[2,-1]],tri:[0,-1,1,2],pts:[[0,-1,'']]}}
+],2:[
+{q:'Onko piste '+m('(2, 5)')+' suoralla '+m('y = 3x − 1')+'?',c:['on','ei ole'],a:0,hint:'Sijoita x = 2 ja katso, tuleeko y:ksi 5.',sol:m('3 · 2 − 1 = 5')+'. Tulos on sama kuin pisteen y, joten piste on suoralla.'},
+{q:'Mikä on kuvan suoran yhtälö? Anna k ja b.',g:{lines:[[-1,3]]},f:[['k =',-1],['b =',3]],hint:'Suora laskee, joten k on negatiivinen. Yksi oikealle, montako alas?',sol:'Suora leikkaa y-akselin kohdassa 3 ja laskee yhden jokaisella askeleella. Yhtälö on '+m('y = −x + 3')+'.',sg:{lines:[[-1,3]],tri:[0,3,1,-1],pts:[[0,3,'']]}},
+{q:'Suora kulkee pisteiden '+m('(0, 2)')+' ja '+m('(3, 8)')+' kautta. Mikä on kulmakerroin?',f:[['k =',2]],hint:'y:n muutos jaettuna x:n muutoksella.',sol:m('k = (8 − 2) / (3 − 0) = 6 / 3 = 2')},
+{q:'Missä kohdassa suora '+m('y = 2x − 6')+' leikkaa x-akselin?',f:[['x =',3]],hint:'x-akselilla y = 0. Ratkaise yhtälö 2x − 6 = 0.',sol:m('2x − 6 = 0')+' → '+m('2x = 6')+' → '+m('x = 3')+'. Leikkauspiste on (3, 0).',sg:{lines:[[2,-6]],pts:[[3,0,'(3, 0)',1]]}},
+{q:'Mikä suorista on yhdensuuntainen suoran '+m('y = 2x + 5')+' kanssa?',c:['y = −2x + 5','y = 2x − 3','y = 5x + 2','y = ½x + 5'],a:1,hint:'Yhdensuuntaisilla suorilla on sama kulmakerroin.',sol:'Suoralla '+m('y = 2x − 3')+' on sama kulmakerroin 2. Vakiotermi saa olla eri.',sg:{lines:[[2,5],[2,-3,1]]}},
+{q:'Funktio on '+m('f(x) = −3x + 4')+'. Laske f(2) ja f(−1).',f:[['f(2) =',-2],['f(−1) =',7]],hint:'Sijoita x:n paikalle luku. Muista: −3 · (−1) = +3.',sol:m('f(2) = −3 · 2 + 4 = −2')+' ja '+m('f(−1) = −3 · (−1) + 4 = 3 + 4 = 7')},
+{q:'Vaakasuora suora kulkee pisteen '+m('(2, −4)')+' kautta. Mikä on sen yhtälö?',c:['x = 2','y = 2','x = −4','y = −4'],a:3,hint:'Vaakasuoralla suoralla y on joka kohdassa sama.',sol:'Jokaisessa pisteessä y = −4, joten yhtälö on '+m('y = −4')+'.',sg:{lines:[[0,-4]],pts:[[2,-4,'(2, −4)']]}},
+{q:'Mikä on kuvan suoran yhtälö? Kulmakerroin ei ole kokonaisluku.',g:{lines:[[0.5,-2]],pts:[[0,-2,''],[2,-1,'']]},f:[['k =',0.5],['b =',-2]],hint:'Pisteiden välillä mennään 2 oikealle ja 1 ylös. Kulmakerroin on nousu jaettuna sivuaskeleella.',sol:'b = −2. Kaksi oikealle ja yksi ylös, joten '+m('k = 1 / 2 = 0,5')+'. Yhtälö on '+m('y = ½x − 2')+'.',sg:{lines:[[0.5,-2]],tri:[0,-2,2,1]}}
+],3:[
+{q:'Laske suorien '+m('y = 2x − 1')+' ja '+m('y = −x + 5')+' leikkauspiste.',f:[['x =',2],['y =',3]],hint:'Merkitse oikeat puolet yhtä suuriksi: 2x − 1 = −x + 5.',sol:m('2x − 1 = −x + 5')+' → '+m('3x = 6')+' → '+m('x = 2')+'. Sijoita: '+m('y = 2 · 2 − 1 = 3')+'. Leikkauspiste on (2, 3).',sg:{lines:[[2,-1],[-1,5,1]],pts:[[2,3,'(2, 3)',1]]}},
+{q:'Suora kulkee pisteiden '+m('(1, 3)')+' ja '+m('(3, 7)')+' kautta. Muodosta suoran yhtälö.',f:[['k =',2],['b =',1]],hint:'Laske ensin k. Sijoita sitten toinen piste yhtälöön y = kx + b ja ratkaise b.',sol:m('k = (7 − 3) / (3 − 1) = 2')+'. Sijoita (1, 3): '+m('3 = 2 · 1 + b')+' → '+m('b = 1')+'. Yhtälö on '+m('y = 2x + 1')+'.',sg:{lines:[[2,1]],pts:[[1,3,''],[3,7,'']]}},
+{q:'Suora kulkee pisteiden '+m('(−2, 5)')+' ja '+m('(4, −1)')+' kautta. Muodosta suoran yhtälö.',f:[['k =',-1],['b =',3]],hint:'Ole tarkkana miinusten kanssa: 4 − (−2) = 6.',sol:m('k = (−1 − 5) / (4 − (−2)) = −6 / 6 = −1')+'. Sijoita (4, −1): '+m('−1 = −1 · 4 + b')+' → '+m('b = 3')+'. Yhtälö on '+m('y = −x + 3')+'.',sg:{lines:[[-1,3]],pts:[[-2,5,''],[4,-1,'']]}},
+{q:'Millä x:n arvolla funktio '+m('f(x) = 4x − 10')+' saa arvon 2?',f:[['x =',3]],hint:'Ratkaise yhtälö 4x − 10 = 2.',sol:m('4x − 10 = 2')+' → '+m('4x = 12')+' → '+m('x = 3')},
+{q:'Taksimatkan aloitusmaksu on 5 € ja jokainen kilometri maksaa 2 €. Hinta on muotoa '+m('y = kx + b')+', missä x on kilometrit. Anna k ja b, 12 km matkan hinta ja kuinka pitkän matkan saa 45 eurolla.',f:[['k =',2],['b =',5],['12 km: €',29],['45 €: km',20]],hint:'Aloitusmaksu on se, mitä maksat kun x = 0. Kilometrihinta kertoo, paljonko hinta kasvaa yhdellä kilometrillä.',sol:'Hinta on '+m('y = 2x + 5')+'. 12 km: '+m('2 · 12 + 5 = 29 €')+'. 45 eurolla: '+m('2x + 5 = 45')+' → '+m('2x = 40')+' → '+m('x = 20 km')+'.'},
+{q:'Suora on yhdensuuntainen suoran '+m('y = 3x + 1')+' kanssa ja kulkee pisteen '+m('(2, 1)')+' kautta. Muodosta sen yhtälö.',f:[['k =',3],['b =',-5]],hint:'Kulmakerroin on sama. Ratkaise b sijoittamalla piste.',sol:'k = 3. Sijoita (2, 1): '+m('1 = 3 · 2 + b')+' → '+m('b = −5')+'. Yhtälö on '+m('y = 3x − 5')+'.',sg:{lines:[[3,1],[3,-5,1]],pts:[[2,1,'(2, 1)']]}},
+{q:'Missä kohdissa suora '+m('y = −½x + 3')+' leikkaa akselit?',f:[['x-akseli: x =',6],['y-akseli: y =',3]],hint:'x-akselilla y = 0 ja y-akselilla x = 0.',sol:'y-akseli: b = 3, eli piste (0, 3). x-akseli: '+m('−½x + 3 = 0')+' → '+m('½x = 3')+' → '+m('x = 6')+', eli piste (6, 0).',sg:{lines:[[-0.5,3]],pts:[[0,3,'(0, 3)'],[6,0,'(6, 0)',1]]}},
+{q:'Sali A maksaa 20 € kuussa ja lisäksi 3 € käynniltä. Salilla B ei ole kuukausimaksua, mutta käynti maksaa 8 €. Monellako käynnillä kuukaudessa salit maksavat saman verran, ja paljonko silloin maksetaan?',f:[['käyntejä',4],['hinta €',32]],hint:'Kirjoita kummallekin oma yhtälö: A on y = 3x + 20 ja B on y = 8x. Etsi leikkauspiste.',sol:m('3x + 20 = 8x')+' → '+m('20 = 5x')+' → '+m('x = 4')+'. Hinta: '+m('8 · 4 = 32 €')+'. Alle neljällä käynnillä B on halvempi, yli neljällä A.'}
+]};
+const KEY='suorat-treeni-v1';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+function num(s){s=s.trim().replace(/[−–]/g,'-').replace(',','.').replace(/[€\s]|km/g,'');
+ if(/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(s)){const p=s.split('/');return p[0]/p[1]}
+ return s===''||isNaN(s)?NaN:+s}
+function prog(){[1,2,3].forEach(l=>{const n=T[l].filter((t,i)=>done[l+'-'+i]).length;document.querySelector('[data-prog="'+l+'"]').textContent=n+' / '+T[l].length})}
+function mark(el,id,fb,ok,msg){fb.className='fb '+(ok?'good':'wrong');fb.textContent=msg;if(ok){el.classList.add('done');done[id]=1;save();prog()}}
+[1,2,3].forEach(l=>{const box=document.querySelector('[data-tasks="'+l+'"]');
+ T[l].forEach((t,i)=>{const id=l+'-'+i,el=document.createElement('div');el.className='task'+(done[id]?' done':'');
+  let h='<div><span class="n">'+(i+1)+'.</span>'+t.q+'</div>';
+  if(t.g)h+=plot(t.g);
+  if(t.f)h+='<form class="fields">'+t.f.map((f,j)=>'<label for="i'+id+'-'+j+'">'+f[0]+' <input id="i'+id+'-'+j+'" inputmode="text" autocomplete="off"></label>').join('')+'<button class="chk" type="submit">Tarkista</button></form>';
+  if(t.c)h+='<div class="opts">'+t.c.map((c,j)=>'<button type="button" data-j="'+j+'">'+c+'</button>').join('')+'</div>';
+  h+='<div class="fb" aria-live="polite">'+(done[id]?'Tehty aiemmin.':'')+'</div>';
+  h+='<details><summary>Vihje</summary><div>'+t.hint+'</div></details>';
+  h+='<details><summary>Näytä ratkaisu</summary><div>'+t.sol+'</div>'+(t.sg?'<div>'+plot(t.sg)+'</div>':'')+'</details>';
+  el.innerHTML=h;box.appendChild(el);const fb=el.querySelector('.fb');
+  if(t.f)el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();let all=true,empty=false;
+   el.querySelectorAll('.fields input').forEach((inp,j)=>{const v=num(inp.value);if(inp.value.trim()==='')empty=true;const ok=Math.abs(v-t.f[j][1])<0.011;inp.className=ok?'good':'wrong';if(!ok)all=false});
+   mark(el,id,fb,all,all?'Oikein!':empty?'Täytä kaikki kentät.':'Ei vielä. Punaisella merkityt kannattaa tarkistaa.')});
+  if(t.c)el.querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{const ok=+b.dataset.j===t.a;b.className=ok?'good':'wrong';mark(el,id,fb,ok,ok?'Oikein!':'Ei aivan. Kokeile toista vaihtoehtoa tai katso vihje.')}))})});
+prog();
+document.getElementById('reset').addEventListener('click',()=>{done={};save();document.querySelectorAll('.task').forEach(t=>{t.classList.remove('done');t.querySelector('.fb').textContent='';t.querySelectorAll('input').forEach(i=>{i.value='';i.className=''});t.querySelectorAll('.opts button').forEach(b=>b.className='')});prog()});
+</script>
+</body>
+</html>

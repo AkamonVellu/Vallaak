@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS2-pelikirja</title>
+<meta name="claude:search" content="Suomenkielinen CS2-pelikirja: retake-suunnitelmat pommikellolla, ammattilaisjoukkueiden utility-heitot ja kuviot sekä Valven viralliset lineupit kartoittain. Mukana Faceit-seuranta: Elo, otteluloki, karttatilastot ja päivätreeni. Käyttäjä valitsee kartan, harjoittelee retaken ajoitusta, hakee heittoja, merkitsee osatut ja lisää omia. Counter-Strike 2 playbook, nade lineups, smokes, retakes. Neljä välilehteä: Retake, Heitot, FURIAn majortaktiikat ja Faceit. Petroolinsininen yläosa ja oranssinpunainen korostus.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--ink:light-dark(#10282c,#eaf4f3);--mut:light-dark(#4d6468,#a5bdbf);--line:light-dark(#cfdcdc,#2b484d);--soft:light-dark(#e6f0ef,#14343a);--hot:light-dark(#c8330f,#ff7d5c);--pet:#0f4148}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;line-height:1.08;margin:0}
+h1{font-size:40px}h2{font-size:32px}h3{font-size:21px}p{margin:0;max-width:68ch}
+.band{padding:clamp(24px,4vw,48px) max(16px,calc((100vw - 1200px)/2))}
+button,input,select{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:4px}
+button{cursor:pointer;border:1px solid currentColor;background:none;padding:6px 14px;font-weight:600}
+input,select{border:1px solid var(--mut);background:var(--bg);padding:8px 10px;width:100%}
+:focus-visible{outline:3px solid #ff8a6b;outline-offset:2px}
+a{color:inherit;text-underline-offset:3px}.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--pet);color:#fff}
+.top a{color:#fff}
+.nav{display:flex;gap:24px;margin-top:10px;border-bottom:1px solid #6f9aa0}.top .nav button{border:0;border-bottom:4px solid transparent;border-radius:0;padding:8px 2px;font-size:18px;background:none;color:#fff}.top .nav button[aria-pressed=true]{border-color:#ff5a36;background:none;color:#fff}
+[hidden]{display:none!important}details summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+.maps{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0}#v-retake{margin-top:28px}
+.maps button,.site button{border-color:#6f9aa0}
+.top button[aria-pressed=true]{background:#fff;color:#0f4148;border-color:#fff}
+.rh{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.site{display:flex;gap:6px}
+.clock{display:flex;align-items:end;gap:18px;margin:18px 0 8px}
+#sec{font:700 88px/.85 "Saira Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;width:1.15em}
+#go{background:#ff5a36;border-color:#ff5a36;color:#1c0a05}
+#say{font-weight:500}
+.bar{position:relative;height:44px;display:flex;margin-top:14px;font-size:13px;font-weight:600}
+.bar span{display:flex;align-items:center;padding-left:4px;overflow:hidden;white-space:nowrap}
+.bar i{position:absolute;top:-6px;bottom:-6px;width:3px;background:#fff;left:0}
+.bar b{position:absolute;bottom:-9px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--pet);transform:translateX(-6px);box-sizing:content-box}
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px}
+.steps li{background:#18545c;padding:14px}.steps li.on{background:#ff5a36;color:#1c0a05}
+.steps strong{display:block;font:700 22px/1.2 "Saira Condensed","Arial Narrow",sans-serif}
+.note{margin-top:16px;font-size:14px;color:#cfe3e4}
+</style>
+<header class="band top">
+<h1>CS2-pelikirja</h1>
+<nav class="nav" id="nav" aria-label="Osiot"><button data-go="retake">Retake</button><button data-go="heitot">Heitot</button><button data-go="furia">FURIA</button><button data-go="faceit">Faceit</button></nav>
+<div class="maps" id="maps" role="group" aria-label="Kartta"></div>
+<div id="v-retake"><div class="rh"><h2 id="rt">Retake</h2><div class="site" id="site" role="group" aria-label="Pommipaikka"></div></div>
+<div class="clock"><div id="sec" aria-label="Sekuntia räjähdykseen">40</div><div><button id="go">Käynnistä retake</button><p id="say" aria-live="polite" style="margin-top:8px">Sekuntia räjähdykseen</p></div></div>
+<div class="bar" id="bar"></div>
+<ol class="steps" id="steps"></ol>
+<details class="note"><summary>Tietoa suunnitelmasta</summary><p id="rn"></p></details></div>
+</header>
+<style>
+.fc{background:var(--soft)}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px 44px;margin-top:28px}
+.elo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:16px}.elo label{width:130px;font-size:14px;font-weight:500}
+.lad{display:grid;grid-template-columns:150fr 150fr 180fr 220fr 250fr 120fr;gap:3px;margin-top:22px}
+.lad div{font-size:13px}.lad u{display:block;height:34px;background:var(--line);position:relative;text-decoration:none}
+.lad u i{position:absolute;inset:0 auto 0 0;background:var(--hot)}.lad strong{display:block;font-size:18px;margin-top:4px}
+.mf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.mf label{font-size:14px;font-weight:500}.mf .w{grid-column:1/-1}
+.day{list-style:none;padding:0;margin:12px 0 0}.day label{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.day input{width:22px;height:22px;min-height:0;flex:none;margin:2px 0 0;accent-color:#c8330f}
+.mr{display:grid;grid-template-columns:84px 1fr 104px;gap:10px;align-items:center;padding:5px 0;font-size:15px}.mr u{height:16px;background:var(--line);display:block}.mr u i{display:block;height:100%;background:var(--hot)}
+.lg{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:15px}.lg button{font-size:14px}
+.next{background:var(--pet);color:#fff;padding:16px;margin-top:18px}
+.rules{padding-left:20px;margin:12px 0 0;max-width:68ch}.rules li{margin-bottom:9px}
+</style>
+<section class="band fc" id="faceit">
+<h2>Faceit: tasolta 5 ylöspäin</h2>
+<div class="elo"><label>Elo nyt<input id="f-elo" type="number" inputmode="numeric" min="100" max="6000" placeholder="1051-1200"></label><button class="pri" id="f-es">Päivitä</button><p id="f-et" style="flex:1 1 260px" role="status"></p></div>
+<div class="lad" id="lad"></div>
+<div class="fg">
+<div><h3>Kirjaa ottelu</h3>
+<form class="mf" id="mf">
+<label>Kartta<select id="m-map"></select></label><label>Tulos<select id="m-res"><option value="V">Voitto</option><option value="H">Häviö</option></select></label><label>Elo jälkeen<input id="m-elo" type="number" inputmode="numeric" min="100" max="6000"></label>
+<label class="w">Mikä maksoi eniten eriä?<select id="m-why"></select></label>
+<div class="w"><button class="pri">Tallenna ottelu</button> <span id="m-msg" class="mut" role="status"></span></div></form>
+<div class="next" id="next"></div></div>
+<div><h3>Voittoprosentti kartoittain</h3><div id="ms" style="margin-top:12px"></div><details style="margin-top:12px"><summary>Viimeiset ottelut</summary><div id="ml"></div></details></div>
+<div><h3>Päivän treeni, 40 min</h3><ul class="day" id="day"></ul><p class="mut" id="dc"></p></div>
+<details><summary>7 ohjetta tasolle 6</summary><ol class="rules">
+<li><strong>Bannaa aina Inferno ja Cache.</strong> Valitse viidestä kartastasi kaksi pääkartaksi ja opettele ne ensin.</li>
+<li><strong>Kuole kostettavaksi.</strong> Pysy niin lähellä kaveria, että hän ehtii kostaa heti.</li>
+<li><strong>Tähtäin valmiiksi pään korkeudelle.</strong> Se ratkaisee enemmän kuin nopea hiiri.</li>
+<li><strong>Älä peekaa samaa kulmaa kahdesti</strong> ilman flashia, varsinkaan AWP:tä vastaan.</li>
+<li><strong>Neljä varmaa heittoa per kartta.</strong> Kaksi hyökkäykseen, kaksi retakeen. Merkitse ne osatuiksi Heitot-välilehdellä.</li>
+<li><strong>Osta tiimin kanssa.</strong> Yksi yhteinen eco on parempi kuin viisi eri ostoa.</li>
+<li><strong>Lopeta kahden peräkkäisen häviön jälkeen.</strong> Katso toisesta demo ja jatka huomenna.</li></ol></details>
+</div></section>
+<style>
+.fil{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:18px 0}
+.fil label,.form label{font-size:14px;font-weight:500}
+@media(max-width:760px){.fil{grid-template-columns:1fr 1fr}.fil label:first-child{grid-column:1/-1}}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:6px 0;border-top:1px solid var(--line);align-items:start}
+.n{color:var(--hot);font-weight:600}.in{padding:0 0 12px 18px}.in p{margin-bottom:4px}
+.it code{display:block;background:var(--soft);padding:8px 10px;margin:8px 0;font-size:13px}
+.act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.act:empty{display:none}
+.ok{font-size:14px;margin-top:2px}.ok[aria-pressed=true]{background:var(--pet);color:#fff;border-color:var(--pet)}
+</style>
+<style>
+.res{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}.res li{background:var(--soft);padding:8px 12px;font-size:15px}.res strong{display:block;font-size:20px;line-height:1.2}.res .l{opacity:.75}
+.tk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
+.pc{display:flex;align-items:center;gap:10px;font-size:15px;margin:6px 0}.pc u{flex:0 1 220px;height:12px;background:var(--line)}.pc u i{display:block;height:100%;background:var(--hot)}
+#furia h3.sd{margin:28px 0 10px;font-size:24px}#furia ul.pt{padding-left:20px;margin:12px 0 0;max-width:68ch}
+</style>
+<section class="band" id="furia" hidden></section>
+<main class="band" id="heitot">
+<div class="rh"><h2 id="lt">Heitot</h2><p id="cnt" class="mut" aria-live="polite"></p></div>
+<div class="fil">
+<label>Haku<input id="q" type="search" placeholder="esim. connector, FURIA"></label>
+<label>Tyyppi<select id="fty"></select></label>
+<label>Tila<select id="fst"><option value="">Kaikki</option><option value="0">Harjoiteltavat</option><option value="1">Osaan</option></select></label>
+</div>
+<div id="list"></div>
+</main>
+<style>
+.two{background:var(--soft);padding-block:20px;align-items:start;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 40px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.w{grid-column:1/-1}
+.pri{background:var(--pet);color:#fff;border-color:var(--pet)}
+pre{background:var(--pet);color:#fff;padding:14px;font-size:13px;line-height:1.6;overflow-x:auto;margin:14px 0}
+</style>
+<section class="band two" id="oma">
+<details id="od"><summary id="ft">Lisää oma heitto</summary>
+<form class="form" id="form">
+<label class="w">Nimi<input id="o-name" required maxlength="80" placeholder="esim. Palace-savu retakeen"></label>
+<label>Kartta<select id="o-map"></select></label>
+<label>Tyyppi<select id="o-ty"></select></label>
+<label>Joukkue tai pelaaja<input id="o-team" maxlength="40"></label>
+<label>Heittotapa<input id="o-how" maxlength="60" placeholder="esim. hyppyheitto"></label>
+<label class="w">Seisomapaikka<input id="o-from" maxlength="200"></label>
+<label class="w">Tähtäyspiste<input id="o-aim" maxlength="200"></label>
+<label class="w">Setpos-rivi (konsolista komennolla getpos)<input id="o-pos" maxlength="200"></label>
+<label class="w">Videolinkki<input id="o-url" type="url" maxlength="400" placeholder="https://"></label>
+<div class="w"><button class="pri" id="o-save">Tallenna heitto</button> <button type="button" id="o-cancel" hidden>Peruuta muokkaus</button> <p id="o-msg" class="mut" role="status" style="margin-top:8px"></p></div>
+</form></details>
+<details><summary>Harjoittelukomennot ja lähteet</summary>
+<pre id="cfg">sv_cheats 1
+mp_warmup_end
+mp_freezetime 0
+mp_roundtime_defuse 60
+mp_buy_anywhere 1
+mp_buytime 9999
+mp_maxmoney 60000
+mp_startmoney 60000
+sv_infinite_ammo 1
+ammo_grenade_limit_total 5
+sv_grenade_trajectory_prac_pipreview 1
+bot_kick
+mp_restartgame 1</pre>
+<button id="ccfg">Kopioi komennot</button>
+<p style="margin-top:16px">Käynnistä harjoituspeli, aja komennot konsolissa ja liitä sitten heiton setpos-rivi. Se siirtää sinut heittopaikalle oikeaan kulmaan.</p>
+<h3 style="margin-top:28px">Mistä tiedot tulevat</h3>
+<p style="margin-top:8px">Joukkueiden heitot ja toistomäärät: <a href="https://nades.ai/teams/vitality">nades.ai</a> (viimeiset 3 kk) ja <a href="https://www.smokes.fyi/executes">smokes.fyi</a> (vähintään 3 kertaa toistetut kuviot). Valven lineupit: <a href="https://www.steamanalyst.com/lineups">steamanalyst.com</a>. Retakejen liikkumisohjeita: <a href="https://xplay.gg/blog/cs2-map-specific-retake-practice/">xplay.gg</a>. Faceit-tasojen rajat: <a href="https://support.faceit.com/hc/en-us/articles/10525200579740-FACEIT-CS2-Elo-and-skill-level">Faceitin tuki</a>. Haettu 30.12.2026.</p>
+<p class="mut" style="margin-top:10px">Peli päivittyy, joten testaa jokainen heitto ennen ottelua.</p></details>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// MAPS = näytettävät kartat. Piilotetun kartan saa takaisin siirtämällä sen tähän.
+const MAPS={ancient:'Ancient',nuke:'Nuke',dust2:'Dust II',mirage:'Mirage',anubis:'Anubis'},ALL={...MAPS,inferno:'Inferno',cache:'Cache'};
+const TY=['Savu','Flash','Molotov','HE','Kuvio','Retake'];
+// Retake-suunnitelmat: [sekuntia istutuksesta, rooli, tehtävä]
+const R={
+mirage:{A:[[4,'Kaikki','Kootkaa ryhmä Jungleen ja CT:lle. Laskekaa kitit ja utility.'],[9,'CT','Savu Rampille, jotta takaa ei tueta.'],[10,'Market','Savu Palaceen. Heitto löytyy Heitot-välilehdeltä.'],[13,'Jungle','Flash siteen ja ota Stairs ennen kuin CT-ryhmä astuu sisään.'],[21,'Kitti','Aloita purku. Pari katsoo Palacea ja Ramppia.']],
+B:[[4,'Kaikki','Jakautukaa Marketiin ja Shortille.'],[9,'Market','Savu Apartmentsin suulle.'],[11,'Short','Molotov Vaniin tai Benchiin ja flash siteen.'],[14,'Short','Puhdista Van. Market swingaa Benchin vasta, kun molemmat näkevät siten.'],[21,'Kitti','Aloita purku. Pari katsoo Apartmentsia.']]},
+inferno:{A:[[4,'Kaikki','Jakautukaa Libraryyn ja Archille.'],[9,'Arch','Savu Pitin eteen tai Shortille sen mukaan, kumpaa ette ehdi puhdistaa.'],[12,'Library','Flash siteen ja molotov lähikulmaan.'],[14,'Arch','Kaksi pelaajaa sisään yhtä aikaa eri suunnista.'],[21,'Kitti','Aloita purku. Pari katsoo Pitiä ja Apartmentsia.']],
+B:[[4,'Kaikki','Jakautukaa Ruinsiin ja Bananalle.'],[8,'Ruins + Banana','Molemmat savuttavat Coffinsin. Sopikaa siitä heti istutuksen jälkeen.'],[11,'Banana','Molotov New Boxiin.'],[13,'Ruins','Ota ensikontakti. Banana on valmiina kostamaan.'],[21,'Kitti','Aloita purku savun suojassa.']]},
+nuke:{A:[[4,'Kaikki','Ottakaa Heaven hallintaan ennen lattiatasoa.'],[9,'Heaven','Savu Mainin suulle ja flash siteen.'],[12,'Lattia','Puhdista Hut ja boksien takaa.'],[15,'Heaven','Pidä yläkulma koko puhdistuksen ajan.'],[21,'Kitti','Aloita purku. Kolmas suojaa purkajaa.']],
+B:[[5,'Kaikki','Jakautukaa Rampille ja Ventseihin tai Deconiin.'],[10,'Ramp','Flash alas ja molotov lähikulmaan.'],[13,'Site','Yksi puhdistaa pommialueen.'],[14,'Decon','Yksi pitää Deconin, kolmas katsoo Darkin tai selustan.'],[22,'Kitti','Aloita purku, kun Decon on pidossa.']]},
+dust2:{A:[[4,'Kaikki','Jakautukaa Shortille ja CT Spawniin.'],[9,'CT','Savu Longin suuntaan.'],[12,'Short','Flash siteen ja puhdista lähikulmat.'],[14,'CT','Pidä Long. Älä jahtaa viimeistä terroristia.'],[21,'Kitti','Napauta purku. Short pitää Longin swingin.']],
+B:[[4,'Kaikki','Jakautukaa B Doorsiin ja Windowiin.'],[9,'Doors','Savu Tunnelsin suulle.'],[12,'Window','Flash siteen ja molotov Back Platille.'],[15,'Doors','Swingaa Back Site vasta, kun Window näkee savun ohi ja voi kostaa.'],[21,'Kitti','Aloita purku. Pari katsoo Tunnelsia.']]},
+ancient:{A:[[4,'Kaikki','Jakautukaa Templeen ja Donutiin.'],[9,'Temple','Savu A Mainin suulle.'],[12,'Donut','Flash siteen.'],[14,'Temple','Ota ensikontakti. Donut kostaa tai puhdistaa seuraavan kulman.'],[21,'Kitti','Aloita purku. Pari katsoo Mainia.']],
+B:[[4,'Kaikki','Jakautukaa Lanelle ja CT:n puolelle.'],[9,'Lane','Savu Rampille.'],[12,'CT','Flash siteen ja molotov lähikulmaan.'],[14,'Molemmat','Astukaa sisään yhtä aikaa, jotta ensimmäinen voidaan kostaa.'],[21,'Kitti','Aloita purku. Pari katsoo Ramppia.']]},
+anubis:{A:[[4,'Kaikki','Jakautukaa CT:n puolelle ja Connectoriin.'],[9,'CT','Savu A Mainin suulle.'],[12,'Connector','Flash siteen.'],[14,'Molemmat','Puhdistakaa site kahdesta suunnasta yhtä aikaa.'],[21,'Kitti','Aloita purku. Pari katsoo Mainia.']],
+B:[[4,'Kaikki','Valitkaa kaksi reittiä eri korkeuksilta.'],[9,'Ryhmä 1','Savu B Mainin suulle.'],[12,'Ryhmä 1','Flash ja melua: vie sitellä olevan huomio.'],[14,'Ryhmä 2','Tule sisään toiselta korkeudelta.'],[21,'Kitti','Aloita purku. Pari katsoo Mainia.']]},
+cache:{A:[[4,'Kaikki','Jakautukaa CT:n puolelle ja Highwaylle.'],[9,'CT','Savu A Mainin suulle.'],[12,'Highway','Flash siteen ja puhdista Quad.'],[14,'CT','Astu sisään samalla hetkellä kuin Highway.'],[21,'Kitti','Aloita purku. Pari katsoo Mainia ja Squeakya.']],
+B:[[4,'Kaikki','Jakautukaa Heaveniin ja CT:n puolelle.'],[9,'CT','Savu B Mainin suulle.'],[12,'Heaven','Flash siteen ja tarkista lähikulmat ylhäältä.'],[14,'CT','Astu sisään, kun Heaven pitää siten.'],[21,'Kitti','Aloita purku. Pari katsoo Mainia ja Ventsejä.']]}};
+const XP={mirageA:1,mirageB:1,infernoB:1,dust2A:1,dust2B:1,ancientA:1,nukeA:1,nukeB:1,anubisB:1};
+const D=[],add=(m,o)=>D.push({map:m,id:m+'-'+(o.so)+'-'+o.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+(o.k||''),...o});
+// Valve: nimi | seiso | tähtää | heitto | setpos
+const J='Hyppyheitto, vasen painike',S='Heitto paikaltaan, vasen painike',C='Nurkassa';
+const V={
+mirage:[['Window','Nurkassa portaita vasten','Sisemmän mattokuvion toinen kuvio vasemmalta',J,'setpos 1422.95 -55.97 -167.97;setang -20.41 -168.49 0'],['Connector','Nurkassa roskakoria vasten','Sisemmän mattokuvion ensimmäisen ylöspäin nousevan askelman kulma',J],['Cat',C,'Rakennuksen kulma',S],['CT','Seinää vasten ensimmäisessä kulmassa','Puupalkin keskikohta',J],['T Ramp',C,'Kohta, jossa laatikon yläreuna kohtaa rakennuksen',S],['Apartments',C,'Metalliripustimen kulma',S]],
+inferno:[['CT Boost','Seinää vasten kaasupaneelin keskellä','Hieman katon kulmasta vasemmalle',S,'setpos 290.07 1564.41 125.65;setang -28.9 64.28 0'],['Coffins',C,'Hiekkasäkkikulman yläpuolisen listan alareuna',J],['A Site Moto','Seinää vasten tolpan kohdalla','Hehkulamppu',J],['Banana Half-Wall',C,'Palkin kärki',J],['Left Top Mid','Seinää vasten ikkunan keskellä','Katon kulma',S],['Banana','Nurkassa tuolin edessä','Puisen ikkunankehyksen vasen alakulma',J],['Mid','Nurkassa tuolin takana','Palkin ja kattolistan liitoskohta',J]],
+nuke:[['Outside Smoke Wall','Seinän tummassa saumassa','Lampun oikea reuna',J,'setpos -1351.9 -1049.68 -415.97;setang -44.79 -19.71 0'],['Far Garage','Sama paikka kuin Outside Smoke Wall','Kaiteiden kulma',J],['Garage','Tolpan keskikohtaa vasten','Kannattimen varjon keskikohta',J],['Unbreakable','Sydänkuvion keskellä','Rakennuksen kulma',S]],
+dust2:[['Xbox',C,'Kulma, jossa rakennukset kohtaavat',J,'setpos -403.82 -1051.97 105.38;setang -7.84 87.63 0'],['A Cross','Sinisen roska-astian päässä','Hieman ylemmästä rakennuksesta oikealle',S],['CT',C,'Rakennuksen kulma',S],['B Tunnel',C,'Puinen poikkipalkki',J],['Long A Doors',C,'Rakennuksen listaa kulkevan johdon alareuna',S],['B Doors','Nurkassa roskien vieressä','Rakennuksen kulma',J],['Mid CT','Oven keskikohtaa vasten','Ovenkarmin ympyrä',J]],
+ancient:[['Top Mid ja Donut','Selkä tiiviisti seinää vasten','Tumman tiilen keskikohta',J,'setpos -391.97 -2102.6 -153.66;setang -27.09 93.27 0'],['Donut','Sama paikka kuin Top Mid ja Donut','Ensimmäisen kolmion kärki',J],['Left ja Right Side','Tiiviisti nurkassa','Tiilen vasen yläkulma',J],['Right Side','Sama paikka kuin Left ja Right Side','Tiilen vasemman reunan keskikohta',J],['Ramp','Tiiviisti kulman reunaa vasten','Oksan yläosa',S],['Donut, toinen paikka','Timanttikuvioiden keskellä','Timantin oikean reunan keskikohta',J],['CT','Tiiviisti nurkassa','Tumman neliön vasen yläkulma',J]],
+anubis:[['Heaven',C,'Laatikon reunan keskikohta',J,'setpos 1149.97 610.03 -188.83;setang -3.67 94.05 0'],['Left B Site',C,'Köynnösten yläosa',J],['T Stairs',C,'Lehti',J],['Mid',C,'Listan reuna',J],['Window',C,'Katon kulma',J],['Window-molotov',C,'Koholla olevan laatan oikea kulma',J],['A Main',C,'Katon yläreuna kivineliön linjalla',J]],
+cache:[['Cross',C,'Kranaattitähtäimellä kohta, jossa kulma kohtaa kolmannen tolpan',S,'setpos 1315.94 1587.95 1704.03;setang -55.03 -171.1 0'],['Tree','Vasemman tolpan keskikohtaa vasten','Vaaka- ja pystyviivan risteys',S],['Heaven','Tiiviisti nurkassa','Hieman pienestä valkoisesta pisteestä vasemmalle',S],['B Main','Paneelin keskellä','Pylvään keskikohta',S],['White Box','Valkoisen pylvään keskikohtaa vasten','Palkin oikea puoli',S],['A Main','Rekkaa vasten','Ikkunoiden keskikohta',S],['Connector','Tiiviisti nurkassa','Tumma piste',J]]};
+for(const m in V)V[m].forEach(a=>add(m,{so:'valve',ty:/molotov/.test(a[0])?'Molotov':'Savu',name:a[0],from:a[1],aim:a[2],how:a[3],pos:a[4],url:'https://www.steamanalyst.com/lineups/'+m}));
+// nades.ai: joukkue, kartta, [tyyppi, nimi, mistä, puoli, kertaa 3 kk, polku]
+const N=(t,m,a)=>a.forEach(x=>add(m,{so:'team',ty:x[0],name:x[1],from:x[2],side:x[3],teams:[t],n:x[4]+' heittoa, 3 kk',c:x[4],k:'-'+t+x[5].slice(-8),url:'https://nades.ai/'+m+'/'+x[5]}));
+N('FURIA','mirage',[['Flash','B Site','B Apartments, kyykkyheitto','T',36,'flash/b-site-from-b-apartments-crouch-throw'],['Savu','Connector (lurkin esto)','Top Connector','CT',35,'smoke/connector-lurk-from-top-connector-ct'],['Savu','Ramp','CT Spawn','CT',26,'smoke/ramp-from-ct-spawn'],['Savu','Window heti alussa','T Spawn 9','T',21,'smoke/window-insta-from-t-spawn-9'],['Flash','B Site läheltä','Back Alley, heitto paikaltaan','T',11,'flash/b-site-close-get-right-from-back-alley-standing-throw'],['Savu','Palace','Marketin ulkopuoli','CT',11,'smoke/palace-from-outside-market']]);
+N('Vitality','mirage',[['Flash','Mid','Triple, W + hyppyheitto','CT',23,'flash/mid-from-triple-w-jump-throw'],['Savu','Connector','Top Mid, W-heitto','T',19,'smoke/connector-from-top-mid-w-throw'],['Flash','B Site','B Apartments, kyykkyheitto','T',16,'flash/b-site-from-b-apartments-crouch-throw'],['Savu','Window','Top Mid (kärry), heitto paikaltaan','T',16,'smoke/window-from-top-mid-standing-throw'],['Savu','Top Mid heti alussa','T Spawn 6, kyykkyheitto','T',10,'smoke/top-mid-insta-from-t-spawn-6-crouch-throw'],['Flash','Jungle','T Roof','T',9,'flash/jungle-from-t-roof']]);
+N('Vitality','inferno',[['Flash','B Antena','Coffins','CT',34,'flash/b-antena-from-coffins'],['Savu','Bottom Banana','CT Spawn','CT',31,'smoke/bottom-banana-from-ct-spawn'],['HE','Half Wall','CT, juoksu + hyppyheitto','CT',28,'he/half-wall-from-ct'],['Flash','Half Wall','Bottom Banana, heitto paikaltaan','T',24,'flash/half-wall-from-bottom-banana'],['Molotov','Car','T Stairs, heitto paikaltaan','T',12,'molotov/car-from-t-stairs-t'],['Savu','Bottom Mid heti alussa','CT Spawn 5','CT',10,'smoke/bottom-mid-insta-from-ct-spawn-5']]);
+N('Vitality','nuke',[['Molotov','Start','CT Box','CT',20,'molotov/start-from-ct-box'],['Savu','Outside, Garagen lähi','T Outside, hyppyheitto','T',13,'smoke/outside-close-garage-from-t-outside'],['Savu','Outside, Mainin lähi','T Outside, hyppyheitto','T',12,'smoke/outside-close-main-from-t-outside-jump-throw'],['Savu','Outside, Secretin lähi','Rekan takaa','T',10,'smoke/outside-close-secret-from-behind-truck'],['Savu','Outside, T Redin lähi','Rekan takaa','T',9,'smoke/outside-close-t-red-from-behind-truck'],['HE','Silo','Outside (Main)','CT',5,'he/silo-from-outside-main']]);
+N('Vitality','dust2',[['Flash','A Long, versio 1','Outside Long, hyppyheitto','T',27,'flash/a-long-from-outside-long-2'],['Savu','Mid B','Xbox, kyykky + hyppyheitto','T',26,'smoke/mid-b-from-xbox'],['Flash','A Long, versio 2','Outside Long, hyppyheitto','T',24,'flash/a-long-from-outside-long'],['Savu','Mid Doors','B Window','CT',17,'smoke/mid-doors-from-b-window-ct-2'],['Savu','Long Cross','Blue, heitto paikaltaan','T',16,'smoke/long-cross-from-blue-t'],['Molotov','A Short','Lower Tunnels, W-heitto','T',13,'molotov/a-short-from-lower-tunnels-w-throw']]);
+N('Vitality','anubis',[['Molotov','Gap','Ruins, roskien vieressä','T',28,'molotov/gap-from-ruins-close-trash'],['Savu','T Stairs heti alussa','CT Spawn 4, hyppyheitto','CT',22,'smoke/t-stairs-insta-from-ct-spawn-4-jump-throw-4'],['Flash','Water','Hell, hyppyheitto','CT',16,'flash/water-from-hell'],['Molotov','Connector','Water, juoksuheitto','T',11,'molotov/con-from-water'],['Flash','Water, toinen paikka','A Back Site, hyppyheitto','CT',8,'flash/water-from-a-back-site'],['HE','Headshot','Box, hyppyheitto','CT',8,'he/headshot-from-box']]);
+N('FURIA','ancient',[['Flash','Mid','T Spawn, hyppyheitto','T',198,'flash/mid-from-t-spawn-jump-throw-2'],['Molotov','Heaven','B Short, juoksu + hyppyheitto','CT',91,'molotov/heaven-from-b-short-run-jump-throw'],['HE','Heaven','B Short, pilarin vieressä, juoksuheitto','CT',83,'he/heaven-from-b-short-close-pillar'],['Savu','Elbow heti alussa','CT Spawn 5, shift + hyppyheitto','CT',29,'smoke/elbow-insta-from-ct-spawn-5'],['Savu','B Long','Outside B, hyppyheitto','T',17,'smoke/b-long-from-outside-b'],['Savu','B Short','B Doors, heitto paikaltaan','T',15,'smoke/b-short-from-b-doors-t']]);
+N('Spirit','ancient',[['Flash','Mid','T Spawn, hyppyheitto','T',81,'flash/mid-from-t-spawn-jump-throw-2'],['Savu','Donut (Mid)','T Spawn, hyppyheitto','T',39,'smoke/donut-mid-from-t-spawn-jump-throw-3'],['HE','Top Mid','Elbow, hyppyheitto','T',27,'he/top-mid-from-elbow'],['Molotov','Pillar','B Doors, heitto paikaltaan','T',26,'molotov/pillar-from-b-doors-t'],['Savu','Elbow heti alussa','CT Spawn 2, shift + hyppyheitto','CT',18,'smoke/elbow-insta-from-ct-spawn-2-walk-jump-throw'],['Savu','Red Room heti alussa','T Spawn 3, kävely + hyppyheitto','T',17,'smoke/red-room-insta-from-t-spawn-3']]);
+N('FURIA','nuke',[['Molotov','Start','CT Box','CT',69,'molotov/start-from-ct-box'],['Savu','Outside, Garagen lähi','T Outside, hyppyheitto','T',33,'smoke/outside-close-garage-from-t-outside'],['Savu','Squeaky, versio 1','Heaven, hyppyheitto','CT',20,'smoke/squeaky-from-heaven'],['Flash','A Site','T Roof, hyppyheitto','T',20,'flash/a-site-from-t-roof'],['Savu','Squeaky, versio 2','A Default, hyppyheitto','CT',15,'smoke/squeaky-from-a-default-jump-throw'],['Savu','Squeaky, versio 3','Heaven, heitto paikaltaan','CT',13,'smoke/squeaky-from-heaven-ct']]);
+N('FURIA','dust2',[['Savu','Mid B','Xbox, kyykky + hyppyheitto','T',83,'smoke/mid-b-from-xbox'],['Savu','Mid Doors','Outside Long, hyppyheitto','T',54,'smoke/mid-doors-from-outside-long-jump-throw'],['Flash','A Long, versio 2','Outside Long, hyppyheitto','T',51,'flash/a-long-from-outside-long'],['Molotov','A Short','Lower Tunnels, juoksuheitto','T',40,'molotov/a-short-from-lower-tunnels-run-throw'],['Flash','A Long, versio 1','Outside Long, hyppyheitto','T',31,'flash/a-long-from-outside-long-2'],['Flash','B Site, boost','Tunnels Exit, hyppyheitto','T',21,'flash/b-site-boost-from-tunnels-exit']]);
+// smokes.fyi: CT-heitot Miragessa
+[['Savu','Triple','Jungle, 3. rivin oikea paikka','Juoksuheitto',115,['Spirit','100 Thieves','1win'],'triple/smoke-from-jungle-run-throw-11caf425'],['Molotov','Triple','Connector, vasen etureuna','Kävelyheitto',14,['Aurora','100 Thieves','FURIA','FUT'],'triple/molotov-from-connector-walk-throw-14899d62'],['HE','Sandwich','CT Spawn, keskimmäinen','Juoksuheitto',13,['BetBoom','B8','fnatic','FURIA'],'sandwich/he-from-ct-spawn-run-throw-5d15d990'],['Molotov','Sandwich','CT Spawn','Juoksuheitto',10,['B8','BIG','Imperial'],'sandwich/molotov-from-ct-spawn-run-throw-b1d21731'],['Savu','Firebox','CT Spawn','Juoksuheitto',9,['MOUZ','fnatic','FURIA','FUT'],'firebox/smoke-from-ct-spawn-run-throw-0c992e29'],['Flash','Sandwich','Jungle','Kävely + hyppyheitto',9,['Falcons','GamerLegion','Imperial'],'sandwich/flash-from-jungle-walk-jumpthrow-f06b16fd']].forEach(x=>add('mirage',{so:'team',ty:x[0],name:x[1],from:x[2],how:x[3],side:'CT',teams:x[5],c:x[4],n:x[4]+' heittoa ammattilaisotteluissa',k:'-'+x[6].slice(-8),url:'https://www.smokes.fyi/maps/de_mirage/'+x[6]}));
+// smokes.fyi: kuviot. [kartta, joukkue, kuvio, kohteet, utility, toistot, id]
+const mid='Mid-kontrolli',ct='CT-perusasetelma',as='A-siten otto';
+[['nuke','FUT',mid,'','3 savua',33,'0d0186b7-a6ee-52d5-9854-c5a996885f5e'],['cache','GamerLegion',ct,'','2 savua, 1 molotov',23,'17b0ed1a-70ca-5b59-b2bf-262588070881'],['nuke','OG',mid,'','2 savua, 1 HE',20,'0df8da6e-4389-5102-9280-b4e96794a968'],['nuke','The MongolZ',mid,'','3 savua, 1 HE',14,'051aa62a-bb3a-5c91-ac2d-89af0a03c93c'],['dust2','9z',ct,'','1 savu, 2 molotovia, 1 HE',12,'0070591a-96ba-59c1-b6dd-8ff745fa2e68'],['nuke','Vitality',ct,'','1 savu, 2 molotovia',12,'32da06f2-3c07-52e0-aff4-3fc6f628a2cf'],['cache','100 Thieves',ct,'','2 savua, 1 molotov',12,'0fc46802-59ae-5040-858a-7cc7fbfc3635'],['dust2','100 Thieves',ct,'','2 savua, 1 HE',11,'08b7853f-d94e-59da-820d-074a89738ffe'],['dust2','MOUZ',ct,'','1 savu, 1 molotov, 1 HE',11,'1819d074-7031-545f-9283-e604442b17fa'],
+['mirage','Legacy',mid,'Window, Connector, Catwalk','2 savua, 1 molotov',8,'19e8593a-6f2a-5fac-925e-8d4d0ca8ac0e'],['mirage','FURIA',ct,'Tetris, Connector, B Short','1 flash, 2 molotovia',7,'547893d2-ed58-59b2-bbaf-1c6ead2fa58b'],['mirage','MOUZ',as,'Jungle, Stairs, A Site','1 savu, 1 flash, 1 molotov',6,'3cdbe5a4-4ee9-5e4e-8057-4fb0027ab2ea'],['mirage','NiP',as,'Jungle, Stairs','1 savu, 1 flash, 1 molotov',6,'54a425f2-a59e-5e1e-ac0b-3cb07006b549'],['mirage','Legacy',ct,'Tetris, Underpass, B Short','1 savu, 2 molotovia',5,'20ef125f-0fc7-5d84-877c-a7c132a7fa3f'],['mirage','MIBR',mid,'Top Mid, Window, Connector','2 savua, 1 molotov',4,'4ffa5d2c-6c45-5bad-afe8-655111f325d8'],['mirage','1win',ct,'Tetris, Triple, B Short','2 savua, 2 molotovia',4,'0a68c159-d285-50bb-a0b2-8f3ad08665f6'],['mirage','GamerLegion',ct,'Tetris, Connector, Underpass','1 savu, 1 flash, 2 molotovia',4,'312c7459-6db5-5036-888c-9f14944d0b31'],['mirage','Vitality',ct,'Tetris, Connector, Top Mid','1 flash, 2 molotovia',4,'1fe61cb0-3d59-5c93-bbd0-5196d86c4c8e'],['mirage','100 Thieves',mid,'Top Mid, Window, Connector','2 savua, 1 molotov',4,'27e7cce5-c728-58ef-add5-c826598246ca'],['mirage','Spirit',mid,'Window, Top Mid, Connector','2 savua, 1 molotov',4,'05096972-e13a-57e3-99d8-6eb247a40545'],['mirage','G2',mid,'Window, Connector','2 savua, 1 flash',4,'3075cd03-d8ea-5e26-81f6-1e16afe302c8'],['mirage','GamerLegion',mid,'Connector, Window','2 savua, 1 molotov',4,'3442ff5b-6319-5e1a-b5d5-8990bcf223bf'],['mirage','NAVI',ct,'Tetris, Connector, B Short','1 flash, 2 molotovia',3,'604e3379-f2e0-55e3-aa28-417adc5b9763']].forEach(x=>add(x[0],{so:'team',ty:'Kuvio',name:x[2],from:x[3],util:x[4],side:x[2]===ct?'CT':'T',teams:[x[1]],c:x[5],n:x[5]+' toistoa demoissa',k:'-'+x[6].slice(0,8),url:'https://www.smokes.fyi/?map=de_'+x[0]+'&execute='+x[6]}));
+// Retake-osuudet (nades.ai)
+const RS={mirage:'FURIA lähti retakeen 61/75 erässä (81 %), Vitality 16/28 (57 %). Kartan keskiarvo on 73 %.',inferno:'Vitality lähti retakeen 30/46 erässä (65 %). Kartan keskiarvo on 68 %.',ancient:'Spirit lähti retakeen 55/66 erässä (83 %), FURIA 80/109 (73 %). Kartan keskiarvo on 77 %.',anubis:'Vitality lähti retakeen 31/37 erässä (84 %). Kartan keskiarvo on 73 %.',nuke:'FURIA lähti retakeen 35/56 erässä (63 %), Vitality 10/16 (63 %). Kartan keskiarvo on 73 %.',dust2:'FURIA lähti retakeen 57/72 erässä (79 %), Vitality 36/60 erässä (60 %). Kartan keskiarvo on 70 %.'};
+
+// FURIA: res = [major, vastustaja, tulos, voitto]; t = [puoli, nimi, utility, eriä, voitto-%, näin kopioit]
+const K='Köln',G='Singapore';
+const FU={
+ancient:{res:[[G,'NiP','13-11',1],[G,'NAVI','11-13',0],[G,'Spirit','10-13',0],[G,'NAVI, finaali','13-7',1]],
+pt:['Finaalissa FURIA voitti CT-puolen 9-3. Hotspawnin mukaan CT-peli oli hyvin aktiivista ja haki koko ajan tietoa.','Spiritiä vastaan CT-puolen vahvuus oli HLTV:n mukaan Mid-kontrolli ja nopeat rotaatiot.','Kölnin finaalissa FURIA bannasi Ancientin.'],
+spots:'yuurih B, YEKINDAR B Main, KSCERATO Mid, FalleN Connector, molodoy AWP B:llä',
+t:[['CT','B-pito kahdella molotovilla','Molotov Rampille ja Heaveniin',76,64,'Heittäkää molemmat heti, kun kuulette B:lle tulon. Pelatkaa kulmista, kunnes tuli sammuu.'],['CT','B-pito molotovilla ja HE:llä','Molotov Rampille, HE Heaveniin',58,62,'Sama idea, kun toisella ei ole varaa molotoviin.'],['CT','Nopea aloitus','Savut Elbow ja B Doors, molotov Ramp',21,57,'Savut lähtevät heti spawnista. Käyttäkää hidastus Midin ottamiseen.'],['T','B-siten otto','Savut B Long ja B Short',21,67,'Molemmat savut yhtä aikaa, sitten kolme pelaajaa sisään peräkkäin.'],['T','Mid-otto Red Room + Jaguar','Savut Red Room ja Jaguar',23,57,'Ottakaa Mid savujen suojassa ja valitkaa site vasta sen jälkeen.'],['T','Mid-otto Red Room + flash','Savu Red Room, flash Mid',79,46,'FURIAn yleisin aloitus. Flash tulee T Spawnista heti erän alussa.']]},
+nuke:{res:[[K,'MOUZ','13-5',1],[K,'Aurora','13-4',1]],
+pt:['Kölnissä FURIA voitti molemmat Nukensa selvästi.','Singaporessa Nukea ei pelattu: FURIA poisti sen Spiritiä vastaan ja NAVI finaalissa.','CT-puolella FURIA kasaa A:lle 65 prosentissa eristä. Keskiarvo on 54 %.','T-puolella B-hyökkäys toimii paremmin: 53 % voittoja, A:lla 43 %.'],
+spots:'FalleN B Main, KSCERATO A Main, yuurih A, YEKINDAR Mid, molodoy AWP',
+t:[['CT','Start-molotov','Molotov Start CT Boxista, 69 heittoa',null,null,'Heitä heti erän alussa, niin hidastat Outsiden ottoa.'],['CT','Squeaky-savu','Savu Squeakyyn Heavenista tai A Defaultista, 48 heittoa',null,null,'Käytä, kun A:lla on vain kaksi pelaajaa. Savu sulkee yhden sisääntulon.'],['T','Outside-seinä','Savut Main ja Garage',45,44,'Kaksi savua Outsideen, sitten ryhmä kohti Secretiä ja B:tä.'],['T','Outside-seinä, Secret','Savut T Red ja Secret',16,31,'Heikoin tulos. Käytä vain vaihteluna.']]},
+dust2:{res:[[K,'BetBoom','13-6',1],[K,'9z','8-13',0],[K,'Aurora','13-9',1],[G,'1win','13-6',1],[G,'Spirit','16-14',1],[G,'1win, välierä','(sarja 2-0)',1],[G,'NAVI, finaali','13-5',1]],
+pt:['Finaalissa T-puoli päättyi 10-2. B Pop toimi kolmesti kolmesta (erät 1, 2 ja 9) ja Mid Util kahdesti kahdesta (erät 3 ja 10).','FURIA hyökkää B:lle 43 prosentissa eristä. Keskiarvo on 29 %.','Spiritiä vastaan FURIA pelasi yhden T-erän viidellä AWP:llä.','Jatkoajalla Spiritin kaatoi HLTV:n mukaan aktiivisempi CT-peli.'],
+spots:'yuurih B, YEKINDAR B, FalleN A Main, KSCERATO A Main, molodoy AWP Connectorissa',
+t:[['T','B Pop, boost-flash','Savu B Doors, flash B Boost',13,69,'Savu ensin, flash Tunnels Exitistä ja kolme pelaajaa sisään heti perään.'],['T','B Pop, lähiflash','Savu B Doors, flash B Close',14,64,'Sama kuvio, kun CT odottaa lähikulmassa.'],['T','Mid Util','Yhden pelaajan Mid-utility. FURIAn yleisin Mid-heitto on savu Mid B Xboxilta.',68,60,'Yksi pelaaja ottaa Midin yksin. Muut jatkavat B:lle tai Shortille.'],['T','Long-otto','Savu ja flash Long Corneriin',18,56,'Flash ennen ovista menoa. Toinen pelaaja kostaa heti.'],['T','Short Pop','Molotov ja flash A Shortille',34,44,'Käytä, kun CT on siirtynyt B:lle.'],['T','Long-pito kahdella savulla','Savut Long Doors ja Long Corner',25,32,'Heikoin tulos. Finaalissakin ainoa yritys hävittiin.']]},
+mirage:{res:[[K,'B8','13-10',1],[K,'9z','13-9',1],[K,'Falcons, finaali','8-13',0],[G,'NAVI','13-2',1],[G,'Spirit','13-8',1]],
+pt:['Singaporessa Mirage oli voittokartta: 13-2 NAVIa ja 13-8 Spiritiä vastaan.','Kölnin finaalissa Falcons luki A-hyökkäykset ja kasasi A:lle. FURIA jäi heti 0-8.','FURIA hyökkää nyt B:lle 38 prosentissa eristä. Keskiarvo on 29 %.'],
+spots:'FalleN B, yuurih A, KSCERATO A, YEKINDAR Connector, molodoy AWP',
+t:[['CT','Mid-pito','Molotov Top Mid, HE Window',25,68,'Molotov heti alussa ja HE, kun T yrittää Windowin ohi. FURIAn paras CT-kuvio.'],['CT','Mid-pito flashilla','Flash Mid, molotov Top Mid',11,55,'Flash antaa Connectorin pelaajalle ensimmäisen peekin.'],['T','Mid-otto','Savut Window ja Top Mid',81,52,'Yleisin aloitus. Ottakaa Connector ja jakautukaa A:lle tai B:lle.'],['T','A Pop','Savu Jungle, molotov Stairs',22,55,'Molotov Stairsille toimii paremmin kuin toinen savu (55 % vastaan 45 %).'],['T','B-hyökkäys','Savu Market Window, molotov B Plat, flash B Default',6,83,'Kaikki kolme yhtä aikaa, neljä pelaajaa Apartmentsista.']]},
+anubis:{res:[[K,'Falcons, finaali','8-13',0]],
+pt:['FURIA välttelee Anubista: se poisti kartan Singaporessa sekä Spiritiä vastaan että finaalissa.','Kölnin finaalissa T-puoli voitti 7-5, mutta CT-puoli hävisi 1-8.','Ota Anubikselle mallia mieluummin Vitalityltä. Sen heitot ovat Heitot-välilehdellä.'],spots:'',t:[]}};
+const furia=()=>{const f=FU[map];
+$('furia').innerHTML=`<h2>FURIA majoreissa 2026: ${MAPS[map]}</h2><p style="margin-top:8px">Kölnissä toinen sija, Singaporessa mestaruus.</p>
+<ul class="res">${f.res.map(x=>`<li class="${x[3]?'':'l'}"><strong>${x[3]?'V':'H'} ${x[2]}</strong>${x[0]}: ${x[1]}</li>`).join('')}</ul>
+<h3 class="sd">Mitä otteluista oppii</h3><ul class="pt" style="margin-top:0">${f.pt.map(x=>`<li>${x}</li>`).join('')}</ul>${f.spots?`<p style="margin-top:12px"><strong>CT-paikat:</strong> ${f.spots}</p>`:''}
+${['T','CT'].map(p=>{const a=f.t.filter(x=>x[0]===p);return a.length?`<h3 class="sd">${p}-puolen kuviot</h3>`+a.map(x=>{const id='furia-'+map+'-'+x[1].toLowerCase().replace(/[^a-z0-9]+/g,'-');return `<article class="tk"><div><h3>${x[1]}</h3><p>${x[2]}</p>${x[3]?`<div class="pc"><u><i style="width:${x[4]}%"></i></u><span>${x[4]} % voittoja, ${x[3]} erää${x[3]<15?' (pieni otos)':''}</span></div>`:''}<p class="mut">Näin kopioit: ${x[5]}</p></div><button class="ok" data-f="${id}" aria-pressed="${!!known[id]}">Osaan</button></article>`}).join(''):''}).join('')}
+<details><summary>Mistä tiedot tulevat</summary><p>Tulokset ovat majoreista. Voittoprosentit ja paikat kattavat FURIAn viimeiset 3 kk eli Singaporen majorin ja muut syksyn turnaukset, koska pelkistä majoreista ei julkaista samaa tilastoa. Finaalin Dust II -kuviot ovat suoraan ottelusta. Kohdat "Näin kopioit" ovat Clauden ohjeita, eivät FURIAn omia.</p><p style="margin-top:8px">Lähteet: <a href="https://nades.ai/teams/furia">nades.ai</a>, <a href="https://nades.ai/matches/6b1eebbd05b2c98b4d653238/natus-vincere-vs-furia-pgl-major-singapore-2026">finaalin tiedot</a>, <a href="https://www.hltv.org/news/46231/furia-overcome-spirit-to-make-major-semi-finals">HLTV</a>, <a href="https://www.hotspawn.com/counter-strike/news/furia-win-pgl-major-singapore-2026">Hotspawn</a>, <a href="https://dotesports.com/counter-strike/news/falcons-furia-iem-cologne-2026">Dot Esports</a>, <a href="https://en.wikipedia.org/wiki/IEM_Cologne_Major_2026">Wikipedia</a>.</p></details>`};
+$('furia').onclick=async e=>{const k=e.target.dataset.f;if(!k)return;const on=!known[k];on?known[k]=1:delete known[k];furia();document.querySelector(`[data-f="${k}"]`)?.focus();if(!await put('st-'+k,on?{kind:'st',item:k}:null)){on?delete known[k]:known[k]=1;furia()}};
+let map='ancient',site='A',own=[],known={},edit=null,t0=0,tick=0,col=null,ready=false;
+const F=['q','fty','fst'],O=['name','map','ty','team','how','from','aim','pos','url'];
+const opt=(a,all)=>(all?`<option value="">${all}</option>`:'')+a.map(x=>`<option value="${E(x[0])}">${E(x[1])}</option>`).join('');
+$('fty').innerHTML=opt(TY.map(x=>[x,x]),'Kaikki');$('o-ty').innerHTML=opt(TY.map(x=>[x,x]));$('o-map').innerHTML=opt(Object.entries(MAPS));
+$('maps').innerHTML=Object.entries(MAPS).map(([k,v])=>`<button data-m="${k}">${v}</button>`).join('');
+$('site').innerHTML=['A','B'].map(s=>`<button data-s="${s}">${s}-site</button>`).join('');
+
+function retake(){
+ stop();
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===map));
+ document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===site));
+ $('rt').textContent=`Retake: ${MAPS[map]} ${site}`;
+ const p=R[map][site];
+ $('bar').innerHTML='<span style="width:75%;background:#2b7580">Ehdit purkaa ilman kittiä</span><span style="width:12.5%;background:#ffb39e;color:#1c0a05">Kitti</span><span style="width:12.5%;background:#ff5a36;color:#1c0a05">Säästä</span>'+p.map(s=>`<b style="left:${s[0]/40*100}%"></b>`).join('')+'<i id="hand"></i>';
+ $('steps').innerHTML=p.map(s=>`<li><strong>${40-s[0]} s: ${s[1]}</strong>${s[2]}</li>`).join('');
+ $('rn').textContent=(RS[map]?RS[map]+' ':'')+'Suunnitelma on Clauden laatima harjoituspohja'+(XP[map+site]?', jonka liikkumisohjeissa on käytetty xplay.gg:n retake-opasta':'')+'. Se ei ole minkään joukkueen kuvio. Purku kestää kitillä 5 s ja ilman 10 s.';
+}
+function stop(){clearInterval(tick);tick=0;$('sec').textContent=40;$('go').textContent='Käynnistä retake';$('say').textContent='Sekuntia räjähdykseen';if($('hand'))$('hand').style.left=0;document.querySelectorAll('.steps li').forEach(l=>l.classList.remove('on'))}
+$('go').onclick=()=>{
+ if(tick)return stop();
+ stop();t0=performance.now();$('go').textContent='Pysäytä';let last='';
+ tick=setInterval(()=>{const e=(performance.now()-t0)/1000,p=R[map][site];
+  if(e>=40){clearInterval(tick);tick=0;$('sec').textContent=0;$('hand').style.left='100%';$('go').textContent='Uudestaan';$('say').textContent='Pommi räjähti';return}
+  $('sec').textContent=Math.ceil(40-e);$('hand').style.left=e/40*100+'%';
+  let i=-1;p.forEach((s,j)=>{if(e>=s[0])i=j});
+  document.querySelectorAll('.steps li').forEach((l,j)=>l.classList.toggle('on',j===i));
+  const m=e>=35?'Et ehdi enää purkaa. Säästä ase.':e>=30?'Purku onnistuu enää kitillä':i<0?'Valmistaudu':p[i][1]+': '+p[i][2];
+  if(m!==last)$('say').textContent=last=m;
+ },100)};
+
+const open=new Set();
+$('list').addEventListener('toggle',e=>{const i=e.target.dataset?.o;if(i)e.target.open?open.add(i):open.delete(i)},true);
+function list(){
+ furia();
+ const f=Object.fromEntries(F.map(i=>[i,$(i).value])),q=f.q.trim().toLowerCase();
+ const all=[...own.map(o=>({...o,so:'own',teams:o.team?[o.team]:[]})),...D].filter(d=>d.map===map);
+ const r=all.filter(d=>(!f.fty||d.ty===f.fty)&&(!f.fte||(d.teams||[]).includes(f.fte))&&(!f.fso||d.so===f.fso)&&(f.fst===''||!!known[d.id]===(f.fst==='1'))&&(!q||[d.name,d.from,d.aim,d.ty,d.side,d.util,...(d.teams||[])].join(' ').toLowerCase().includes(q)));
+ const o={own:0,team:1,valve:2};r.sort((a,b)=>o[a.so]-o[b.so]||(b.c||0)-(a.c||0));
+ $('lt').textContent='Heitot ja kuviot: '+MAPS[map];
+ $('cnt').textContent=`Osaat ${all.filter(d=>known[d.id]).length}/${all.length}`;
+ const none=!D.some(d=>d.map===map&&d.so==='team');
+ $('list').innerHTML=(none?`<p style="padding:0 0 16px">Tälle kartalle ei ole vielä joukkueiden heittoja, joten näet Valven viralliset lineupit.</p>`:'')+(r.map(d=>`<article class="it"><details data-o="${E(d.id)}" ${open.has(d.id)?'open':''}><summary><span class="n">${E(d.ty)}</span> <strong>${E(d.name)}</strong> <span class="mut">${d.so==='valve'?'Valve':d.so==='own'?'Oma':d.teams.map(E).join(', ')+', '+E(d.side)}</span></summary>
+<div class="in">${d.from?`<p>${d.ty==='Kuvio'?'Kohteet':'Paikka'}: ${E(d.from)}</p>`:''}${d.aim?`<p>Tähtäys: ${E(d.aim)}</p>`:''}${d.util?`<p>Utility: ${E(d.util)}</p>`:''}${d.how?`<p>Heitto: ${E(d.how)}</p>`:''}${d.so==='own'&&d.team?`<p>Pelaaja: ${E(d.team)}</p>`:''}${d.n?`<p>Nähty: ${E(d.n)}</p>`:''}
+${d.pos?`<code>${E(d.pos)}</code>`:''}${/^https:\/\//.test(d.url||'')?`<p><a href="${E(d.url)}" target="_blank" rel="noopener">${d.so==='own'?'Avaa video':d.ty==='Kuvio'?'Katso kuvio tutkalla':'Katso heitto kuvina'}</a></p>`:''}
+<div class="act">${d.pos?`<button data-c="${E(d.id)}">Kopioi setpos</button>`:''}${d.so==='own'?`<button data-e="${E(d.id)}">Muokkaa</button><button data-d="${E(d.id)}">Poista</button>`:''}</div></div></details><button class="ok" data-k="${E(d.id)}" aria-pressed="${!!known[d.id]}">Osaan</button></article>`).join('')||'<p>Ei osumia.</p>');
+}
+async function copy(b,s){const t=b.textContent;try{await navigator.clipboard.writeText(s);b.textContent='Kopioitu'}catch{b.textContent='Valitse teksti käsin'}setTimeout(()=>b.textContent=t,1500)}
+const LS='cs2pk',local=()=>{try{localStorage.setItem(LS,JSON.stringify({own,known,ms,days,elo}))}catch{}};
+async function put(id,v){if(!col){local();return true}try{v?await col.doc(id).set(v):await col.doc(id).delete();return true}catch{$('o-msg').textContent='Tallennus epäonnistui. Yritä uudelleen.';return false}}
+$('maps').onclick=e=>{const m=e.target.dataset.m;if(m){map=m;$('o-map').value=m;try{history.replaceState(null,'','#'+m)}catch{}retake();list()}};
+$('site').onclick=e=>{if(e.target.dataset.s){site=e.target.dataset.s;retake()}};
+F.forEach(i=>$(i).addEventListener('input',list));
+$('ccfg').onclick=e=>copy(e.target,$('cfg').textContent);
+$('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const {k,c,e:ed,d}=b.dataset;
+ if(k){const on=!known[k];on?known[k]=1:delete known[k];list();document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus();if(!await put('st-'+k,on?{kind:'st',item:k}:null)){on?delete known[k]:known[k]=1;list()}}
+ if(c)copy(b,[...own,...D].find(x=>x.id===c).pos);
+ if(ed){const o=own.find(x=>x.id===ed);edit=ed;O.forEach(f=>$('o-'+f).value=o[f]||'');$('ft').textContent='Muokkaa heittoa';$('o-cancel').hidden=false;$('od').open=true;$('o-name').focus()}
+ if(d){if(b.dataset.sure){const old=own;own=own.filter(x=>x.id!==d);list();if(!await put(d,null)){own=old;list()}}else{b.dataset.sure=1;b.textContent='Vahvista poisto'}}
+};
+const clear=()=>{edit=null;$('form').reset();$('o-map').value=map;$('ft').textContent='Lisää oma heitto';$('o-cancel').hidden=true};
+$('o-cancel').onclick=clear;
+$('form').onsubmit=async e=>{e.preventDefault();
+ if(!ready){$('o-msg').textContent='Tallennustilaa avataan vielä. Yritä hetken päästä uudelleen.';return}
+ const o=Object.fromEntries(O.map(f=>[f,$('o-'+f).value.trim()]));o.kind='own';o.id=edit||'own-'+Date.now();
+ if(!o.name){$('o-msg').textContent='Anna heitolle nimi.';return}
+ if(o.url&&!/^https:\/\//.test(o.url)){$('o-msg').textContent='Linkin pitää alkaa https://';return}
+ const old=own;own=[...own.filter(x=>x.id!==o.id),o];
+ if(await put(o.id,o)){map=o.map;clear();F.forEach(i=>$(i).value='');retake();list();$('o-msg').textContent=`Tallennettu: ${o.name}`+(col?'':' (vain tähän selaimeen)')}else own=old;
+};
+
+// Faceit
+const LV=[[5,1051,1200],[6,1201,1350],[7,1351,1530],[8,1531,1750],[9,1751,2000],[10,2001,null]];
+const WHY={aim:['Aim-kaksintaistelut','Lisää 10 min deathmatchia pelkillä päälaukauksilla ja 5 min rekyylitreeniä ennen jokaista ottelua.'],util:['Utility puuttui tai myöhästyi','Valitse eniten häviämäsi kartta ja opettele siltä kaksi uutta heittoa Heitot-välilehdeltä.'],ret:['Retake tai post-plant','Aja retake-kelloa viisi kertaa kummallekin sitelle ja pelaa sen jälkeen 15 min retake-palvelimella.'],pos:['Huono asema tai rotaatio','Katso yhdestä häviöstä jokainen kuolemasi. Kirjaa, näkikö kaveri sinut ja oliko sinulla pakoreitti.'],eco:['Talous','Sovi osto tiimin kanssa freezetimen alussa. Tarkista häviöbonus ennen force buyta.'],team:['Kommunikaatio tai tilt','Kerro vain paikka, määrä ja vahinko. Pidä 15 min tauko jokaisen häviön jälkeen.']};
+const DAY=[['aim','10 min','Aim-botit: tähtäin pään korkeudella, yksi laukaus kerrallaan'],['rec','5 min','Rekyyli: AK ja M4 seinään, sitten 10 m etäisyydeltä'],['dm','10 min','Deathmatch: pysähdy ennen jokaista laukausta'],['nade','10 min','Kaksi heittoa listasta, viisi onnistumista peräkkäin'],['demo','5 min','Eilisen ottelun kolme ensimmäistä kuolemaa demolta']];
+let ms=[],days={},elo=null;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('m-map').innerHTML=opt(Object.entries(MAPS));$('m-why').innerHTML=opt([['','Ei mikään erityinen'],...Object.entries(WHY).map(([k,v])=>[k,v[0]])]);
+function faceit(){
+ $('lad').innerHTML=LV.map(([l,a,b])=>{const w=!elo||elo<a?0:!b||elo>b?100:Math.max(4,(elo-a+1)/(b-a+1)*100);return `<div><u><i style="width:${w}%"></i></u><strong>${l}</strong>${a}+</div>`}).join('');
+ const nx=LV.find(x=>x[1]>elo);
+ $('f-et').textContent=!elo?'Syötä Elosi, niin näet matkan seuraavalle tasolle.':!nx?'Olet tasolla 10.':`Tasolle ${nx[0]} puuttuu ${nx[1]-elo} Eloa eli noin ${Math.ceil((nx[1]-elo)/25)} voittoa enemmän kuin häviötä, kun ottelu on noin 25 Eloa.`;
+ const st=Object.keys(MAPS).map(k=>{const a=ms.filter(m=>m.map===k);return{k,n:a.length,w:a.filter(m=>m.res==='V').length}}).filter(x=>x.n).sort((a,b)=>b.w/b.n-a.w/a.n||b.n-a.n);
+ $('ms').innerHTML=st.map(x=>`<div class="mr"><span>${MAPS[x.k]}</span><u><i style="width:${x.w/x.n*100}%"></i></u><span>${Math.round(x.w/x.n*100)} % (${x.w}/${x.n})</span></div>`).join('')||'<p>Kirjaa ensimmäinen ottelu, niin näet vahvat ja heikot karttasi.</p>';
+ const last=[...ms].sort((a,b)=>b.t-a.t),num=x=>x===''||x==null?null:+x;
+ $('ml').innerHTML=last.slice(0,8).map(m=>`<div class="lg"><span><strong>${m.res==='V'?'Voitto':'Häviö'}</strong> ${E(ALL[m.map])}${num(m.k)!=null&&num(m.d)!=null?`, ${num(m.k)}/${num(m.d)}`:''}${num(m.adr)!=null?`, ADR ${num(m.adr)}`:''}<br><span class="mut">${new Date(+m.t).toLocaleDateString('fi-FI')}${WHY[m.why]?', '+WHY[m.why][0]:''}</span></span><button data-x="${E(m.id)}">Poista</button></div>`).join('')||'<p>Ei vielä otteluita.</p>';
+ const c={};last.slice(0,10).forEach(m=>{if(WHY[m.why])c[m.why]=(c[m.why]||0)+1});const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+ const ban=st.filter(x=>x.n>=5).at(-1);
+ $('next').innerHTML='<h3>Seuraava treeni</h3><p style="margin-top:6px">'+(top?`${WHY[top[0]][0]} on yleisin ongelma viimeisissä otteluissasi (${top[1]} kertaa). ${WHY[top[0]][1]}`:'Kirjaa otteluiden suurin ongelma. Tähän tulee treeni sen mukaan, mikä toistuu.')+(ban&&ban.w/ban.n<.45?` Harkitse kartan ${MAPS[ban.k]} bannaamista.`:'')+'</p>';
+ const dn=days[today()]||[];
+ $('day').innerHTML=DAY.map(d=>`<li><label><input type="checkbox" id="d-${d[0]}" ${dn.includes(d[0])?'checked':''}><span><strong>${d[1]}</strong> ${d[2]}</span></label></li>`).join('');
+ $('dc').textContent=`Tänään ${dn.length}/${DAY.length}. Kokonaisia treenipäiviä: ${Object.values(days).filter(a=>a.length>=DAY.length).length}.`;
+}
+$('f-es').onclick=async()=>{const v=+$('f-elo').value;if(!ready)return;if(!(v>=100&&v<=6000)){$('f-et').textContent='Anna Elo väliltä 100-6000.';return}const o=elo;elo=v;faceit();if(!await put('elo',{kind:'elo',v})){elo=o;faceit()}};
+$('mf').onsubmit=async e=>{e.preventDefault();if(!ready){$('m-msg').textContent='Tallennustilaa avataan vielä. Yritä hetken päästä.';return}
+ const t=Date.now(),m={kind:'match',id:'m-'+t,t};['map','res','elo','why'].forEach(f=>m[f]=$('m-'+f).value);
+ const old=ms,oe=elo;ms=[...ms.filter(x=>x.id!==m.id),m];if(m.elo)elo=+m.elo;faceit();
+ if(!await put(m.id,m)){ms=old;elo=oe;faceit();$('m-msg').textContent='Tallennus epäonnistui.';return}
+ if(m.elo){$('f-elo').value=m.elo;await put('elo',{kind:'elo',v:+m.elo})}
+ $('mf').reset();$('m-msg').textContent='Ottelu tallennettu'};
+$('ml').onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Vahvista';return}const old=ms;ms=ms.filter(x=>x.id!==b.dataset.x);faceit();if(!await put(b.dataset.x,null)){ms=old;faceit()}};
+$('day').onchange=async e=>{const k=today(),old=days[k]||[];if(!ready){e.target.checked=!e.target.checked;return}const id=e.target.id,a=DAY.map(d=>d[0]).filter(x=>$('d-'+x).checked);days[k]=a;faceit();$(id).focus();if(!await put('day-'+k,{kind:'day',day:k,done:a})){days[k]=old;faceit()}};
+let tab='retake';
+const show=t=>{tab=t;$('v-retake').hidden=t!=='retake';$('heitot').hidden=$('oma').hidden=t!=='heitot';$('faceit').hidden=t!=='faceit';$('furia').hidden=t!=='furia';$('maps').hidden=t==='faceit';if(t!=='retake'&&tick)stop();document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===t));try{localStorage.setItem('cs2pk-tab',t)}catch{}};
+$('nav').onclick=e=>{if(e.target.dataset.go)show(e.target.dataset.go)};
+{let t='';try{t=localStorage.getItem('cs2pk-tab')}catch{}show(['retake','heitot','furia','faceit'].includes(t)?t:'retake')}
+faceit();
+const hash=()=>{const h=location.hash.slice(1);if(MAPS[h]&&h!==map){map=h;$('o-map').value=h;retake();list()}};
+addEventListener('hashchange',hash);
+const start=s=>{if(s?.tab)show(s.tab);if(s?.map&&MAPS[s.map]){map=s.map;site=s.site||'A';edit=s.edit||null;for(const i in s.v||{})if($(i))$(i).value=s.v[i];if(edit){$('od').open=true;$('ft').textContent='Muokkaa heittoa';$('o-cancel').hidden=false}retake();list()}};
+retake();list();hash();
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({map,site,edit,tab,v:Object.fromEntries([...F,...O.map(f=>'o-'+f),'f-elo',...['map','res','elo','why'].map(f=>'m-'+f)].map(i=>[i,$(i).value]))}));
+hot?.ready?hot.ready(start):start(hot?.data);
+const useLocal=()=>{if(ready)return;ready=true;try{const s=JSON.parse(localStorage.getItem(LS)||'{}');own=s.own||[];known={...s.known,...known};ms=s.ms||[];days=s.days||{};elo=s.elo||null;if(elo&&!$('f-elo').value)$('f-elo').value=elo}catch{}list();faceit()};
+(async()=>{
+ let db=null,uid=null;
+ const slow=setTimeout(useLocal,4000); // ilman tiliä tallennetaan tähän selaimeen
+ try{if(window.claude?.use){db=await claude.use('db');const u=await claude.use('user');uid=u&&await u.id()}}catch{}
+ clearTimeout(slow);
+ if(!db||!uid)return useLocal();
+ const c0=db.collection('data/users/'+uid);
+ try{if(ready){ // tili löytyi vasta myöhemmin: siirrä tässä selaimessa tehdyt merkinnät tilille
+  for(const o of own)await c0.doc(o.id).set({...o,kind:'own'});
+  for(const m of ms)await c0.doc(m.id).set({...m,kind:'match'});
+  for(const k in known)await c0.doc('st-'+k).set({kind:'st',item:k});
+  for(const d in days)await c0.doc('day-'+d).set({kind:'day',day:d,done:days[d]});
+  if(elo)await c0.doc('elo').set({kind:'elo',v:elo});
+  localStorage.removeItem(LS)}}catch{return}
+ col=c0;
+ col.onSnapshot(s=>{own=[];known={};ms=[];days={};elo=null;s.docs.forEach(x=>{const v=x.data();if(v.kind==='own')own.push({...v,id:x.id||v.id});if(v.kind==='st')known[v.item]=1;if(v.kind==='match')ms.push({...v,id:x.id||v.id});if(v.kind==='day')days[v.day]=v.done||[];if(v.kind==='elo')elo=+v.v});ready=true;if(elo&&!$('f-elo').value)$('f-elo').value=elo;list();faceit()},()=>{$('o-msg').textContent='Tallennettujen tietojen haku epäonnistui. Lataa sivu uudelleen.'});
+})();
+}
+</script>
+</body></html>

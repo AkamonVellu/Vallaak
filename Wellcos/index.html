@@ -1,0 +1,371 @@
+<!doctype html><html lang=fi><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Oma tahti</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png"><meta name="theme-color" content="#12493f"><meta name="apple-mobile-web-app-capable" content="yes"><style>
+*{box-sizing:border-box}body{margin:auto;max-width:680px;background:#f3f5ef;color:#183f39;font:16px/1.45 system-ui;padding:16px}header{background:#12493f;color:white;padding:24px;border-radius:22px;position:relative;overflow:hidden}svg{position:absolute;right:0;bottom:0;width:42%}h1{font:36px Georgia;margin:10px 0}small,footer{font-size:13px}section,details{background:white;border-radius:18px;padding:18px;margin:12px 0}button,input,textarea,select{font:inherit;color:inherit;padding:10px 6px;border-radius:10px;border:1px solid #d6e0d9;background:white;min-width:0}button,summary{cursor:pointer;font-weight:600}nav,.row,.scale{display:flex;align-items:center;gap:6px;margin:12px 0}nav>* ,.scale>*{flex:1}.row{justify-content:space-between}.row button{padding-inline:13px}button[aria-pressed=true],.dark{background:#14594c;color:white}h2{font-size:20px;margin:0 0 12px}label{display:block;margin:10px 0}input,textarea{width:100%}input[type=date]{flex:1;text-align:center}select{width:92px}.scale{gap:3px;margin:6px 0 18px}.scale button{padding:10px 0;font-size:14px}footer,#status{color:#49645d}#status{text-align:center;font-size:14px}progress{accent-color:#147461;width:100%}textarea{resize:vertical}pre{white-space:pre-wrap;font:inherit}summary{padding:4px}b{font-weight:600}@media print{header,nav,footer,details,button,#status,#dates{display:none}section{margin:0;padding:0}}
+dialog{width:min(95vw,540px);max-height:90vh;border:none;border-radius:20px;background:#f3f5ef;color:inherit}dialog::backdrop{background:#102e2bb0}dialog select{width:100%}dialog button{overflow-wrap:anywhere}nav{display:grid;grid-template-columns:1fr 1fr}svg text{font:12px system-ui;fill:#183f39}@media print{nav{display:none}} .food{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid #dfe7df}.food b{color:#176656}.summary{background:#fffdf5;border:1px solid #e8dfbe}.summary h2{margin-top:6px}section{overflow-wrap:anywhere}#recipeBox b{white-space:nowrap} .supper{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}.supper td,.supper th{padding:9px 3px;border-bottom:1px solid #d6e0d9;text-align:center;overflow-wrap:anywhere}.supper :is(td,th):first-child{width:42%;text-align:left}.supper th{background:#e2eee3}header{padding:12px 19px;border-radius:16px}header h1{font-size:28px;margin:0}header small{display:none}header svg{width:26%;bottom:-12px}
+nav{display:flex;gap:3px;background:#e2e9e1;border-radius:14px;padding:4px}nav button{font-size:14px;background:transparent;border:0;padding:11px 1px}
+#status{min-height:18px;font-size:12px}section,details{margin:8px 0;padding:16px}details details{background:#f4f6f1}summary{font-size:15px}
+.summary{background:#fff;border:0}article{padding:8px 0 12px;border-bottom:1px solid #e4eae6}
+.line,.line label,.pills{display:flex;align-items:center;gap:8px}.line{justify-content:space-between}.line label{flex:1;margin:0;min-height:44px;cursor:pointer}.line input{width:24px;height:24px;accent-color:#13634d;margin:0}.line button{background:#edf4ef;color:#235d4c;font-size:13px;border:0;padding:10px}
+.line small{color:#567166}.serving{padding-left:32px;font-size:15px;line-height:1.45;color:#354d48}
+article:has(input:checked) .serving{color:#63746e}article:has(input:checked) strong{color:#28755e}
+.edit{padding:10px;background:#f4f7f3;border-radius:12px}.edit select{width:100%}.edit textarea{margin:6px 0}.edit button{font-size:14px;margin:2px 0}
+.veg{padding-top:16px;font-size:15px}.pills{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}.pills button{min-height:43px;font-size:14px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.scale button{min-height:44px}
+@media(max-width:460px){body{padding:9px}#dates button{padding-inline:9px}#dates{gap:4px}nav button{font-size:13px}section{padding:13px}}
+@media print{nav,.edit,.line button{display:none}}
+</style>
+<header><svg viewBox="0 0 180 130" aria-hidden=true><circle cx="116" cy="48" r="29" fill="#ffc879"/><path fill="#438677" d="M0 130Q70 28 180 65V130"/><path fill="#8bbda4" d="M0 130Q125 112 180 42V130"/><path fill="#d2e4bb" d="M48 130Q124 80 180 99V130"/></svg><small>OMA TAHTI &nbsp; / &nbsp; PÄIVÄKIRJA</small><h1>Oma tahti</h1><small>Ruoka ja jaksaminen</small></header>
+<section id="setup"><h2>Ota Oma tahti käyttöön</h2><p id="install">Lisää sivu ensin Safarista Koti-valikkoon ja avaa sitten uusi kuvake.</p><label>Valitse Tiedostot-apista OmaTahti-asetukset.json<input type=file accept=".json,application/json" id="config"></label><p id="err" role="alert"></p></section><div id="shell" hidden><div id=dates class=row><button onclick="shift(-1)" aria-label=Edellinen>‹</button><input id=day type=date aria-label=Päivämäärä><button onclick="shift(1)" aria-label=Seuraava>›</button><button onclick="go(today())">Tänään</button></div>
+<nav><button id=daily onclick="show(false)">Päivä</button><button id=evening onclick="show(4)">Ilta</button><button id=weekly onclick="show(true)">7 päivää</button><button id=trend onclick="show(2)">Kehitys</button></nav>
+<div id=status role=status></div><main></main>
+<details><summary>Tallennus ja varmuuskopio</summary><p>Tiedot säilyvät tässä selaimessa. Avaa aina samasta kotinäytön kuvakkeesta. Yksityinen selaus, tiedoston siirto tai selaintietojen poisto voi hävittää tiedot. Pidä salaamaton varmuuskopio turvassa.</p><button onclick="backup()">Lataa varmuuskopio</button><label>Palauta JSON-tiedostosta<input type=file accept=".json" id=restore></label><button onclick="erase()">Poista valittu päivä</button></details>
+<footer>Kirjaukset säilyvät laitteella. Sovellus tarkistaa päivitykset verkosta. Kaikki kohdat ovat vapaaehtoisia.</footer>
+<dialog id=bank><div class=row><h2>Ateriapankki</h2><button onclick="dlg.close()">Sulje</button></div>
+<label>Lisää päivään<select id=target onchange="bank(this.selectedIndex)"></select></label>
+<small>Annokset ovat muokattavia esimerkkejä. Valitse ateria napauttamalla.</small>
+<details><summary>Kokoa ateria vanhoista ohjelmista</summary><p>Muokattavia esimerkkejä aiemmista ohjeistasi. Määrät ovat vanhoista ohjelmista, eivät nykyisen palautumisjakson tavoitteita. Kasvisyhdistelmät ovat sovelluksia. Lisäravinteet on jätetty pois.</p><label>Esimerkkipohja<select id=modelChoice onchange="composeMeal()"></select></label><div id=components></div><button onclick="useCombo()">Siirrä omaan annokseen</button></details><details><summary>Jaa vuoka tai kattilallinen annoksiin</summary>
+<label>Ruoan nimi<input id=dish placeholder="Esim. kanapasta"></label>
+<label>Montako yhtä suurta annosta koko ruoasta tulee?<input id=count type=number min=1 max=8 value=6 oninput="calc()"></label>
+<label>Kypsä ruoka ilman astiaa, g (valinnainen)<input id=grams type=number min=1 step=any oninput="calc()"></label>
+<p id=result>1/6 koko ruoasta</p><button id=apply onclick="applyCalc()">Siirrä annos alla olevaan kenttään</button></details>
+<label>Oma annos<textarea id=custom rows=3></textarea></label>
+<button onclick="storeMeal()">Tallenna pankkiin</button> <button class=dark onclick="if($('#custom').value.trim())pick($('#custom').value.trim())">Käytä päivässä</button>
+<label>Näytä omat ja<select id=filter onchange="list()"><option>Kaikki</option><option>Aamu</option><option>Pääruoka</option><option>Välipala</option><option>Ilta</option></select></label><div id=items></div></dialog>
+<dialog id="recipeBox"></dialog></div><script>
+const configKey='ot-profile-1'
+const find=id=>document.getElementById(id)
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>find('err').textContent='Offline-käyttö ei ole käytettävissä.')
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)find('install').textContent='Tuo asetukset kerran. Palauta vanhat kirjaukset sen jälkeen kohdasta Tallennus ja varmuuskopio.'
+function parseProfile(raw){
+let p=JSON.parse(raw)
+if(!p||!Array.isArray(p.book)||p.book.length!==50||!Array.isArray(p.combos)||!p.combos.length||![p.day,p.start].every(d=>/^\d{4}-\d\d-\d\d$/.test(d))||/[<>]/.test(JSON.stringify(p)))throw Error()
+return p
+}
+find('config').onchange=async e=>{try{let raw=await e.target.files[0].text();parseProfile(raw);localStorage.setItem(configKey,raw);location.reload()}catch{find('err').textContent='Tarkista asetustiedosto ja laitteen tallennustila.'}}
+let profile
+try{let raw=localStorage.getItem(configKey);if(raw)profile=parseProfile(raw)}catch{find('err').textContent='Tarkista tallennustila tai tuo asetukset uudelleen.'}
+find('setup').hidden=!!profile
+find('shell').hidden=!profile
+</script><script>
+const $=s=>document.querySelector(s),key='omatahti1',day=$('#day'),iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=()=>iso(new Date()),offset=n=>{let d=new Date(day.value+'T12:00');d.setDate(d.getDate()+n);return iso(d)},labels=['Lounas kasviksineen','Iltapäivän välipala','Oma rauhallinen hetki','Liikunta voinnin mukaan','Mieliala','Stressi','Väsymys klo 16–18','Iltanälkä','Syömisen hallinnan tunne','Uni (h)','Askeleet','Paino (kg)','Päivän huomio'],esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+let data={},week=false,blocked=false
+try{data=JSON.parse(localStorage.getItem(key)||'{}');localStorage.setItem(key,JSON.stringify(data))}catch{blocked=true}
+function msg(t){$('#status').textContent=blocked?'Tallennus estetty. Lataa varmuuskopio ennen sulkemista.':t}
+function save(){try{if(!blocked)localStorage.setItem(key,JSON.stringify(data))}catch{blocked=true}msg('Tallennettu selaimeen')}
+function go(d){day.value=d||today();show(week)}
+function shift(n){go(offset(n))}
+day.onchange=()=>go(day.value)
+function set(i,v){if(typeof pairUndo!=='undefined'&&pairUndo?.d===day.value&&[14,18,30,34].includes(i)&&!pairBusy)pairUndo=null;let a=data[day.value]??={};if(v==='')delete a[i];else a[i]=v;if(i===25||i===18||i===34){if(a[25])a[42]=a[18]||dayMeals(day.value)[4];else delete a[42]}if(!Object.keys(a).length)delete data[day.value];save()}
+const phases=['Palautuminen','Painon ylläpito','Painonpudotus'],times=['7.30','11.30','14.30','17.30','20.30'],names=['Aamiainen','Lounas','Välipala','Päivällinen','Iltapala']
+function plan(a){
+let d=day.value,prev=Object.keys(data).filter(x=>x<d).sort().reverse(),phase=a[13]||prev.map(x=>data[x][13]).find(Boolean)||phases[0],last=prev.find(x=>data[x][13]===phase&&data[x][14]),weekend=[0,6].includes(new Date(d+'T12:00').getDay()),kind=a[19]||'Kotona',family=a[20]||(home(d)===6?'7 hengen arki':'Kahdestaan')
+let meals=d===profile.day?names.map(()=> 'Leikkausyksikön ohjeen mukaan'):dayMeals(d)
+let sel=(l,k,opts,v)=>'<label>'+l+'<select style="width:100%" onchange="set('+k+',this.value===resetFamily?deleteValue:this.value);show(false)">'+opts.map(x=>'<option '+(x===v?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
+return '<details id=options><summary>Vakioateriat ja jakso</summary>'+pairing(d)+sel('Jakso tästä päivästä alkaen',13,phases,phase)+'<small>'+['Seuraa jaksamista. Leikkausyksikön ruokailu- ja liikkumisohjeet ovat ensisijaisia.','Merkitse annokset, joilla jaksat arjessa ja olet sopivan kylläinen.','Käytä itsellesi sovittuja annoksia. Ohjelma ei pienennä niitä automaattisesti.'][phases.indexOf(phase)]+'</small>'+'<button onclick="remember()">Tallenna kopioitavaksi</button>'+(last?' <button onclick="copyPlan(&quot;'+last+'&quot;)">Kopioi saman jakson annokset '+last.split('-').reverse().join('.')+'</button>':'')+'<p><small>Kopiointi tuo vain ateriat. Kuittaukset pysyvät päiväkohtaisina.</small></p></details><details><summary>Liikunta, kuntoutus ja huominen</summary>'+['Oma liikuntasuunnitelma','Fysioterapeutin ohjeet','Mitä valmistelen huomiseksi?'].map((l,i)=>'<label>'+l+'<textarea oninput="set('+(26+i)+',this.value)">'+esc(a[26+i])+'</textarea></label>').join('')+'</details>'
+}
+const resetFamily='Valitse',deleteValue='',yes='Kyllä'
+function remember(){let p=$('#options select').value;set(13,p);document.querySelectorAll('article .edit textarea').forEach((el,i)=>set(14+i,(i===1||i===3)&&linkedMeal(el.value)&&el.value===preset(day.value)[i]?deleteValue:el.value||el.placeholder));msg('Päivän annokset tallennettu. Voit kopioida ne seuraavalle päivälle.')}
+function copyPlan(d){if(confirm('Korvataanko tämän päivän ateriatekstit?')){names.forEach((_,i)=>set(14+i,data[d][14+i]||''));show(false)}}
+function show(w){week=w;$('#evening').setAttribute('aria-pressed',w===4);$('#daily').setAttribute('aria-pressed',!w);$('#weekly').setAttribute('aria-pressed',w===true);msg(data[day.value]?'Tallennettu selaimeen':'');$('#trend').setAttribute('aria-pressed',w===2);if(w===3)return menu();if(w===2)return trends();if(w===true)return report()
+let a=data[day.value]||{},L=labels
+if(w!==4){$('main').innerHTML=overview(day.value)+(day.value===profile.day?'':plan(a));return}
+$('main').innerHTML='<details><summary>Mitat · paino, vyötärö, uni ja askeleet</summary>'+L.slice(9,12).map((l,j)=>'<label>'+l+'<input type=number min=0 step=any max='+[24,200000,500][j]+' value="'+esc(a[9+j])+'" oninput="set('+(9+j)+',this.validity.valid?this.value:NN);this.reportValidity()"></label>').join('').replaceAll('NN',"''")+'<label>Vyötärönympärys (cm)<input inputmode=decimal placeholder="Esim. 112,5" value="'+esc(a[43])+'" oninput="waistInput(this)" onblur="this.reportValidity()"></label><small>Esimerkiksi kerran kuussa samoissa oloissa. Mittaa seisten paljaalta iholta 1–2 cm navan yläpuolelta tavallisen uloshengityksen jälkeen.</small></details><section><h2>Miltä päivä tuntui?</h2><small>1 = heikko tai vähäinen · 10 = vahva tai voimakas. Poista valinta napauttamalla uudelleen.</small><p></p>'+L.slice(4,9).map((l,j)=>'<b>'+l+'</b><div class=scale role=group aria-label="'+l+'">'+Array.from({length:10},(_,k)=>'<button aria-pressed="'+(a[j+4]==k+1)+'" onclick="rate(this,'+(j+4)+')">'+(k+1)+'</button>').join('')+'</div>').join('')+'<textarea rows=2 aria-label="Päivän huomio" placeholder="Mikä auttoi tänään?" oninput="set(12,this.value)">'+esc(a[12])+'</textarea>'+L.slice(2,4).map((l,i)=>'<label class=row>'+l+'<select onchange="set('+(i+2)+',this.value)">'+['','Kyllä','Ei'].map(x=>'<option value="'+x+'" '+(a[i+2]===x?'selected':'')+'>'+(x||'Valitse')+'</option>').join('')+'</select></label>').join('')+'</section><button class=dark style="width:100%" onclick="show(true);scrollTo(0,0)">Katso viikon yhteenveto</button>'}
+function rate(b,i){let v=b.getAttribute('aria-pressed')==='true'?'':b.textContent;for(let x of b.parentNode.children)x.setAttribute('aria-pressed',x.textContent===v);set(i,v)}
+function waistInput(el){
+let v=el.value.trim().replace(',','.')
+if(v&&(!/^\d{1,3}(\.\d)?$/.test(v)||+v<=0)){el.setCustomValidity('Anna senttimetrit, esimerkiksi 112,5');msg('Tarkista vyötärömitta. Muutosta ei tallennettu.');return}
+el.setCustomValidity('');set(43,v)
+}
+const fiDate=d=>d.split('-').reverse().join('.'),decimal=n=>n.toLocaleString('fi',{maximumFractionDigits:1})
+function waist(end){
+let ds=Object.keys(data).filter(d=>d<=end&&Number(data[d]?.[43])>0).sort().reverse()
+if(!ds.length)return '<h3>Vyötärönympärys</h3>Ei vielä mittauksia.'
+let [d,p]=ds,v=+data[d][43],diff=p?Math.round((v-data[p][43])*10)/10:0
+return '<h3>Vyötärönympärys</h3><b>'+decimal(v)+' cm</b> · '+fiDate(d)+'<br><small>'+(p?'Muutos '+(diff>0?'+':'')+decimal(diff)+' cm verrattuna mittaan '+decimal(+data[p][43])+' cm ('+fiDate(p)+')':'Ensimmäinen mittaus')+'</small>'
+}
+function snackName(s){
+let v=s.trim().replace(/\s+/g,' ')
+if(/^Smoothie • 250 g rahkaa, 1 banaani, [\d.,]+ g marjoja, [\d.,]+ g öljyä ja makeutusainetta$/.test(v)||/^((vaimon|oma) )?smoothie$/i.test(v))return 'Smoothie'
+let i=choices[4].findIndex(x=>x[0]===v)
+if(i>=0)return ['Ruisleivät ja kananmunat','Iltapuuro','Jogurttikulho'][i]
+return v
+}
+function supper(days){
+let groups=new Map(),legacy=false
+for(let d of days){
+let a=data[d];if(!a?.[25])continue
+let raw=a[42]||a[18]||(d!==profile.day?dayMeals(d)[4]:'')
+if(!raw?.trim())continue
+if(!a[42]&&!a[18])legacy=true
+let n=snackName(raw),row=groups.get(n)||[[],[],[]]
+row[2].push(d)
+for(let k of [7,8])if(+a[k]>=1&&+a[k]<=10)row[k-7].push(+a[k])
+groups.set(n,row)
+}
+let cell=v=>v.length?'<b>'+decimal(v.reduce((a,b)=>a+b)/v.length)+'</b><br><small>'+v.length+(v.length===1?' arvio':' arviota')+'</small>':'Ei arviota'
+return '<h3>Iltapala ja iltanälkä</h3>'+(groups.size?'<table class=supper><thead><tr><th>Iltapala</th><th>Nälkä ↓</th><th>Hallinta ↑</th></tr></thead><tbody>'+[...groups].map(([n,[v,w,ds]])=>'<tr><td>'+esc(n)+'<br><small>'+ds.length+' '+(ds.length===1?'ilta':'iltaa')+'</small></td><td>'+cell(v)+'</td><td>'+cell(w)+'</td></tr>').join('')+'</tbody></table><p><small>Keskiarvot asteikolla 1–10. Pienempi nälkäluku tarkoittaa vähäisempää nälkää ja suurempi hallintaluku vahvempaa hallinnan tunnetta. Puuttuvat arviot ohitetaan erikseen. Muutama ilta ei vielä kerro pysyvästä erosta.</small></p>'+(legacy?'<small>Vanhoille kuittauksille, joista puuttui ateriateksti, käytettiin päivän suunnitelmaa.</small>':''):'<p>Kuittaa syöty iltapala ja arvioi illalla nälkä ja syömisen hallinta. Vertailu ilmestyy tähän.</p>')
+}
+function report(){let days=Array.from({length:7},(_,i)=>offset(i-6)),arr=days.map(d=>data[d]).filter(Boolean),avg=v=>v.length?(v.reduce((a,b)=>a+Number(b),0)/v.length).toLocaleString('fi',{maximumFractionDigits:1}):'–',date=d=>d.split('-').reverse().join('.')
+let h='<section><h2>'+date(days[0])+' – '+date(day.value)+'</h2>'+arr.length+' kirjattua päivää. Tyhjät kohdat ohitetaan.'
+h+=supper(days)+waist(day.value);if(arr.length){h+='<p>Kasviksia päivällisellä · '+arr.filter(a=>a[40]).length+' merkintää</p>';h+='<p>Ateriakuittauksia '+arr.reduce((s,a)=>s+names.filter((_,i)=>i===2?a[1]===yes:a[21+i]).length,0)+'</p>';labels.slice(0,12).forEach((l,i)=>{let v=arr.map(a=>a[i]).filter(Boolean);if(v.length)h+='<div class=row>'+l+'<b>'+(i<4?v.filter(x=>x==='Kyllä').length+' / '+v.length:avg(v)+' ('+v.length+' pv)')+'</b></div>'})
+h+='<small>Rutiineissa kyllä-vastaukset / vastaukset. Muissa keskiarvo.</small><h3>Välipala ja iltapäiväväsymys</h3>'+['Kyllä','Ei'].map((x,i)=>{let v=arr.filter(a=>a[1]===x&&a[6]).map(a=>a[6]);return (i?'Ilman välipalaa':'Välipalapäivinä')+' · '+avg(v)+' ('+v.length+' pv)'}).join('<br>')+'<p><small>Vertailu ei osoita syytä. Omat muistiinpanot jäävät pois yhteenvedosta.</small></p><button onclick="print()">Tulosta tai tallenna PDF</button>'}
+$('main').innerHTML=h+'</section>'}
+function erase(){if(data[day.value]&&confirm('Poistetaanko päivän '+day.value+' kirjaukset?')){delete data[day.value];save();show(week)}}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='OmaTahti-'+today()+'.json';a.click()}
+$('#restore').onchange=async e=>{try{let o=JSON.parse(await e.target.files[0].text());if(!o||Array.isArray(o)||typeof o!=='object'||!Object.entries(o).every(([d,a])=>d==='omat'?Array.isArray(a)&&a.every(x=>typeof x==='string'):/^\d{4}-\d\d-\d\d$/.test(d)&&a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([k,v])=>/^(\d|1[0-9]|2[0-9]|3[02456789]|4[01234])$/.test(k)&&typeof v==='string'&&(k<4?['Kyllä','Ei'].includes(v):k>=12||Number.isFinite(+v)))))throw Error();if(confirm('Yhdistetäänkö tiedot? Samojen päivien merkinnät korvataan.')){if(o.omat)o.omat=[...new Set([...own(),...o.omat])];dishUndo=null;Object.assign(data,o);save();show(week)}}catch{alert('Tarkista varmuuskopiotiedosto.')}e.target.value=''}
+const ideas=[
+['Aamu','Oma smoothie • 250 g rahkaa, banaani, marjoja, öljyä ja makeutusainetta'],
+['Aamu','Kaurapuuro • kulhollinen puuroa, raejuustoa ja marjoja'],
+['Aamu','Munakas • kaksi munaa, tomaattia ja täysjyväleipää'],
+['Pääruoka','Lohikeitto • kulhollinen keittoa ja ruisleipää'],
+['Pääruoka','Kanapasta • yksi valmiiksi jaettu rasia ja salaattia'],
+['Pääruoka','Uunilohi • lohipala, perunaa ja uunikasviksia'],
+['Pääruoka','Tortillat • täytteeksi kanaa tai papuja, kasviksia, juustoa ja salsaa'],
+['Pääruoka','Makaronilaatikko • yksi laskurilla jaettu pala ja porkkanaraastetta'],
+['Pääruoka','Buffet • kasviksia, proteiinia ja perunaa, riisiä tai pastaa'],
+['Välipala','Rahkakulho • rahka, banaani ja kourallinen pähkinöitä'],
+['Välipala','Matkalle • täytetty ruisleipä, jogurtti ja hedelmä'],
+['Välipala','Tuorepuuro • kaurahiutaleita, jogurttia ja marjoja valmiiksi illalla'],
+['Ilta','Ruisleivät • kaksi leipää, kananmunaa, kurkkua ja hedelmä'],
+['Ilta','Iltapuuro • kulhollinen puuroa, marjoja ja raejuustoa'],
+['Ilta','Jogurttikulho • jogurttia, mysliä, marjoja ja pähkinöitä']]
+let slot=1,metric=6,span=28
+const own=()=>data.omat||[],dlg=$('#bank')
+function bank(i=1){
+if(day.value===profile.day){msg('Leikkauspäivänä noudata yksikön ohjeita.');return}
+slot=i
+$('#target').innerHTML=names.map((n,j)=>'<option '+(i===j?'selected':'')+'>'+n+'</option>').join('')
+$('#custom').value=data[day.value]?.[14+i]||$('#meal'+i)?.value||''
+$('#filter').value=['Aamu','Pääruoka','Välipala','Pääruoka','Ilta'][i]
+list();if(!dlg.open)dlg.showModal();dlg.scrollTop=0
+}
+function list(){
+let cat=$('#filter').value
+$('#items').innerHTML=[...own().map((x,i)=>['Omat',x,i]),...ideas.filter(x=>!x[1].startsWith("Oma smoothie")), ...["Aamu","Välipala","Ilta"].filter(c=>c===cat||(cat==="Kaikki"&&c==="Aamu")).map(c=>[c,mix(day.value)[0]])].filter(([c])=>cat==='Kaikki'||cat===c||c==='Omat').map(([c,x,i])=>'<div class=row><button style="text-align:left;flex:1;font-weight:400" onclick="pick(this.textContent)">'+esc(x)+'</button>'+(c==='Omat'?'<button aria-label="Poista pankista" onclick="removeMeal('+i+')">×</button>':'')+'</div>').join('')
+}
+function removeMeal(i){if(confirm('Poistetaanko annos pankista? Päiväkirjamerkinnät säilyvät.')){data.omat.splice(i,1);save();list()}}
+function pick(x){if(data[day.value]?.[14+slot]&&data[day.value][14+slot]!==x&&!confirm('Korvataanko tämän aterian teksti?'))return;set(14+slot,x);dlg.close();show(false);$('#row'+slot).scrollIntoView({block:'center'})}
+function storeMeal(){let x=$('#custom').value.trim();if(!x)return;data.omat=[x,...own().filter(v=>v!==x)];save();list();$('#items').scrollIntoView({block:'nearest'})}
+function calc(){
+let n=+$('#count').value,g=+$('#grams').value
+let ok=Number.isInteger(n)&&n>=1&&n<=8&&g>=0&&$('#grams').validity.valid&&(!g||g>=n)
+let s=ok?'1/'+n+' koko ruoasta'+(g?' • noin '+Math.round(g/n)+' g / annos':''):''
+$('#result').textContent=s||'Tarkista annosmäärä ja paino.'
+$('#apply').disabled=!s
+return s
+}
+function applyCalc(){$('#custom').value=[$('#dish').value.trim()||'Kotiruoka',calc()].join(' • ');$('#custom').focus()}
+function trends(){
+let days=Array.from({length:span},(_,i)=>offset(i+1-span)),v=days.map(d=>data[d]?.[metric]?Number(data[d][metric]):null),a=v.filter(x=>x!==null),fmt=x=>x.toLocaleString('fi',{maximumFractionDigits:2}),dt=d=>d.slice(8)+'.'+d.slice(5,7)+'.'
+let h='<section><h2>Kehitys</h2><select aria-label="Mittari" style="width:100%" onchange="metric=+this.value;trends()">'+labels.slice(4,12).map((l,i)=>'<option value="'+(i+4)+'" '+(metric===i+4?'selected':'')+'>'+l+'</option>').join('')+'<option value="43" '+(metric===43?'selected':'')+'>Vyötärönympärys (cm)</option></select><div class=row>'+[7,28,90].map(n=>'<button aria-pressed="'+(span===n)+'" onclick="span='+n+';trends()">'+n+' päivää</button>').join('')+'</div><small>'+dt(days[0])+' – '+dt(days.at(-1))+' · '+a.length+' kirjausta</small>'
+if(!a.length)h+='<p>Tälle ajalle ei vielä ole merkintöjä. Valitse toinen mittari tai kirjaa päivä.</p>'
+else{
+let lo=metric<9?1:(metric===11||metric===43)?Math.max(0,Math.floor(Math.min(...a))-1):0,hi=metric<9?10:Math.ceil(Math.max(...a))+1,X=i=>50+i*293/(span-1),Y=x=>155-135*(x-lo)/(hi-lo)
+h+='<p>Keskiarvo <b>'+fmt(a.reduce((s,x)=>s+x,0)/a.length)+'</b> · Viimeisin <b>'+fmt(a.at(-1))+'</b></p><svg style="position:static;width:100%" viewBox="0 0 355 185" role="img" aria-label="Mittaukset aikajärjestyksessä">'+[lo,(lo+hi)/2,hi].map(x=>'<path stroke="#d3e2d9" d="M50 '+Y(x)+'h293"/><text x="46" y="'+(Y(x)+4)+'" text-anchor="end">'+fmt(x)+'</text>').join('')+v.map((x,i)=>x===null?'':(i&&v[i-1]!==null?'<line stroke="#15735a" stroke-width="2" x1="'+X(i-1)+'" y1="'+Y(v[i-1])+'" x2="'+X(i)+'" y2="'+Y(x)+'"/>':'')+'<circle cx="'+X(i)+'" cy="'+Y(x)+'" r="'+(span===90?2:4)+'" fill="#15735a"><title>'+dt(days[i])+' '+fmt(x)+'</title></circle>').join('')+'<text x="50" y="178">'+dt(days[0])+'</text><text x="343" y="178" text-anchor="end">'+dt(days.at(-1))+'</text></svg><small>Tyhjät päivät jäävät pois keskiarvosta.</small><details><summary>Päiväkohtaiset arvot</summary>'+v.map((x,i)=>x===null?'':'<div class=row>'+dt(days[i])+'<b>'+fmt(x)+'</b></div>').reverse().join('')+'</details>'
+}
+$('main').innerHTML=h+'</section>'
+}
+
+const book=profile?.book||[];
+const dateNum=d=>Date.parse(d+'T00:00:00Z')/86400000,baseDay=dateNum(profile?.start||'2023-01-01'),mod=(x,n)=>(x%n+n)%n,plus=(d,n)=>new Date((dateNum(d)+n)*86400000).toISOString().slice(0,10),dow=d=>mod(dateNum(d)-baseDay,7)
+const home=d=>data[d]?.[20]==='Kahdestaan'?2:data[d]?.[20]==='7 hengen arki'?6:mod(dateNum(d)-baseDay+2,14)<7?6:2
+const cycle=[[1,2,3,36],[6,10,14,27],[21,18,11,39],[13,5,46,8]]
+const startDay=d=>d
+function dinner(d){
+let s=startDay(d),id=cycle[mod(Math.floor((dateNum(d)-baseDay)/7),4)][Math.floor(dow(d)/2)]
+return book[+(data[s]?.[29]||id)-1]||book[id-1]
+}
+const portion=r=>r.id+' '+r.n+' • 1 reseptiannos'
+const choices={
+0:[['Kaurapuuro • 60 g kaurahiutaleita, 200 g raejuustoa ja 100 g marjoja',440,33],['Rahkakulho • 250 g rahkaa, 60 g kaurahiutaleita, 100 g marjoja ja 30 g cashewpähkinöitä',600,40]],
+2:[['200 g rahkaa, banaani ja 20 g pähkinöitä',360,24],['2 ruisleipäviipaletta (80 g), 150 g raejuustoa, 100 g kurkkua ja omena',410,26],['Matkalle • 2 viipaletta ruisleipää (80 g), 60 g kalkkunaleikettä, 20 g juustoa ja banaani',420,27],['200 g rahkaa, omena ja 30 g cashewpähkinöitä',380,25]],
+4:[['2 ruisleipäviipaletta (80 g), 2 kananmunaa, 10 g levitettä, kurkkua ja omena',490,21],['Puuro • 60 g kaurahiutaleita, 150 g raejuustoa, 100 g marjoja ja 20 g pähkinöitä',515,31],['Jogurttikulho • 250 g maustamatonta jogurttia, 60 g mysliä, 100 g marjoja ja 15 g pähkinöitä',510,19]]}
+function mix(d){
+let last=Object.keys(data).filter(x=>x<=d&&data[x][35]).sort().pop()
+let [b,o]=String(data[last]?.[35]||'100,10').split(',').map(Number)
+if(!Number.isFinite(b+o)||b<0||o<0){b=100;o=10}
+return ['Smoothie • 250 g rahkaa, 1 banaani, '+b+' g marjoja, '+o+' g öljyä ja makeutusainetta',Math.round(265+b*.45+9*o),Math.round(26+b*.01),b,o]
+}
+function changeMix(){
+let b=$('#berry'),o=$('#oil')
+if(![b,o].every(el=>el.reportValidity()))return
+set(35,b.value+','+o.value);show(false)
+}
+function preset(d){
+let a=data[d]||{},i=dow(d),y=plus(d,-1),kind=a[19],snack=kind==='Työreissu'?2:[0,1,3,0,1,3,0][i]
+return [mix(d)[0],kind==='Buffet'?'Buffet • alkuun lautasellinen, puolet kasviksia, neljännes proteiinia ja neljännes perunaa, riisiä tai pastaa. Lisää nälän mukaan.':kind==='Työreissu'?'Lounasravintolassa koottu lautanen ja leipä. Lisää tarpeen mukaan.':y===profile.day?'Valmiiksi varattu lounas hoito-ohjeiden mukaan':nextLunch(y),choices[2][snack][0],easy(d)?'Kotiruoka • proteiini ja lisäke sekä kasviksia oman lautasen mallilla':portion(dinner(d)),choices[4][i%2][0]]
+}
+function dayMeals(d){
+if(d===profile.day)return names.map(()=> 'Leikkausyksikön ohjeen mukaan')
+return preset(d).map((m,j)=>data[d]?.[14+j]||defaults(d,j)||m)
+}
+function estimates(d,m){
+let values=m.map(t=>{
+let r=book.find(x=>[portion(x),portion(x)+' • eilinen rasia','Lounasrasia • '+portion(x)].includes(t))
+if(r)return [+r.k,Number(r.p.replace(',','.'))]
+return [mix(d),...Object.values(choices).flat()].find(x=>x[0]===t)?.slice(1,3)
+})
+let known=values.filter(Boolean),sum=i=>Math.round(known.reduce((a,x)=>a+x[i],0))
+return '<details><summary>Ravintoarviot · '+known.length+'/5 ateriaa</summary>'+values.map((v,j)=>'<div class=row>'+names[j]+'<b>'+(v?Math.round(v[0])+' kcal · '+Math.round(v[1])+' g':'Ei arviota')+'</b></div>').join('')+(known.length?'<p><b>'+(known.length===5?'Päivän suunnitelma':'Vain tunnistetut ateriat')+' noin '+sum(0)+' kcal ja '+sum(1)+' g proteiinia</b></p>':'')+'<small>Arvio suunnitelluista annoksista. Reseptien luvut ovat omasta reseptipankistasi, muiden aterioiden luvut suuntaa antavia. Tuotteet, lisukkeet ja annoskoko vaikuttavat. Omat tekstit jätetään pois, jos niitä ei tunnisteta. Luvut eivät ole tavoite tai yläraja.</small></details>'
+}
+let pairUndo,pairBusy=false
+function pairMeals(mode){
+let d=day.value,a=data[d]||{}
+pairBusy=true;if(mode==='undo'){
+if(pairUndo?.d!==d){pairBusy=false;return}
+for(let [k,v] of pairUndo.vals)set(k,v||'')
+pairUndo=null
+}else{
+let keys=mode==='always'?[14,18,30,34]:[14,18]
+pairUndo={d,vals:keys.map(k=>[k,a[k]])}
+if(mode==='always'){set(30,choices[0][0][0]);set(34,'@smoothie');set(14,'');set(18,'')}
+else{set(14,choices[0][0][0]);set(18,mix(d)[0])}
+}
+pairBusy=false;show(false)
+}
+function pairing(d){
+return '<details><summary>Puuro aamulla ja smoothie illalla</summary><p>Klo 7.30 kaurapuuro, raejuusto ja marjat. Klo 20.30 tuttu smoothie. Valinta vaihtaa tämän päivän aamiaisen ja iltapalan. Välipala säilyy ennallaan.</p><button onclick="pairMeals(1)">Kokeile tänään</button> <button onclick="pairMeals(&quot;always&quot;)">Vakiona tästä alkaen</button><p><small>Tulevien päivien erikseen tallennetut ateriat säilyvät.</small></p></details>'+(pairUndo?.d===d?'<button onclick="pairMeals(&quot;undo&quot;)">Kumoa aamu- ja iltapalan vaihto</button>':'')
+}
+function switchFood(j,n){
+let x=n==='auto'?'':n==='mix'?mix(day.value)[0]:choices[j][+n][0]
+if(data[day.value]?.[14+j]&&!confirm('Vaihda tämän päivän ateriateksti?')){show(false);return}
+set(14+j,x);show(false)
+}
+function markMeal(j,ok){set(j+21,ok?'on':'');if(j===2)set(1,ok?'Kyllä':'')}
+function massNote(d,j,x){
+if(j!==1&&j!==3)return ''
+let cooked=j===1?plus(d,-1):d,r=dinner(cooked),s=startDay(cooked),g=Number(data[s]?.[36])
+if(data[s]?.[41]!==String(batch(s))||easy(cooked)||!(g>0&&Number.isFinite(g))||![portion(r),portion(r)+' • eilinen rasia','Lounasrasia • '+portion(r)].includes(x))return ''
+return '<br><b>Noin '+Math.round(g/batch(s))+' g / annos</b>'
+}
+function weigh(){
+let input=$('#potWeight');if(!input.reportValidity())return
+let d=day.value;day.value=startDay(d);set(36,input.value);set(41,String(batch(d)));day.value=d;keepPanel("cooking",()=>show(false))
+}
+function summaryCard(d){
+let a=data[d]||{},m=dayMeals(d),s=mix(d),tom=plus(d,1),batchday=startDay(d),size=batch(batchday)
+let phase=Object.keys(data).filter(x=>x<=d&&data[x][13]).sort().pop()
+let note=tom===profile.day?'Tarkista leikkausyksikön ohjeet.':('Lounas • '+dayMeals(tom)[1]+' · Välipala klo 14.30 • '+dayMeals(tom)[2])
+return (data[offset(-1)]?.[28]?'<section>Muistutus · '+esc(data[offset(-1)][28])+'</section>':'')+'<section class="summary mealEdit"><small>OMA TAHTI  /  0.7.1 · '+esc(data[phase]?.[13]||phases[0])+'</small><h2>Päivän ateriat</h2>'+m.map((x,j)=>mealRow(x,j,a,d)).join('')+veggies(a)+'</section><button class=dark style="width:100%" onclick="show(4);scrollTo(0,0)">Iltakirjaus</button><details id=tomorrow><summary>Huomisen lounas ja välipala</summary><p>'+esc(note)+'</p></details><div id=mealStats>'+estimates(d,m)+'</div>'+'<details><summary>Oman smoothien määrät</summary><p>Alkuarvio on 100 g marjoja ja 10 g öljyä. Muutos koskee vakiosmoothieta kaikilla aterioilla tästä päivästä alkaen. Tallennetut ateriatekstit pysyvät ennallaan.</p><label>Marjat (g)<input id=berry type=number min=0 required value="'+s[3]+'"></label><label>Öljy (g)<input id=oil type=number min=0 required step=0.1 value="'+s[4]+'"></label><button onclick="changeMix()">Tallenna määrät</button></details>'
+}
+function batch(d){let v=Number(data[d]?.[37]);return home(d)+([0,1,2].includes(v)?v:2)}
+function easy(d){return !data[d]?.[29]||data[d][29]==='0'}
+function nextLunch(y){
+let a=data[y]||{}
+if(a[38]==='2'||a[38]==='1')return 'Lounasrasia • '+(a[17]||(easy(y)?'eilistä kotiruokaa ja kasviksia':portion(dinner(y))))
+return (a[38]==='0'?'Varalounas':'Jos rasia jäi, käytä se. Muuten varalounas')+' • valmis keitto, täytetty ruisleipä ja valmiita kasviksia'
+}
+function easyPanel(d){
+let a=data[d]||{},r=dinner(d),b=batch(d),extra=Number(a[37]??2),simple=easy(d)
+let select=(k,title,values,val)=>'<label>'+title+'<select style="width:100%" onchange="changeCount('+k+',this.value)">'+values.map(([v,t])=>'<option value="'+v+'" '+(String(val)===String(v)?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
+return '<details id=cooking><summary>Perheen ruoka ja annosmäärät</summary>'+select(19,'Lounas',['Kotona','Buffet','Työreissu'].map(x=>[x,x]),a[19]||'Kotona')+select(20,'Ruokailijat',[['7 hengen arki','Koko perhe · noin 6 annosta'],['Kahdestaan','Kahdestaan · 2 annosta']],home(d)===6?'7 hengen arki':'Kahdestaan')+select(37,'Lounasvaraus, jos mahtuu',[[0,'Vain päivällinen'],[1,'Yksi lisäannos'],[2,'Kaksi lisäannosta']],extra)+'<p><b>'+home(d)+' + '+extra+' = '+b+' annosta</b><br>Enintään 8 annosta. Pienempi määrä käy hyvin.</p><label>Päivällinen<select id="familyRecipe" style="width:100%" onchange="changeDish(this.value)"><option value="0" '+(simple?'selected':'')+'>Oma kotiruoka ilman reseptiä</option>'+book.map((x,i)=>'<option value="'+(i+1)+'" '+(!simple&&x===r?'selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select></label>'+dishNotice(d,r)+(simple?'<small>Voit halutessasi nimetä päivällisen Muokkaa-painikkeella.</small>':'<button class=dark onclick="openDish('+book.indexOf(r)+','+b+')">Ainekset ja valmistus · '+b+' annosta</button><details><summary>Laske annospaino</summary><label>Valmis ruoka ilman astiaa (g)<input id=potWeight type=number min=1 value="'+esc(a[41]===String(b)?a[36]||'':'')+'"></label><button onclick="weigh()">Jaa '+b+' annokseen</button></details>')+select(38,'Mitä jäi oikeasti huomiselle?',[['','Ei vielä tiedossa'],[0,'Ei lounasrasioita'],[1,'Yksi rasia minulle'],[2,'Rasiat molemmille']],a[38]??'')+'<button onclick="show(3)">Katso seuraavat 7 päivää</button></details>'
+}
+function changeCount(k,v){if(k===20||k===37)set(36,'');set(k,v);keepPanel('cooking',()=>show(false))}
+let dishUndo=null
+function linkedMeal(x){
+return !x||book.some(r=>[portion(r),portion(r)+' • eilinen rasia','Lounasrasia • '+portion(r)].includes(x))
+}
+function changeDish(v,manual=false){
+const d=day.value,s=startDay(d),days=[s]
+if(v!=='0'&&!book[Number(v)-1])return
+const changes=[]
+function edit(date,key,value){
+const row=data[date]??={}
+if(row[key]===value)return
+changes.push([date,key,row[key],value])
+if(value===undefined)delete row[key];else row[key]=value
+if(!Object.keys(row).length)delete data[date]
+}
+if(easy(s)||dinner(s)!==book[Number(v)-1])edit(s,36,undefined)
+edit(s,29,String(v))
+for(const date of days){
+const lunch=plus(date,1)
+if(manual||linkedMeal(data[date]?.[17]))edit(date,17,undefined)
+if(!['Buffet','Työreissu'].includes(data[lunch]?.[19])&&(manual||linkedMeal(data[lunch]?.[15])))edit(lunch,15,undefined)
+}
+if(changes.length)dishUndo={s,changes}
+save();keepPanel('cooking',()=>show(false))
+}
+function revertDish(){
+if(!dishUndo)return
+for(const [date,key,before,after] of dishUndo.changes){
+if(data[date]?.[key]!==after)continue
+let row=data[date]??={}
+if(before===undefined)delete row[key];else row[key]=before
+if(!Object.keys(row).length)delete data[date]
+}
+dishUndo=null;save();show(false)
+}
+function dishNotice(s,r){
+let dates=[s]
+let custom=dates.some(d=>!linkedMeal(data[d]?.[17])||(!['Buffet','Työreissu'].includes(data[plus(d,1)]?.[19])&&!linkedMeal(data[plus(d,1)]?.[15])))
+return (dishUndo?.s===s?'<div class=row role=status><b>Valittu '+esc(easy(s)?'Oma kotiruoka':r.n)+'</b><button onclick="revertDish()">Kumoa</button></div>':'')+(custom?'<p>Erässä on omia ateriatekstejä. Ne säilyvät, kunnes korvaat ne.</p><button onclick="changeDish(String('+(easy(s)?0:book.indexOf(r)+1)+'),true)">Korvaa erän omat ateriatekstit reseptillä</button>':'')
+}
+function overview(d){
+let s=startDay(d),r=dinner(d),m=dayMeals(d),a=data[d]||{},b=batch(s),custom=a[17],op=d===profile.day
+if(op)return '<section><h2>Leikkauspäivä</h2>Noudata leikkausyksikön paasto- ja ruokailuohjeita. Päivän ateriaehdotukset on piilotettu.</section>'
+return summaryCard(d)+easyPanel(d)
+}
+function qty(row,n){return row[4].replace(/\d+(?:,\d+)?/g,x=>(Number(x.replace(',','.'))*n/8).toLocaleString('fi',{maximumFractionDigits:2}))}
+function openDish(i,n){n=Math.min(8,n);
+let r=book[i],box=$('#recipeBox')
+box.innerHTML='<button style="float:right" onclick="this.parentNode.close()">Sulje</button><small>'+r.id+' / Oma reseptipankki</small><h2>'+esc(r.n)+'</h2><small>'+esc(r.source)+'</small><p>Arvio annosta kohti noin '+r.k+' kcal ja '+r.p+' g proteiinia.</p><label>Valmistettava määrä<select style="width:100%" onchange="openDish('+i+',+this.value)">'+[1,2,3,4,5,6,7,8].map(k=>'<option value="'+k+'" '+(n===k?'selected':'')+'>'+k+' '+(k===1?'annos':'annosta')+'</option>').join('')+'</select></label><small>Raakapainot, pasta kuivana ja pavut valutettuina. Määrät skaalattu kahdeksan annoksen ohjeesta.</small>'+r.rows.map(row=>'<div class="row"><span>'+esc(row[0])+'</span><b>'+esc(qty(row,n))+'</b></div>').join('')+'<h2>Valmistus</h2><p style="white-space:pre-wrap">'+esc(r.t.split('# Malliviikko')[0])+'</p><button onclick="this.parentNode.close()">Takaisin</button>'
+if(!box.open)box.showModal();box.scrollTop=0
+}
+function menu(){
+$('main').innerHTML='<section><h2>Seuraavat 7 päivää</h2><small>Valitse päivä muokataksesi aterioita. Jokaiselle päivälle voi valita oman ruoan.</small></section>'+Array.from({length:7},(_,i)=>{
+let d=offset(i),m=dayMeals(d),s=startDay(d)
+return '<section><button onclick="week=false;go(offset('+i+'));scrollTo(0,0)">'+new Date(d+'T12:00').toLocaleDateString('fi-FI',{weekday:'long',day:'numeric',month:'numeric'})+'</button>'+(d===profile.day?'<p>Leikkausyksikön ohjeet</p>':'<p><b>Lounas</b> '+esc(m[1])+'</p><p><b>Päivällinen</b> '+esc(m[3])+'</p>'+(easy(d)?'<small>Oma kotiruoka · '+batch(d)+' annosta</small>':'<button onclick="openDish('+book.indexOf(dinner(d))+','+batch(d)+')">Resepti · '+batch(d)+' annosta</button>'))+'</section>'
+}).join('')
+}
+
+ideas.push(...book.map(r=>['Pääruoka',portion(r)]))
+function defaults(d,j){
+let key=30+j
+let latest=Object.keys(data).filter(x=>x<=d&&data[x][key]).sort().pop()
+let val=data[latest]?.[key]
+if(val==='@smoothie')return mix(d)[0]
+return val==='@reset'?'':val
+}
+function makeDefault(j,reset){
+let field=$('#meal'+j),v=field.value.trim()
+if(!reset&&!v)return
+set(30+j,reset?'@reset':v===mix(day.value)[0]?'@smoothie':v);if(reset)set(14+j,'')
+show(false);$('#row'+j).scrollIntoView({block:'center'})
+}
+function veggies(a){
+let selected=a[0]==='Kyllä'?(a[40]?3:1):a[40]?2:a[0]==='Ei'&&a[44]?-1:0
+return '<div class="veg"><b>Kasviksia lounaalla tai päivällisellä?</b><div class="pills">'+['Lounas','Päivällinen','Molemmat','Ei näillä'].map((l,i)=>{let v=[1,2,3,-1][i];return '<button aria-pressed="'+(selected===v)+'" onclick="vegetables('+v+',this)">'+l+'</button>'}).join('')+'</div></div>'
+}
+function vegetables(v,btn){
+if(btn.getAttribute('aria-pressed')==='true')v=0
+set(0,v?(v===1||v===3?'Kyllä':'Ei'):'');set(40,v===2||v===3?'Kyllä':'');set(44,v?'1':'')
+btn.closest('.veg').outerHTML=veggies(data[day.value]||{})
+}
+function mealRow(x,j,a,d){
+let done=j===2?a[1]===yes:a[21+j]
+return '<article id="row'+j+'"><div class="line"><label><input type=checkbox '+(done?'checked':'')+' onchange="markMeal('+j+',this.checked)"><span><strong>'+names[j]+'</strong> <small>'+times[j]+'</small></span></label><button aria-expanded="false" aria-controls="edit'+j+'" onclick="toggleEdit('+j+',this)">Muokkaa</button></div><div class="serving" id="serving'+j+'">'+esc(x)+massNote(d,j,x)+'</div><div class=edit hidden id="edit'+j+'">'+(choices[j]?'<select aria-label="Vaihda '+names[j]+'" onchange="switchFood('+j+',this.value)"><option disabled selected>Vaihda täksi päiväksi</option><option value="auto">Päivän oletus</option><option value="mix">Vaimon smoothie</option>'+choices[j].map((c,k)=>'<option value="'+k+'">'+esc(c[0])+'</option>').join('')+'</select>':'')+'<textarea id="meal'+j+'" rows=3 aria-label="'+names[j]+' ja annos" oninput="updateMeal('+j+',this.value)" placeholder="Tyhjä kenttä palauttaa oletuksen">'+esc(x)+'</textarea><button onclick="bank('+j+')">Ateriapankki</button> '+(choices[j]?'<button onclick="makeDefault('+j+',false)">Vakioi</button>'+(defaults(d,j)?' <button onclick="makeDefault('+j+',true)">Palauta oletus</button>':''):'')+'</div></article>'
+}
+function toggleEdit(j,b){
+let e=$('#edit'+j),opening=e.hidden
+if(!opening){show(false);return}
+e.hidden=false;$('#serving'+j).hidden=true;b.textContent='Valmis';b.setAttribute('aria-expanded','true')
+}
+function updateMeal(i,v){set(14+i,v);let box=$('#mealStats');if(box)box.innerHTML=estimates(day.value,dayMeals(day.value))}
+function keepPanel(id,action){action();let el=$('#'+id);if(el)el.open=true}
+
+const combos=profile?.combos||[];
+function composeMeal(){
+let c=combos[+$('#modelChoice').value||0]
+$('#components').innerHTML=c.slice(1).map((opts,j)=>'<label>'+['Pohja','Proteiini','Kasvikset tai marjat','Rasvan lähde'][j]+'<select id="component'+j+'">'+opts.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></label>').join('')
+}
+function useCombo(){
+let c=combos[+$('#modelChoice').value||0]
+$('#custom').value=c.slice(1).map((_,j)=>$('#component'+j).value).join(', ')
+$('#custom').focus()
+}
+$('#modelChoice').innerHTML=combos.map((x,i)=>'<option value="'+i+'">'+x[0]+'</option>').join('')
+if(profile)composeMeal()
+
+if(profile)go(today())
+</script></html>

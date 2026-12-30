@@ -1,4 +1,4 @@
-const root=self.registration.scope,cache='ot-'+root+'-1'
+const root=self.registration.scope,cache='ot-'+root+'-2'
 self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','./icon.png','./manifest.webmanifest'])).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',e=>{

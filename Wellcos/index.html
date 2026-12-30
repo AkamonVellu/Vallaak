@@ -1,5 +1,5 @@
 <!doctype html><html lang=fi><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Oma tahti</title>
-<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png"><meta name="theme-color" content="#12493f"><meta name="apple-mobile-web-app-capable" content="yes"><style>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png"><meta name="theme-color" content="#12493f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer"><style>#cloud summary{font-size:14px}#cloud input{display:block;width:100%}#cloud button{margin:4px 0}#cloudState{overflow-wrap:anywhere}#notice{color:#874611}#account{overflow-wrap:anywhere} [hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:auto;max-width:680px;background:#f3f5ef;color:#183f39;font:16px/1.45 system-ui;padding:16px}header{background:#12493f;color:white;padding:24px;border-radius:22px;position:relative;overflow:hidden}svg{position:absolute;right:0;bottom:0;width:42%}h1{font:36px Georgia;margin:10px 0}small,footer{font-size:13px}section,details{background:white;border-radius:18px;padding:18px;margin:12px 0}button,input,textarea,select{font:inherit;color:inherit;padding:10px 6px;border-radius:10px;border:1px solid #d6e0d9;background:white;min-width:0}button,summary{cursor:pointer;font-weight:600}nav,.row,.scale{display:flex;align-items:center;gap:6px;margin:12px 0}nav>* ,.scale>*{flex:1}.row{justify-content:space-between}.row button{padding-inline:13px}button[aria-pressed=true],.dark{background:#14594c;color:white}h2{font-size:20px;margin:0 0 12px}label{display:block;margin:10px 0}input,textarea{width:100%}input[type=date]{flex:1;text-align:center}select{width:92px}.scale{gap:3px;margin:6px 0 18px}.scale button{padding:10px 0;font-size:14px}footer,#status{color:#49645d}#status{text-align:center;font-size:14px}progress{accent-color:#147461;width:100%}textarea{resize:vertical}pre{white-space:pre-wrap;font:inherit}summary{padding:4px}b{font-weight:600}@media print{header,nav,footer,details,button,#status,#dates{display:none}section{margin:0;padding:0}}
 dialog{width:min(95vw,540px);max-height:90vh;border:none;border-radius:20px;background:#f3f5ef;color:inherit}dialog::backdrop{background:#102e2bb0}dialog select{width:100%}dialog button{overflow-wrap:anywhere}nav{display:grid;grid-template-columns:1fr 1fr}svg text{font:12px system-ui;fill:#183f39}@media print{nav{display:none}} .food{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid #dfe7df}.food b{color:#176656}.summary{background:#fffdf5;border:1px solid #e8dfbe}.summary h2{margin-top:6px}section{overflow-wrap:anywhere}#recipeBox b{white-space:nowrap} .supper{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}.supper td,.supper th{padding:9px 3px;border-bottom:1px solid #d6e0d9;text-align:center;overflow-wrap:anywhere}.supper :is(td,th):first-child{width:42%;text-align:left}.supper th{background:#e2eee3}header{padding:12px 19px;border-radius:16px}header h1{font-size:28px;margin:0}header small{display:none}header svg{width:26%;bottom:-12px}
 nav{display:flex;gap:3px;background:#e2e9e1;border-radius:14px;padding:4px}nav button{font-size:14px;background:transparent;border:0;padding:11px 1px}
@@ -15,11 +15,28 @@ article:has(input:checked) .serving{color:#63746e}article:has(input:checked) str
 @media print{nav,.edit,.line button{display:none}}
 </style>
 <header><svg viewBox="0 0 180 130" aria-hidden=true><circle cx="116" cy="48" r="29" fill="#ffc879"/><path fill="#438677" d="M0 130Q70 28 180 65V130"/><path fill="#8bbda4" d="M0 130Q125 112 180 42V130"/><path fill="#d2e4bb" d="M48 130Q124 80 180 99V130"/></svg><small>OMA TAHTI &nbsp; / &nbsp; PÄIVÄKIRJA</small><h1>Oma tahti</h1><small>Ruoka ja jaksaminen</small></header>
+<details id=cloud style="padding:12px 16px"><summary>☁ <span id=cloudState role=status>Pilvitallennus · ota käyttöön</span></summary>
+<small>Oma tahti 0.8 · Wellcos</small>
+<p id=explain>Kirjaukset ja reseptiasetukset synkronoidaan omaan Supabase-projektiisi kirjautumisen jälkeen. Käytä vain omaa laitetta.</p>
+<form id=login>
+<label>Project URL<input required id=endpoint type=url placeholder="https://xxxxxxxxxxxxxxxxxxxx.supabase.co" autocapitalize=none></label>
+<label>Publishable key<input required id=publish placeholder="sb_publishable_…" autocapitalize=none spellcheck=false></label>
+<label>Sähköposti<input required id=mail type=email autocomplete=username></label>
+<label>Salasana<input required id=pwd type=password autocomplete=current-password></label>
+<button class=dark id=sign>Kirjaudu ja yhdistä</button>
+</form>
+<div id=connected hidden><p id=account></p><button id=pull>Synkronoi nyt</button> <button id=leave>Kirjaudu ulos</button></div>
+<div id=clash hidden><p id=clashText></p><button id=localWin>Käytä laitteen muutoksia</button> <button id=remoteWin>Käytä pilven muutoksia</button></div>
+<p id=notice role=status></p>
+<button id=exportAll>Lataa täysi varmuuskopio</button>
+<label>Palauta täysi kopio<input type=file accept=".json,application/json" id=fullRestore></label>
+<small>Tiedosto sisältää henkilökohtaiset tiedot salaamattomina. Säilytä se suojatussa paikassa. Synkronointi välittää myös poistot.</small>
+</details>
 <section id="setup"><h2>Ota Oma tahti käyttöön</h2><p id="install">Lisää sivu ensin Safarista Koti-valikkoon ja avaa sitten uusi kuvake.</p><label>Valitse Tiedostot-apista OmaTahti-asetukset.json<input type=file accept=".json,application/json" id="config"></label><p id="err" role="alert"></p></section><div id="shell" hidden><div id=dates class=row><button onclick="shift(-1)" aria-label=Edellinen>‹</button><input id=day type=date aria-label=Päivämäärä><button onclick="shift(1)" aria-label=Seuraava>›</button><button onclick="go(today())">Tänään</button></div>
 <nav><button id=daily onclick="show(false)">Päivä</button><button id=evening onclick="show(4)">Ilta</button><button id=weekly onclick="show(true)">7 päivää</button><button id=trend onclick="show(2)">Kehitys</button></nav>
 <div id=status role=status></div><main></main>
-<details><summary>Tallennus ja varmuuskopio</summary><p>Tiedot säilyvät tässä selaimessa. Avaa aina samasta kotinäytön kuvakkeesta. Yksityinen selaus, tiedoston siirto tai selaintietojen poisto voi hävittää tiedot. Pidä salaamaton varmuuskopio turvassa.</p><button onclick="backup()">Lataa varmuuskopio</button><label>Palauta JSON-tiedostosta<input type=file accept=".json" id=restore></label><button onclick="erase()">Poista valittu päivä</button></details>
-<footer>Kirjaukset säilyvät laitteella. Sovellus tarkistaa päivitykset verkosta. Kaikki kohdat ovat vapaaehtoisia.</footer>
+<details><summary>Tallennus ja varmuuskopio</summary><p>Tiedot säilyvät tässä selaimessa. Avaa aina samasta kotinäytön kuvakkeesta. Yksityinen selaus, tiedoston siirto tai selaintietojen poisto voi hävittää tiedot. Pidä salaamaton varmuuskopio turvassa.</p><button onclick="backup()">Lataa pelkät kirjaukset</button><label>Palauta pelkät kirjaukset (myös vanha JSON)<input type=file accept=".json" id=restore></label><button onclick="erase()">Poista valittu päivä</button></details>
+<footer>Paikallinen kopio säilyy laitteella. Pilviyhteys on valinnainen. Sovellus tarkistaa päivitykset verkosta. Kaikki kohdat ovat vapaaehtoisia.</footer>
 <dialog id=bank><div class=row><h2>Ateriapankki</h2><button onclick="dlg.close()">Sulje</button></div>
 <label>Lisää päivään<select id=target onchange="bank(this.selectedIndex)"></select></label>
 <small>Annokset ovat muokattavia esimerkkejä. Valitse ateria napauttamalla.</small>
@@ -35,7 +52,7 @@ article:has(input:checked) .serving{color:#63746e}article:has(input:checked) str
 const configKey='ot-profile-1'
 const find=id=>document.getElementById(id)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>find('err').textContent='Offline-käyttö ei ole käytettävissä.')
-if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)find('install').textContent='Tuo asetukset kerran. Palauta vanhat kirjaukset sen jälkeen kohdasta Tallennus ja varmuuskopio.'
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)find('install').textContent='Uusi laite? Kirjaudu ensin pilvitallennukseen tai tuo asetukset kerran. Palauta vanhat kirjaukset sen jälkeen kohdasta Tallennus ja varmuuskopio.'
 function parseProfile(raw){
 let p=JSON.parse(raw)
 if(!p||!Array.isArray(p.book)||p.book.length!==50||!Array.isArray(p.combos)||!p.combos.length||![p.day,p.start].every(d=>/^\d{4}-\d\d-\d\d$/.test(d))||/[<>]/.test(JSON.stringify(p)))throw Error()
@@ -51,7 +68,7 @@ const $=s=>document.querySelector(s),key='omatahti1',day=$('#day'),iso=d=>[d.get
 let data={},week=false,blocked=false
 try{data=JSON.parse(localStorage.getItem(key)||'{}');localStorage.setItem(key,JSON.stringify(data))}catch{blocked=true}
 function msg(t){$('#status').textContent=blocked?'Tallennus estetty. Lataa varmuuskopio ennen sulkemista.':t}
-function save(){try{if(!blocked)localStorage.setItem(key,JSON.stringify(data))}catch{blocked=true}msg('Tallennettu selaimeen')}
+function save(){try{if(!blocked)localStorage.setItem(key,JSON.stringify(data))}catch{blocked=true}msg('Tallennettu selaimeen');window.onDiaryChange?.()}
 function go(d){day.value=d||today();show(week)}
 function shift(n){go(offset(n))}
 day.onchange=()=>go(day.value)
@@ -246,7 +263,7 @@ function summaryCard(d){
 let a=data[d]||{},m=dayMeals(d),s=mix(d),tom=plus(d,1),batchday=startDay(d),size=batch(batchday)
 let phase=Object.keys(data).filter(x=>x<=d&&data[x][13]).sort().pop()
 let note=tom===profile.day?'Tarkista leikkausyksikön ohjeet.':('Lounas • '+dayMeals(tom)[1]+' · Välipala klo 14.30 • '+dayMeals(tom)[2])
-return (data[offset(-1)]?.[28]?'<section>Muistutus · '+esc(data[offset(-1)][28])+'</section>':'')+'<section class="summary mealEdit"><small>OMA TAHTI  /  0.7.1 · '+esc(data[phase]?.[13]||phases[0])+'</small><h2>Päivän ateriat</h2>'+m.map((x,j)=>mealRow(x,j,a,d)).join('')+veggies(a)+'</section><button class=dark style="width:100%" onclick="show(4);scrollTo(0,0)">Iltakirjaus</button><details id=tomorrow><summary>Huomisen lounas ja välipala</summary><p>'+esc(note)+'</p></details><div id=mealStats>'+estimates(d,m)+'</div>'+'<details><summary>Oman smoothien määrät</summary><p>Alkuarvio on 100 g marjoja ja 10 g öljyä. Muutos koskee vakiosmoothieta kaikilla aterioilla tästä päivästä alkaen. Tallennetut ateriatekstit pysyvät ennallaan.</p><label>Marjat (g)<input id=berry type=number min=0 required value="'+s[3]+'"></label><label>Öljy (g)<input id=oil type=number min=0 required step=0.1 value="'+s[4]+'"></label><button onclick="changeMix()">Tallenna määrät</button></details>'
+return (data[offset(-1)]?.[28]?'<section>Muistutus · '+esc(data[offset(-1)][28])+'</section>':'')+'<section class="summary mealEdit"><small>OMA TAHTI  /  0.8 · '+esc(data[phase]?.[13]||phases[0])+'</small><h2>Päivän ateriat</h2>'+m.map((x,j)=>mealRow(x,j,a,d)).join('')+veggies(a)+'</section><button class=dark style="width:100%" onclick="show(4);scrollTo(0,0)">Iltakirjaus</button><details id=tomorrow><summary>Huomisen lounas ja välipala</summary><p>'+esc(note)+'</p></details><div id=mealStats>'+estimates(d,m)+'</div>'+'<details><summary>Oman smoothien määrät</summary><p>Alkuarvio on 100 g marjoja ja 10 g öljyä. Muutos koskee vakiosmoothieta kaikilla aterioilla tästä päivästä alkaen. Tallennetut ateriatekstit pysyvät ennallaan.</p><label>Marjat (g)<input id=berry type=number min=0 required value="'+s[3]+'"></label><label>Öljy (g)<input id=oil type=number min=0 required step=0.1 value="'+s[4]+'"></label><button onclick="changeMix()">Tallenna määrät</button></details>'
 }
 function batch(d){let v=Number(data[d]?.[37]);return home(d)+([0,1,2].includes(v)?v:2)}
 function easy(d){return !data[d]?.[29]||data[d][29]==='0'}
@@ -368,4 +385,156 @@ $('#modelChoice').innerHTML=combos.map((x,i)=>'<option value="'+i+'">'+x[0]+'</o
 if(profile)composeMeal()
 
 if(profile)go(today())
+function validDocs(o){
+return o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([d,v])=>d==='omat'?Array.isArray(v)&&v.every(s=>typeof s==='string'):/^\d{4}-\d\d-\d\d$/.test(d)&&v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([k,s])=>/^\d{1,2}$/.test(k)&&typeof s==='string'))
+}
+function checkDoc(o){if(o?.version!==1||!validDocs(o.data))throw Error('format');parseProfile(JSON.stringify(o.profile));return o}
+function same(x,y){
+if(x===y)return true
+if(!x||!y||typeof x!=='object'||typeof y!=='object')return false
+return Object.keys(x).length===Object.keys(y).length&&Object.keys(x).every(k=>Object.hasOwn(y,k)&&same(x[k],y[k]))
+}
+function combine(base,left,right,choice){
+let conflicts=[]
+function pick(b,l,r,k){
+ if(same(l,r)||same(b,r))return l
+ if(same(b,l))return r
+ conflicts.push(k);return choice==='remote'?r:l
+}
+let doc={version:1,profile:left.profile?pick(base?.profile,left.profile,right.profile,'asetukset'):right.profile,data:{}}
+for(let k of new Set([...Object.keys(left.data),...Object.keys(right.data)])){
+ let v=pick(base?.data[k],left.data[k],right.data[k],k==='omat'?'ateriapankki':k)
+ if(v!==undefined)doc.data[k]=v
+}
+return {doc,conflicts}
+}
+function startCloud(){
+const id=find, S='wellcos.session.1',B='wellcos.base.1',O='wellcos.owner.1',C='wellcos.config.1'
+let auth,base,busy=false,timer,conflict=null,changes=0,stale=false
+const state=(s,t='')=>{id('cloudState').textContent=s;id('notice').textContent=t}
+const read=k=>JSON.parse(localStorage.getItem(k)||'null'),write=(k,x)=>localStorage.setItem(k,JSON.stringify(x))
+const snapshot=()=>JSON.parse(JSON.stringify({version:1,profile:profile||null,data}))
+function download(doc,label){
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(doc)],{type:'application/json'}));a.download='OmaTahti-'+label+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function display(){
+id('login').hidden=!!auth;id('connected').hidden=!auth;id('clash').hidden=!conflict
+id('account').textContent=auth?auth.email+' · '+auth.url:''
+id('sign').disabled=busy;id('pull').disabled=busy;id('leave').disabled=busy
+}
+const valid=(url,pub)=>/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)&&/^sb_publishable_[a-zA-Z0-9_-]+$/.test(pub)
+async function request(cfg,path,method,body,token){
+if(!valid(cfg.url,cfg.pub))throw Error('config')
+let ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),16000)
+try{
+const r=await fetch(cfg.url+path,{method,signal:ctl.signal,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{apikey:cfg.pub,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(path.startsWith('/rest')&&method!=='GET'?{Prefer:'return=representation'}:{})},body:body?JSON.stringify(body):undefined})
+if(!r.ok)throw Error(String(r.status))
+return r.status===204?null:await r.json()
+}finally{clearTimeout(timeout)}
+}
+async function identify(cfg,body,type){
+const r=await request(cfg,'/auth/v1/token?grant_type='+type,'POST',body)
+let owner=cfg.url+'/'+r.user.id
+if(localStorage.getItem(O)&&localStorage.getItem(O)!==owner)throw Error('owner')
+auth={url:cfg.url,pub:cfg.pub,email:r.user.email,uid:r.user.id,access:r.access_token,refresh:r.refresh_token,until:Date.now()+r.expires_in*1000}
+localStorage.setItem(O,owner);write(S,auth);write(C,{url:cfg.url,pub:cfg.pub});display()
+}
+async function refresh(){
+try{await identify(auth,{refresh_token:auth.refresh},'refresh_token')}
+catch(e){if(['400','401','403'].includes(e.message)){auth=null;localStorage.removeItem(S);throw Error('expired')}throw e}
+}
+function fail(e){
+let note=({config:'Tarkista projektin URL ja sb_publishable_ -avain.',owner:'Laite on sidottu toiseen käyttäjään. Tarkista tunnus ja projekti.',expired:'Istunto vanheni. Kirjaudu uudelleen.',format:'Tietomuoto ei kelpaa. Mitään ei yhdistetty.',400:'Tarkista tunnus ja salasana sekä tietokannan asennus.',401:'Tarkista avain ja tunnukset.',403:'Tarkista tietokannan oikeudet ja kirjautuminen.',404:'Tarkista Project URL ja SQL-asennus.',409:'Pilvitieto muuttui samaan aikaan. Synkronoi uudelleen.',429:'Liian monta yritystä. Odota hetki.',QuotaExceededError:'Laitteen tallennustila on täynnä. Lataa kopio.'})[e.name==='QuotaExceededError'?e.name:e.message]
+state(auth?'Synkronointi kesken':'Ei pilviyhteyttä',note||'Tarkista verkkoyhteys. Paikallinen kopio säilyy.');display()
+}
+function apply(doc){
+checkDoc(doc)
+const reload=!same(doc.profile,profile)
+if(reload)write(configKey,doc.profile)
+write(key,doc.data);data=structuredClone(doc.data);dishUndo=null;pairUndo=null
+if(reload){location.reload();return}
+show(week)
+}
+async function sync(choice){
+if(!auth||busy||stale||blocked)return
+if(conflict&&!choice)return
+if(!navigator.onLine){state('Offline · synkronoidaan verkossa');return}
+busy=true;display();state('Synkronoidaan…')
+let seq=changes
+try{
+if(Date.now()>auth.until-90000)await refresh()
+let path='/rest/v1/omatahti_v1',filter='?owner=eq.'+auth.uid
+let rows=await request(auth,path+filter+'&select=rev,payload','GET',null,auth.access)
+if(stale||changes!==seq)return
+let row=rows[0],local=snapshot(),doc=local
+if(row){
+let other=checkDoc(row.payload)
+if(conflict&&(conflict.rev!==row.rev||!same(local,conflict.local)))choice=null
+let result=combine(base?.payload,local,other,choice)
+if(result.conflicts.length&&!choice){
+conflict={rev:row.rev,local};id('cloud').open=true
+id('clashText').textContent='Valitse säilytettävä versio vain päällekkäisille kohdille ('+result.conflicts.join(', ')+'). Muut päivät yhdistetään. Lataa ensin paikallinen varmuuskopio.'
+state('Valitse säilytettävät muutokset');return
+}
+doc=result.doc
+}else if(base){state('Pilvirivi puuttuu','Tarkista projekti ja oikeudet ennen jatkamista.');return}
+conflict=null
+if(!doc.profile){state('Tuo asetukset aloittaaksesi');return}
+checkDoc(doc)
+if(!row||!same(doc,row.payload)){
+let rev=crypto.randomUUID()
+let res=await request(auth,path+(row?filter+'&rev=eq.'+row.rev:''),row?'PATCH':'POST',{rev,payload:doc},auth.access)
+if(!res?.length||res[0].rev!==rev)throw Error('409')
+row=res[0]
+}
+if(stale||seq!==changes){state('Uusia muutoksia · odottaa');return}
+if(!same(local,doc))apply(doc)
+base={rev:row.rev,payload:doc};write(B,base)
+state('Synkronoitu · '+new Date().toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit'}),'Viimeisin tarkistus '+new Date().toLocaleString('fi-FI'))
+}catch(e){fail(e)}finally{busy=false;display();if(seq!==changes&&!stale)schedule()}
+}
+function schedule(){clearTimeout(timer);timer=setTimeout(()=>sync(),1000)}
+window.onDiaryChange=()=>{changes++;if(auth&&!blocked&&!stale){state('Tallennettu laitteelle · odottaa');schedule()}}
+id('login').onsubmit=async e=>{
+e.preventDefault();if(busy||blocked||stale)return
+let cfg={url:id('endpoint').value.trim().replace(/\/+$/,''),pub:id('publish').value.trim()}
+busy=true;display()
+try{await identify(cfg,{email:id('mail').value.trim(),password:id('pwd').value},'password');id('pwd').value=''}
+catch(e){fail(e);return}finally{busy=false;display()}
+await sync()
+}
+id('exportAll').onclick=()=>profile?download(snapshot(),'taydellinen'):alert('Tuo asetukset ensin.')
+id('fullRestore').onchange=async e=>{
+try{
+const doc=checkDoc(JSON.parse(await e.target.files[0].text()))
+if(busy||stale||blocked){alert('Odota synkronoinnin päättymistä ja yritä uudelleen.');return}
+if(!confirm('Yhdistä varmuuskopio? Kopion asetukset ja samojen päivien merkinnät korvaavat nykyiset myös pilvessä.'))return
+doc.data={...data,...doc.data};changes++;apply(doc);schedule()
+}catch{alert('Tarkista täysi varmuuskopio. Vanha päiväkirjakopio tuodaan sivun alareunasta.')}finally{e.target.value=''}
+}
+id('pull').onclick=()=>sync()
+id('localWin').onclick=()=>sync('local')
+id('remoteWin').onclick=()=>sync('remote')
+id('leave').onclick=async()=>{
+if(busy||stale||!auth)return
+if((profile||Object.keys(data).length)&&(!base||!same(snapshot(),base.payload)||conflict)){state('Synkronoi ennen uloskirjausta');return}
+if(!confirm('Poistetaanko tältä laitteelta kirjaukset, asetukset ja kirjautuminen? Pilvikopio säilyy.'))return
+busy=true;display();try{await request(auth,'/auth/v1/logout?scope=local','POST',{},auth.access)}catch{}
+for(let k of [key,configKey,B,S,O])localStorage.removeItem(k)
+location.reload()
+}
+window.addEventListener('storage',e=>{if([key,S,B,O,configKey].includes(e.key)){stale=true;state('Toinen ikkuna muutti tietoja · lataa uudelleen');id('shell').inert=true}})
+try{
+auth=read(S);base=read(B)
+let cfg=read(C);if(cfg){id('endpoint').value=cfg.url;id('publish').value=cfg.pub}
+display()
+if(blocked){state('Paikallinen tallennus estetty');return}
+if(auth)sync()
+window.addEventListener('online',()=>sync())
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
+setInterval(()=>{if(!document.hidden&&document.activeElement?.tagName!=='TEXTAREA'&&document.activeElement?.tagName!=='INPUT')sync()},120000)
+}catch(e){fail(e)}
+}
+startCloud()
+
 </script></html>

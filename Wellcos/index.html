@@ -13,10 +13,17 @@ article:has(input:checked) .serving{color:#63746e}article:has(input:checked) str
 .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.scale button{min-height:44px}
 @media(max-width:460px){body{padding:9px}#dates button{padding-inline:9px}#dates{gap:4px}nav button{font-size:13px}section{padding:13px}}
 @media print{nav,.edit,.line button{display:none}}
-.motionLink{width:100%;text-align:left;background:#e2eee3;padding:10px 14px;font-weight:400}.check{display:flex;align-items:center;gap:12px;min-height:44px}.check input{width:25px;height:25px;accent-color:#14594c}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}#motionHint{background:#fff4d8;padding:12px;border-radius:12px}button:disabled{opacity:.55}nav button{font-size:13px;white-space:nowrap}nav button:nth-child(2),nav button:nth-child(4),nav button:nth-child(5){flex:1.35}@media(max-width:365px){nav button{font-size:11px}}</style>
+.motionLink{width:100%;text-align:left;background:#e2eee3;padding:10px 14px;font-weight:400}.check{display:flex;align-items:center;gap:12px;min-height:44px}.check input{width:25px;height:25px;accent-color:#14594c}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}#motionHint{background:#fff4d8;padding:12px;border-radius:12px}button:disabled{opacity:.55}nav button{font-size:13px;white-space:nowrap}nav button:nth-child(2),nav button:nth-child(4),nav button:nth-child(5){flex:1.35}@media(max-width:365px){nav button{font-size:11px}}.meters,.actGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.meters{margin:12px 0;background:#f5f7f4;padding:12px;border-radius:14px;font-variant-numeric:tabular-nums}
+.meter{font-size:13px;font-weight:600;color:var(--ink)}.meter strong{font-size:21px;display:block}.meter small{color:#405651;font-weight:500}
+.rail{height:6px;border-radius:6px;background:#dfe6df;margin-top:8px;overflow:hidden}.rail i{display:block;height:100%;background:var(--ink)}
+.actHelp{font-size:14px;margin:12px 0}.actGrid{grid-template-columns:1fr 1fr;margin:8px 0 12px}.actField{font-size:14px;font-weight:600;margin:0;min-width:0}.actField input{margin-top:4px;padding:9px;font-size:17px;font-weight:500}.actField input:invalid{border-color:#b42b41}.actError{color:#9e2039}.actTable{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:12px 0}.actTable th,.actTable td{padding:9px 2px;text-align:right;border-bottom:1px solid #e0eae4}.actTable th:first-child{text-align:left}.actTable small{font-weight:400}.actTable td{white-space:nowrap}.actTable td:nth-child(2){color:#536b60}.actTable th{font-weight:600}
+@media(max-width:400px){.meter,.meter small,.actTable,.actTable small{font-size:12px}.actGrid label{font-size:13px}.meters{gap:4px;padding:9px 7px}.actTable small{display:block}.actGrid{gap:8px}}
+@media(max-width:355px){.actGrid label{font-size:12px}.actTable{font-size:11px}.meter,.meter small{font-size:11px}}
+#appleConnect{background:#f2f6f3;padding:11px;font-size:14px}#appleConnect input{font-size:16px}#healthNote{color:#14594c;overflow-wrap:anywhere}#appleConnect button{min-height:44px}</style>
 <header><svg viewBox="0 0 180 130" aria-hidden=true><circle cx="116" cy="48" r="29" fill="#ffc879"/><path fill="#438677" d="M0 130Q70 28 180 65V130"/><path fill="#8bbda4" d="M0 130Q125 112 180 42V130"/><path fill="#d2e4bb" d="M48 130Q124 80 180 99V130"/></svg><small>OMA TAHTI &nbsp; / &nbsp; PÄIVÄKIRJA</small><h1>Oma tahti</h1><small>Ruoka ja jaksaminen</small></header>
 <details id=cloud style="padding:12px 16px"><summary>☁ <span id=cloudState role=status>Pilvitallennus · ota käyttöön</span></summary>
-<small>Oma tahti 0.9 · Wellcos</small>
+<small>Oma tahti 0.11 · Wellcos</small>
 <p id=explain>Kirjaukset ja reseptiasetukset synkronoidaan omaan Supabase-projektiisi kirjautumisen jälkeen. Käytä vain omaa laitetta.</p>
 <form id=login>
 <label>Project URL<input required id=endpoint type=url placeholder="https://xxxxxxxxxxxxxxxxxxxx.supabase.co" autocapitalize=none></label>
@@ -25,7 +32,20 @@ article:has(input:checked) .serving{color:#63746e}article:has(input:checked) str
 <label>Salasana<input required id=pwd type=password autocomplete=current-password></label>
 <button class=dark id=sign>Kirjaudu ja yhdistä</button>
 </form>
-<div id=connected hidden><p id=account></p><button id=pull>Synkronoi nyt</button> <button id=leave>Kirjaudu ulos</button></div>
+<div id=connected hidden><p id=account></p><button id=pull>Synkronoi nyt</button> <button id=leave>Kirjaudu ulos</button><details id=appleConnect>
+<summary>Apple Terveys · Pikakomennot</summary>
+<p>Anna omalle pikakomennollesi lupa lähettää tämän päivän ja eilisen liikuntalukuja tähän Supabase-projektiin. Avaimella ei voi hakea päiväkirjaa. Uusi avain poistaa vanhan käytöstä.</p>
+<small>Pidä avain salassa. Älä jaa valmista pikakomentoa. Kirjaa vain omalle tilillesi.</small>
+<div><button id=hStatus>Tarkista yhteys</button> <button id=hCreate class=dark>Luo tuontiavain</button> <button id=hStop>Sulje tuonti</button></div>
+<p role=status id=hResult></p>
+<div id=hSetup hidden>
+<label>URL<input readonly id=hUrl autocomplete=off></label><button data-copy=hUrl>Kopioi URL</button>
+<label>Otsake · apikey<input readonly id=hApi autocomplete=off></label><button data-copy=hApi>Kopioi apikey</button>
+<div id=hSecretBox hidden><label>Salainen p_key · näytetään vain nyt<input readonly type=password id=hSecret autocomplete=off></label><button data-copy=hSecret>Kopioi p_key</button> <button id=hHide>Piilota avain</button></div>
+<p>Valitse Pikakomennoissa POST ja pyynnön rungoksi JSON. Kokeile ensin p_mode-arvoa test. Kun luvut täsmäävät, vaihda arvoksi save.</p>
+<small>Tuonnin jälkeen valitse Synkronoi nyt. Jos muokkaat tuotua lukua itse, automaatio ohittaa sen. Kentän tyhjennys sallii tuonnin uudelleen.</small>
+</div></details>
+</div>
 <div id=clash hidden><p id=clashText></p><button id=localWin>Käytä laitteen muutoksia</button> <button id=remoteWin>Käytä pilven muutoksia</button></div>
 <p id=notice role=status></p>
 <button id=exportAll>Lataa täysi varmuuskopio</button>
@@ -72,7 +92,12 @@ function save(){try{if(!blocked)localStorage.setItem(key,JSON.stringify(data))}c
 function go(d){day.value=d||today();show(week)}
 function shift(n){go(offset(n))}
 day.onchange=()=>go(day.value)
-function set(i,v){if(typeof pairUndo!=='undefined'&&pairUndo?.d===day.value&&[14,18,30,34].includes(i)&&!pairBusy)pairUndo=null;let a=data[day.value]??={};if(v==='')delete a[i];else a[i]=v;if(i===25||i===18||i===34){if(a[25])a[42]=a[18]||dayMeals(day.value)[4];else delete a[42]}if(!Object.keys(a).length)delete data[day.value];save()}
+const appleMarks={70:80,10:81,71:82,73:83,74:84,72:85}
+function appleNote(a){
+ const fields=activityFields.filter(([k])=>a[appleMarks[k]]&&recorded(a,k)).map(([k,l])=>l.toLowerCase())
+ return fields.length?'Apple Terveys · '+fields.join(', '):'Voit myös yhdistää Pikakomennot pilvitallennuksen asetuksissa.'
+}
+function set(i,v){if(typeof pairUndo!=='undefined'&&pairUndo?.d===day.value&&[14,18,30,34].includes(i)&&!pairBusy)pairUndo=null;let a=data[day.value]??={};if(appleMarks[i])delete a[appleMarks[i]];if(v==='')delete a[i];else a[i]=v;if(i===25||i===18||i===34){if(a[25])a[42]=a[18]||dayMeals(day.value)[4];else delete a[42]}if(!Object.keys(a).length)delete data[day.value];save()}
 const phases=['Palautuminen','Painon ylläpito','Painonpudotus'],times=['7.30','11.30','14.30','17.30','20.30'],names=['Aamiainen','Lounas','Välipala','Päivällinen','Iltapala']
 function plan(a){
 let d=day.value,prev=Object.keys(data).filter(x=>x<d).sort().reverse(),phase=a[13]||prev.map(x=>data[x][13]).find(Boolean)||phases[0],last=prev.find(x=>data[x][13]===phase&&data[x][14]),weekend=[0,6].includes(new Date(d+'T12:00').getDay()),kind=a[19]||'Kotona',family=a[20]||(home(d)===6?'7 hengen arki':'Kahdestaan')
@@ -124,12 +149,12 @@ return '<h3>Iltapala ja iltanälkä</h3>'+(groups.size?'<table class=supper><the
 }
 function report(){let days=Array.from({length:7},(_,i)=>offset(i-6)),arr=days.map(d=>data[d]).filter(Boolean),avg=v=>v.length?(v.reduce((a,b)=>a+Number(b),0)/v.length).toLocaleString('fi',{maximumFractionDigits:1}):'–',date=d=>d.split('-').reverse().join('.')
 let h='<section><h2>'+date(days[0])+' – '+date(day.value)+'</h2>'+arr.length+' kirjattua päivää. Tyhjät kohdat ohitetaan.'
-h+=moveReport(day.value)+supper(days)+waist(day.value);if(arr.length){h+='<p>Kasviksia päivällisellä · '+arr.filter(a=>a[40]).length+' merkintää</p>';h+='<p>Ateriakuittauksia '+arr.reduce((s,a)=>s+names.filter((_,i)=>i===2?a[1]===yes:a[21+i]).length,0)+'</p>';labels.slice(0,12).forEach((l,i)=>{let v=arr.map(a=>a[i]).filter(Boolean);if(v.length)h+='<div class=row>'+l+'<b>'+(i<4?v.filter(x=>x==='Kyllä').length+' / '+v.length:avg(v)+' ('+v.length+' pv)')+'</b></div>'})
+h+=moveReport(day.value)+supper(days)+waist(day.value);if(arr.length){h+='<p>Kasviksia päivällisellä · '+arr.filter(a=>a[40]).length+' merkintää</p>';h+='<p>Ateriakuittauksia '+arr.reduce((s,a)=>s+names.filter((_,i)=>i===2?a[1]===yes:a[21+i]).length,0)+'</p>';labels.slice(0,12).forEach((l,i)=>{if(i===10)return;let v=arr.map(a=>a[i]).filter(Boolean);if(v.length)h+='<div class=row>'+l+'<b>'+(i<4?v.filter(x=>x==='Kyllä').length+' / '+v.length:avg(v)+' ('+v.length+' pv)')+'</b></div>'})
 h+='<small>Rutiineissa kyllä-vastaukset / vastaukset. Muissa keskiarvo.</small><h3>Välipala ja iltapäiväväsymys</h3>'+['Kyllä','Ei'].map((x,i)=>{let v=arr.filter(a=>a[1]===x&&a[6]).map(a=>a[6]);return (i?'Ilman välipalaa':'Välipalapäivinä')+' · '+avg(v)+' ('+v.length+' pv)'}).join('<br>')+'<p><small>Vertailu ei osoita syytä. Omat muistiinpanot jäävät pois yhteenvedosta.</small></p><button onclick="print()">Tulosta tai tallenna PDF</button>'}
 $('main').innerHTML=h+'</section>'}
 function erase(){if(data[day.value]&&confirm('Poistetaanko päivän '+day.value+' kirjaukset?')){delete data[day.value];save();show(week)}}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='OmaTahti-'+today()+'.json';a.click()}
-$('#restore').onchange=async e=>{try{let o=JSON.parse(await e.target.files[0].text());if(!o||Array.isArray(o)||typeof o!=='object'||!Object.entries(o).every(([d,a])=>d==='omat'?Array.isArray(a)&&a.every(x=>typeof x==='string'):/^\d{4}-\d\d-\d\d$/.test(d)&&a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([k,v])=>/^(\d|1[0-9]|2[0-9]|3[02456789]|4[0-9]|5[0-8]|6[0-9])$/.test(k)&&typeof v==='string'&&(k<4?['Kyllä','Ei'].includes(v):k>=12||Number.isFinite(+v)))))throw Error();if(confirm('Yhdistetäänkö tiedot? Samojen päivien merkinnät korvataan.')){if(o.omat)o.omat=[...new Set([...own(),...o.omat])];dishUndo=null;Object.assign(data,o);save();show(week)}}catch{alert('Tarkista varmuuskopiotiedosto.')}e.target.value=''}
+$('#restore').onchange=async e=>{try{let o=JSON.parse(await e.target.files[0].text());if(!o||Array.isArray(o)||typeof o!=='object'||!Object.entries(o).every(([d,a])=>d==='omat'?Array.isArray(a)&&a.every(x=>typeof x==='string'):/^\d{4}-\d\d-\d\d$/.test(d)&&a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([k,v])=>/^(\d|1[0-9]|2[0-9]|3[02456789]|4[0-9]|5[0-8]|6[0-9]|7[0-7]|8[0-5])$/.test(k)&&typeof v==='string'&&(k<4?['Kyllä','Ei'].includes(v):k>=12||Number.isFinite(+v)))))throw Error();if(confirm('Yhdistetäänkö tiedot? Samojen päivien merkinnät korvataan.')){if(o.omat)o.omat=[...new Set([...own(),...o.omat])];dishUndo=null;Object.assign(data,o);save();show(week)}}catch{alert('Tarkista varmuuskopiotiedosto.')}e.target.value=''}
 const ideas=[
 ['Aamu','Oma smoothie • 250 g rahkaa, banaani, marjoja, öljyä ja makeutusainetta'],
 ['Aamu','Kaurapuuro • kulhollinen puuroa, raejuustoa ja marjoja'],
@@ -173,8 +198,8 @@ return s
 }
 function applyCalc(){$('#custom').value=[$('#dish').value.trim()||'Kotiruoka',calc()].join(' • ');$('#custom').focus()}
 function trends(){
-let days=Array.from({length:span},(_,i)=>offset(i+1-span)),v=days.map(d=>data[d]?.[metric]?Number(data[d][metric]):null),a=v.filter(x=>x!==null),fmt=x=>x.toLocaleString('fi',{maximumFractionDigits:2}),dt=d=>d.slice(8)+'.'+d.slice(5,7)+'.'
-let h='<section><h2>Kehitys</h2><select aria-label="Mittari" style="width:100%" onchange="metric=+this.value;trends()">'+labels.slice(4,12).map((l,i)=>'<option value="'+(i+4)+'" '+(metric===i+4?'selected':'')+'>'+l+'</option>').join('')+'<option value="43" '+(metric===43?'selected':'')+'>Vyötärönympärys (cm)</option></select><div class=row>'+[7,28,90].map(n=>'<button aria-pressed="'+(span===n)+'" onclick="span='+n+';trends()">'+n+' päivää</button>').join('')+'</div><small>'+dt(days[0])+' – '+dt(days.at(-1))+' · '+a.length+' kirjausta</small>'
+let days=Array.from({length:span},(_,i)=>offset(i+1-span)),v=days.map(d=>recorded(data[d],metric)?Number(data[d][metric]):null),a=v.filter(x=>x!==null),fmt=x=>x.toLocaleString('fi',{maximumFractionDigits:2}),dt=d=>d.slice(8)+'.'+d.slice(5,7)+'.'
+let h='<section><h2>Kehitys</h2><select aria-label="Mittari" style="width:100%" onchange="metric=+this.value;trends()">'+labels.slice(4,12).map((l,i)=>'<option value="'+(i+4)+'" '+(metric===i+4?'selected':'')+'>'+l+'</option>').join('')+'<option value="43" '+(metric===43?'selected':'')+'>Vyötärönympärys (cm)</option>'+activityFields.filter(([k])=>k!==10).map(([k,l,u])=>'<option value="'+k+'" '+(metric===k?'selected':'')+'>'+l+' ('+u+')</option>').join('')+'</select><div class=row>'+[7,28,90].map(n=>'<button aria-pressed="'+(span===n)+'" onclick="span='+n+';trends()">'+n+' päivää</button>').join('')+'</div><small>'+dt(days[0])+' – '+dt(days.at(-1))+' · '+a.length+' kirjausta</small>'
 if(!a.length)h+='<p>Tälle ajalle ei vielä ole merkintöjä. Valitse toinen mittari tai kirjaa päivä.</p>'
 else{
 let lo=metric<9?1:(metric===11||metric===43)?Math.max(0,Math.floor(Math.min(...a))-1):0,hi=metric<9?10:Math.ceil(Math.max(...a))+1,X=i=>50+i*293/(span-1),Y=x=>155-135*(x-lo)/(hi-lo)
@@ -263,7 +288,7 @@ function summaryCard(d){
 let a=data[d]||{},m=dayMeals(d),s=mix(d),tom=plus(d,1),batchday=startDay(d),size=batch(batchday)
 let phase=Object.keys(data).filter(x=>x<=d&&data[x][13]).sort().pop()
 let note=tom===profile.day?'Tarkista leikkausyksikön ohjeet.':('Lounas • '+dayMeals(tom)[1]+' · Välipala klo 14.30 • '+dayMeals(tom)[2])
-return (data[offset(-1)]?.[28]?'<section>Muistutus · '+esc(data[offset(-1)][28])+'</section>':'')+'<section class="summary mealEdit"><small>OMA TAHTI  /  0.9 · '+esc(data[phase]?.[13]||phases[0])+'</small><h2>Päivän ateriat</h2>'+m.map((x,j)=>mealRow(x,j,a,d)).join('')+veggies(a)+'</section><button class=dark style="width:100%" onclick="show(4);scrollTo(0,0)">Iltakirjaus</button><details id=tomorrow><summary>Huomisen lounas ja välipala</summary><p>'+esc(note)+'</p></details><div id=mealStats>'+estimates(d,m)+'</div>'+'<details><summary>Oman smoothien määrät</summary><p>Alkuarvio on 100 g marjoja ja 10 g öljyä. Muutos koskee vakiosmoothieta kaikilla aterioilla tästä päivästä alkaen. Tallennetut ateriatekstit pysyvät ennallaan.</p><label>Marjat (g)<input id=berry type=number min=0 required value="'+s[3]+'"></label><label>Öljy (g)<input id=oil type=number min=0 required step=0.1 value="'+s[4]+'"></label><button onclick="changeMix()">Tallenna määrät</button></details>'
+return (data[offset(-1)]?.[28]?'<section>Muistutus · '+esc(data[offset(-1)][28])+'</section>':'')+'<section class="summary mealEdit"><small>OMA TAHTI  /  0.11 · '+esc(data[phase]?.[13]||phases[0])+'</small><h2>Päivän ateriat</h2>'+m.map((x,j)=>mealRow(x,j,a,d)).join('')+veggies(a)+'</section><button class=dark style="width:100%" onclick="show(4);scrollTo(0,0)">Iltakirjaus</button><details id=tomorrow><summary>Huomisen lounas ja välipala</summary><p>'+esc(note)+'</p></details><div id=mealStats>'+estimates(d,m)+'</div>'+'<details><summary>Oman smoothien määrät</summary><p>Alkuarvio on 100 g marjoja ja 10 g öljyä. Muutos koskee vakiosmoothieta kaikilla aterioilla tästä päivästä alkaen. Tallennetut ateriatekstit pysyvät ennallaan.</p><label>Marjat (g)<input id=berry type=number min=0 required value="'+s[3]+'"></label><label>Öljy (g)<input id=oil type=number min=0 required step=0.1 value="'+s[4]+'"></label><button onclick="changeMix()">Tallenna määrät</button></details>'
 }
 function batch(d){let v=Number(data[d]?.[37]);return home(d)+([0,1,2].includes(v)?v:2)}
 function easy(d){return !data[d]?.[29]||data[d][29]==='0'}
@@ -384,7 +409,7 @@ $('#custom').focus()
 $('#modelChoice').innerHTML=combos.map((x,i)=>'<option value="'+i+'">'+x[0]+'</option>').join('')
 if(profile)composeMeal()
 
-const sportNames=['Arkiaskelia / päivä','Arkiliikuntaa min / päivä','Lihashuoltoa päivinä / 7 pv','Salia kertoina / 7 pv']
+const sportNames=['Arkiaskelia / päivä','Lihashuoltoa päivinä / 7 pv','Salia kertoina / 7 pv']
 const lifts=[
 ['Reiden ojennus istuen','2 × 10–15',0],
 ['Reiden koukistus istuen','2 × 10–15',0],
@@ -400,24 +425,82 @@ function inherited(d,k,fallback=''){
 let prev=Object.keys(data).filter(x=>x<=d&&data[x][k]&&(d<profile.day||x>=profile.day)).sort().pop()
 let v=data[prev]?.[k];return v==='off'?'':v||fallback
 }
-function targets(d){return [45,46,47,48].map((k,i)=>Number(inherited(d,k,d<profile.day?['0','20','3','0'][i]:'0'))||0)}
+const activityFields=[
+ [70,'Arkiliikunta','kcal',50000,75,'#bf2955'],
+ [71,'Treeni','min',1440,76,'#3f761e'],
+ [72,'Seisominen','h',24,77,'#087a94'],
+ [10,'Askeleet','',200000,45,'#655399'],
+ [73,'Kuljettu matka','km',2000],
+ [74,'Lepoenergia','kcal',50000]
+]
+const activityFmt=n=>Number(n).toLocaleString('fi-FI',{maximumFractionDigits:2})
+const recorded=(row,k)=>row?.[k]!=null && row[k]!=='' && Number.isFinite(+row[k])
+function activityInput(k,title,unit,limit,value,goal=false){
+ const label=title+(unit?' ('+unit+')':'')
+ return '<label class=actField>'+label+'<input id=act'+k+' type=text inputmode='+(k===73?'decimal':'numeric')+' autocomplete=off placeholder="–" value="'+esc(value??'')+'" oninput="readActivity(this,'+k+','+limit+','+goal+')" onblur="this.reportValidity()"><small class=actError role=alert></small></label>'
+}
+function readActivity(el,k,limit,goal){
+ let s=el.value.trim().replace(/[\s\u00a0\u202f]/g,'').replace(',','.')
+ const ok=!s||((k===73?/^\d+(?:\.\d{0,2})?$/:/^\d+$/).test(s)&&Number(s)<=limit)
+ const message=ok?'':('Anna '+(k===73?'luku':'kokonaisluku')+' väliltä 0–'+activityFmt(limit)+'. Muutosta ei tallennettu.')
+ el.setCustomValidity(message);el.nextElementSibling.textContent=message
+ if(!ok)return
+ set(k,s?String(Number(s)):goal?'0':'')
+ refreshMotion()
+}
+function ringGoals(d){return [75,76,77].map(k=>Number(inherited(d,k))||0)}
+function useRingGoals(){
+ ;[810,30,12].forEach((value,i)=>{const el=find('act'+(75+i));el.value=String(value);el.setCustomValidity('');el.nextElementSibling.textContent='';set(75+i,String(value))})
+ refreshMotion()
+}
+function activitySummary(d){
+ const a=data[d]||{},goals=ringGoals(d)
+ let meters=activityFields.slice(0,3).map(([k,l,u,,,color],i)=>{
+ const has=recorded(a,k),v=has?+a[k]:0,t=goals[i]
+ return '<div class=meter style="--ink:'+color+'"><div>'+l+'</div><strong>'+(has?activityFmt(v):'–')+'</strong> <small>'+(t?'/ '+activityFmt(t)+' ':'')+u+'</small>'+(t?'<div class=rail><i style="width:'+Math.min(100,v*100/t)+'%"></i></div>':'')+'</div>'
+ }).join('')
+ let energy=recorded(a,70)&&recorded(a,74)?'<small>Energiankulutus yhteensä noin <b>'+activityFmt(+a[70]+ +a[74])+' kcal</b> (aktiivinen energia + lepoenergia).</small>':''
+ return '<div class=meters>'+meters+'</div>'+energy
+}
+function appleDay(d,a){
+ const field=([k,l,u,m])=>activityInput(k,l,u,m,k===73&&recorded(a,k)?activityFmt(a[k]):a[k])
+ return '<section class=motion><small>OMA TAHTI / 0.11</small><h2>Päivän aktiivisuus</h2><div id=activitySummary>'+activitySummary(d)+'</div>'+
+ '<p class=actHelp id=healthNote>'+appleNote(a)+'</p><details><summary>Kirjaaminen käsin</summary><p class=actHelp>Kirjaa Kunto-apin yhteenvedosta luvut ennen kauttaviivaa. Arkiliikunta on sama kuin Terveyden aktiivinen energia. Kirjaa se vain kerran. Käsin muokattu arvo säilyy, kunnes tyhjennät sen.</p></details>'+
+ '<div class=actGrid>'+activityFields.slice(0,5).map(field).join('')+'</div>'+
+ '<small>Seisominen kertoo, monenko eri tunnin aikana nousit liikkumaan. Askeleet näkyvät myös Ilta-välilehdellä.</small>'+
+ '<details '+(recorded(a,74)?'open':'')+'><summary>Lepoenergia Terveyden tiedoista</summary>'+field(activityFields[5])+'<small>Valinnainen. Käytä saman päivän arvoja samalta ajalta. Älä lisää treenin kaloreita erikseen.</small></details>'+
+ '<details><summary>Aktiivisuusympyröiden tavoitteet</summary><p>Kopioi kellosta lukemat kauttaviivan jälkeen. Muutokset ovat voimassa valitusta päivästä alkaen. Nolla poistaa tavoitteen. Leikkauspäivänä tavoitteet nollautuvat.</p>'+
+ '<button type=button onclick="useRingGoals()">Käytä 810 kcal / 30 min / 12 h</button><div class=actGrid>'+
+ activityFields.slice(0,3).map(([k,l,u,m,g],i)=>activityInput(g,l,u,m,ringGoals(d)[i]||'',true)).join('')+'</div></details>'+
+ (recorded(a,49)?'<p><small>Aiempi arkiliikuntakirjaus · '+activityFmt(a[49])+' min. Säilytetään erillään Applen luvuista.</small></p>':'')+
+ '<p id=motionHint>'+moveHint(d)+'</p>'
+}
+function targets(d){return [45,47,48].map((k,i)=>Number(inherited(d,k,d<profile.day?['0','3','0'][i]:'0'))||0)}
 function seven(d){return Array.from({length:7},(_,i)=>data[plus(d,i-6)]||{})}
 function moveReport(d){
-let rows=seven(d),total=k=>rows.reduce((s,r)=>s+(+r[k]||0),0),days=k=>rows.filter(r=>r[k]).length,steps=days(10),t=targets(d)
-return '<h3>Liikunta · 7 päivää</h3>'+[
-['Askeleet / kirjattu päivä',steps?Math.round(total(10)/steps).toLocaleString('fi')+' ('+steps+' pv)':'–'],
-['Arkiliikunta',days(49)?total(49)+' min':'–'],['Lihashuolto',days(50)+' pv'],['Salitreenit',days(52)+' krt'],['Oikean olkapään kuntoutus',days(53)+' pv']].map(([l,x])=>'<div class=row>'+l+'<b>'+x+'</b></div>').join('')
+ const rows=seven(d),days=k=>rows.filter(r=>r[k]).length
+ const stats=activityFields.map(([k,l,u])=>{
+ const values=rows.filter(r=>recorded(r,k)).map(r=>+r[k]),n=values.length,sum=values.reduce((s,x)=>s+x,0)
+ if(!n&&k===74)return ''
+ return '<tr><th scope=row>'+l+(u?' <small>('+u+')</small>':'')+'</th><td>'+n+'/7</td><td>'+(n?activityFmt(sum/n):'–')+'</td><td>'+(n?activityFmt(sum):'–')+'</td></tr>'
+ }).join('')
+ let old=rows.filter(r=>recorded(r,49))
+ let habits=[['Lihashuolto',days(50)+' pv'],['Salitreenit',days(52)+' krt'],['Oikean olkapään kuntoutus',days(53)+' pv']]
+ if(old.length)habits.push(['Aiempi arkiliikunta',activityFmt(old.reduce((s,r)=>s+Number(r[49]),0))+' min'])
+ return '<h3>Liikunta · 7 päivää</h3><table class=actTable><thead><tr><th>Mittari</th><th>Pv</th><th>Ka / pv</th><th>Yht.</th></tr></thead><tbody>'+stats+'</tbody></table><small>Keskiarvo ja summa lasketaan kirjatuista päivistä. Nolla huomioidaan, tyhjät ohitetaan.</small>'+habits.map(([l,x])=>'<div class=row>'+l+'<b>'+x+'</b></div>').join('')
 }
 function moveHint(d){
 if(d===profile.day)return 'Leikkauspäivä · noudata hoitoyksikön ohjeita'
 let a=data[d]||{},t=targets(d),r=seven(d),n=k=>r.filter(x=>x[k]).length,notes=[]
+let rings=ringGoals(d)
+activityFields.slice(0,3).forEach(([k,l,u],i)=>{if(recorded(a,k))notes.push(l+' '+activityFmt(a[k])+(rings[i]?'/'+activityFmt(rings[i]):'')+' '+u)})
+if(!notes.length)notes.push('Kirjaa Kunto-apin lukemat')
 if(t[0]&&a[10]&&+a[10]<t[0])notes.push('Askelia jäljellä '+Math.ceil(t[0]-a[10]))
 if(t[0]&&!a[10])notes.push('Kirjaa askeleet')
-if(t[1]&&(+a[49]||0)<t[1])notes.push('Arkiliikuntaa jäljellä '+(t[1]-(+a[49]||0))+' min')
-if(t[2]&&!a[50]&&n(50)<t[2])notes.push('Lihashuolto tänään?')
+if(t[1]&&!a[50]&&n(50)<t[1])notes.push('Lihashuolto tänään?')
 if(inherited(d,27)&&!a[53])notes.push('Tarkista kuntoutusohje')
-if(a[51]&&!a[52])notes.push('Treeni '+a[51]);else if(t[3]&&n(52)<t[3]&&!a[52])notes.push('Sali '+n(52)+'/'+t[3]+' viimeisen 7 päivän aikana')
-return esc(notes.join(' · ')||'Avaa liikuntapäiväkirja')
+if(a[51]&&!a[52])notes.push('Treeni '+a[51]);else if(t[2]&&n(52)<t[2]&&!a[52])notes.push('Sali '+n(52)+'/'+t[2]+' viimeisen 7 päivän aikana')
+return esc(notes.join(' · '))
 }
 function training(d){
 let a=data[d]||{},t=targets(d),rows=seven(d),count=k=>rows.filter(r=>r[k]).length
@@ -432,13 +515,13 @@ return '<article><b>'+name+'</b><br><small>'+reps+(last?' · Edellinen '+fiDate(
 }).join('')
 let prev=Object.keys(data).filter(x=>x<d&&data[x][52]).sort().pop()
 let history=Object.keys(data).filter(x=>x<=d&&data[x][52]).sort().reverse().slice(0,8).map(x=>'<article><b>'+fiDate(x)+' · '+esc(data[x][51]||'Oma treeni')+'</b>'+lifts.map(([n],i)=>data[x][60+i]?'<p>'+n+' · '+esc(data[x][60+i])+'</p>':'').join('')+'<p>'+esc(data[x][26])+'</p></article>').join('')
-$('main').innerHTML='<section class=motion><small>OMA TAHTI / 0.9</small><h2>Arki ja palautuminen</h2><p id=motionHint>'+moveHint(d)+'</p><div class=duo>'+num(10,'Askeleet',200000)+num(49,'Arkiliikunta (min)',1440)+'</div><small>Kirjaa esimerkiksi kävely tai asiointi. Askeleet ovat samat kuin Ilta-välilehdellä.</small>'+box(50,'Lihashuolto tehty')+'<details><summary>Omat tavoitteet ja muistutukset</summary><p>Voimassa tästä päivästä. Nolla poistaa tavoitteen. Muistutukset näkyvät sovelluksessa. Leikkauspäivästä lähtien aseta tavoitteet uudelleen hoitavan tahon ohjeilla.</p>'+sportNames.map((x,i)=>num(45+i,x,[200000,1440,7,7][i],t[i])).join('')+textArea(57,'Oma lihashuoltorutiini ja kesto',inherited(d,57),true)+'</details><p style="white-space:pre-wrap">'+esc(inherited(d,57))+'</p></section>'+
+$('main').innerHTML=appleDay(d,a)+box(50,'Lihashuolto tehty')+'<details><summary>Omat tavoitteet ja muistutukset</summary><p>Voimassa tästä päivästä. Nolla poistaa tavoitteen. Muistutukset näkyvät sovelluksessa. Leikkauspäivästä lähtien aseta tavoitteet uudelleen hoitavan tahon ohjeilla.</p>'+sportNames.map((x,i)=>num([45,47,48][i],x,[200000,7,7][i],t[i])).join('')+textArea(57,'Oma lihashuoltorutiini ja kesto',inherited(d,57),true)+'</details><p style="white-space:pre-wrap">'+esc(inherited(d,57))+'</p></section>'+
 '<section><h2>Oikean olkapään kuntoutus</h2><small>Kirjaa hoitotiimiltä saadut liikkeet, annostelu ja rajoitukset. Ohje näkyy seuraavina päivinä, kunnes muutat sen.</small>'+textArea(27,'Fysioterapeutin ohje',inherited(d,27),true)+box(53,'Päivän ohjeet tehty')+textArea(58,'Tuntemukset ja kysymykset fysioterapeutille')+'</section>'+
 '<section><h2>Salitreeni</h2><p>'+(prev?'Viimeksi '+fiDate(prev)+' · '+esc(data[prev][51]||'oma treeni'):'Valitse treeni, kun harjoittelu on sallittu.')+'</p><details '+(!permission.some(Boolean)?'open':'')+'><summary>Sallitut harjoitusalueet</summary><p>Valitse vain erikseen sallitut alueet. Valinnat nollautuvat leikkauspäivänä. Varmista jokainen liike ja laitteeseen siirtyminen fysioterapeutilta.</p>'+['Jalat','Keskivartalo','Vasen yläraaja'].map((l,i)=>'<label class=check><input type=checkbox '+(permission[i]?'checked':'')+' onchange="set('+(54+i)+',this.checked?yes:disabledValue);show(5)">'+l+'</label>').join('')+'</details><small>Kevyitä mallisarjoja. Jätä toistoja varastoon. Älä tue, vedä tai työnnä oikealla kädellä. Jätä liike väliin, jos se vaatii olkapään kuormitusta tai käsillä tukeutumista. Hoitavan tahon ohjeet ratkaisevat.</small><div class=pills>'+['A','B'].map((x,i)=>'<button aria-pressed="'+(routine===x)+'" '+(!permission.some(Boolean)||a[52]?'disabled':'')+' onclick="set(51,this.textContent[0]);show(5)">'+x+(i?' · Lantio ja reidet':' · Reidet ja pohkeet')+'</button>').join('')+'</div>'+log+textArea(26,'Oma suunnitelma tai korvaavat liikkeet')+(log||a[52]?box(52,'Salitreeni tehty',!!a[52],'show(5)'):'')+'</section><section id=motionWeek>'+motionWeek(d)+'</section><details><summary>Viimeiset salitreenit</summary>'+(history||'Ei vielä kirjattuja treenejä.')+'</details>' 
 }
 const disabledValue='off'
-function motionWeek(d){let t=targets(d);return moveReport(d)+'<small>Tavoite viimeiselle 7 päivälle · lihashuolto '+(t[2]||'–')+' pv · sali '+(t[3]||'–')+' kertaa</small>'}
-function refreshMotion(){$('#motionHint').innerHTML=moveHint(day.value);$('#motionWeek').innerHTML=motionWeek(day.value)}
+function motionWeek(d){let t=targets(d);return moveReport(d)+'<small>Tavoite viimeiselle 7 päivälle · lihashuolto '+(t[1]||'–')+' pv · sali '+(t[2]||'–')+' kertaa</small>'}
+function refreshMotion(){$('#healthNote').textContent=appleNote(data[day.value]||{});$('#activitySummary').innerHTML=activitySummary(day.value);$('#motionHint').innerHTML=moveHint(day.value);$('#motionWeek').innerHTML=motionWeek(day.value)}
 
 if(profile)go(today())
 function validDocs(o){
@@ -459,6 +542,22 @@ function pick(b,l,r,k){
 }
 let doc={version:1,profile:left.profile?pick(base?.profile,left.profile,right.profile,'asetukset'):right.profile,data:{}}
 for(let k of new Set([...Object.keys(left.data),...Object.keys(right.data)])){
+ let b=base?.data[k],l=left.data[k],r=right.data[k]
+ if(k!=='omat'&&l&&r&&!same(l,r)&&Object.values(appleMarks).some(m=>b?.[m]||l[m]||r[m])){
+   // Keep provenance and value together. Merge only when non-health changes do not conflict.
+   const plain=x=>Object.fromEntries(Object.entries(x||{}).filter(([i])=>!appleMarks[i]&&!Object.values(appleMarks).includes(+i)))
+   const cleanL=plain(l),cleanR=plain(r),cleanB=plain(b)
+   if(same(cleanL,cleanR)||same(cleanL,cleanB)||same(cleanR,cleanB)){
+     const merged=same(cleanL,cleanB)?cleanR:cleanL
+     for(const [field,mark] of Object.entries(appleMarks)){
+       const pair=x=>[x?.[field],x?.[mark]]
+       const [value,stamp]=pick(pair(b),pair(l),pair(r),k+' · '+activityFields.find(([n])=>n===+field)[1])
+       if(value!==undefined)merged[field]=value
+       if(stamp!==undefined)merged[mark]=stamp
+     }
+     doc.data[k]=merged;continue
+   }
+ }
  let v=pick(base?.data[k],left.data[k],right.data[k],k==='omat'?'ateriapankki':k)
  if(v!==undefined)doc.data[k]=v
 }
@@ -473,7 +572,43 @@ const snapshot=()=>JSON.parse(JSON.stringify({version:1,profile:profile||null,da
 function download(doc,label){
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(doc)],{type:'application/json'}));a.download='OmaTahti-'+label+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
+const healthButtons=['hStatus','hCreate','hStop']
+function forgetHealth(){id('hSecret').value='';id('hSecretBox').hidden=true}
+id('hHide').onclick=forgetHealth
+id('appleConnect').ontoggle=()=>{if(!id('appleConnect').open)forgetHealth()}
+id('cloud').ontoggle=()=>{if(!id('cloud').open)forgetHealth()}
+for(let b of document.querySelectorAll('#appleConnect [data-copy]'))b.onclick=async()=>{
+ const el=id(b.dataset.copy)
+ try{await navigator.clipboard.writeText(el.value);id('hResult').textContent='Kopioitu · '+b.textContent.slice(7)}
+ catch{el.focus();el.select();id('hResult').textContent='Kopioi valittu kenttä käsin.'}
+}
+async function pairHealth(action){
+ if(!auth||busy||stale||blocked)return
+ if(action==='pair'&&(!profile||!base||conflict)){id('hResult').textContent='Synkronoi ensin päiväkirjasi.';return}
+ if(action==='pair'&&!confirm('Luodaanko oma tuontiavain? Vanha tuontiavain lakkaa toimimasta.'))return
+ if(action==='revoke'&&!confirm('Poistetaanko pikakomennon käyttöoikeus? Aiemmat arvot säilyvät.'))return
+ busy=true;display();let seq=changes
+ id('hResult').textContent='Yhdistetään…'
+ try{
+  if(Date.now()>auth.until-90000)await refresh()
+  const token=action==='pair'?Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join(''):null
+  const info=await request(auth,'/rest/v1/rpc/wellcos_pair','POST',{p_action:action,p_key:token},auth.access)
+  if(stale)return
+  id('hSetup').hidden=!info.active
+  id('hUrl').value=auth.url+'/rest/v1/rpc/wellcos_health'
+  id('hApi').value=auth.pub
+  if(!info.active||action==='pair')forgetHealth()
+  if(token&&info.active){id('hSecretBox').hidden=false;id('hSecret').value=token}
+  id('hResult').textContent=!info.active?'Tuonti ei ole käytössä.':token?'Avain luotu. Kopioi tiedot ennen kuin suljet asetukset.':info.last_seen?'Viimeisin lähetys · '+new Date(info.last_seen).toLocaleString('fi-FI'):'Avain käytössä. Ei vielä tallentavia lähetyksiä.'
+ }catch(e){id('hResult').textContent=e.message==='404'?'Asenna 01-Terveys.sql oikeaan Supabase-projektiin.':'Yhteys epäonnistui. Tarkista verkko, kirjautuminen ja SQL-asennus.'}
+ finally{busy=false;display();if(seq!==changes&&!stale)schedule()}
+}
+id('hStatus').onclick=()=>pairHealth('status')
+id('hCreate').onclick=()=>pairHealth('pair')
+id('hStop').onclick=()=>pairHealth('revoke')
 function display(){
+for(const k of healthButtons)id(k).disabled=busy||!auth
+if(!auth){forgetHealth();id('hSetup').hidden=true}
 id('login').hidden=!!auth;id('connected').hidden=!auth;id('clash').hidden=!conflict
 id('account').textContent=auth?auth.email+' · '+auth.url:''
 id('sign').disabled=busy;id('pull').disabled=busy;id('leave').disabled=busy

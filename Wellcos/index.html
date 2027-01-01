@@ -23,10 +23,10 @@ article:has(input:checked) .serving{color:#63746e}article:has(input:checked) str
 #appleConnect{background:#f2f6f3;padding:11px;font-size:14px}#appleConnect input{font-size:16px}#healthNote{color:#14594c;overflow-wrap:anywhere}#appleConnect button{min-height:44px} 
 .focusCard{background:#12493f;color:white}.focusCard h2,.focusCard strong{color:inherit}.focusCard small{color:#dceedf}.facts,.motion .meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.facts>div{background:#ffffff16;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}.facts strong{font-size:clamp(18px,5vw,25px);margin:4px 0}.weigh{display:grid;align-items:center;grid-template-columns:1fr minmax(100px,42%);gap:0 6px;padding:6px 12px;background:white;border-radius:14px;margin:10px 0}.weigh input{width:100%;margin:0}.weigh small,#ownGoal+small{grid-column:1/-1;color:#992c26}.weekExtra .row,.row{flex-wrap:wrap}.scale button{min-width:0}.focusCard p{line-height:1.45}
 @media print{.focusCard,.focusCard small{color:#123;background:white}.facts>div{border:1px solid #ccc}}
-</style>
+.night{background:#e8f4ee;color:#153e37;border-radius:16px;padding:12px;margin:10px 0}.night strong,.night small{display:block;color:#154439}.night strong{font-size:18px}.night>div{min-width:0;background:transparent}</style>
 <header><svg viewBox="0 0 180 130" aria-hidden=true><circle cx="116" cy="48" r="29" fill="#ffc879"/><path fill="#438677" d="M0 130Q70 28 180 65V130"/><path fill="#8bbda4" d="M0 130Q125 112 180 42V130"/><path fill="#d2e4bb" d="M48 130Q124 80 180 99V130"/></svg><small>OMA TAHTI &nbsp; / &nbsp; PÄIVÄKIRJA</small><h1>Oma tahti</h1><small>Ruoka ja jaksaminen</small></header>
 <details id=cloud style="padding:12px 16px"><summary>☁ <span id=cloudState role=status>Pilvitallennus · ota käyttöön</span></summary>
-<small>Oma tahti 0.13 · Wellcos</small>
+<small>Oma tahti 0.14 · Wellcos</small>
 <p id=explain>Kirjaukset ja reseptiasetukset synkronoidaan omaan Supabase-projektiisi kirjautumisen jälkeen. Käytä vain omaa laitetta.</p>
 <form id=login>
 <label>Project URL<input required id=endpoint type=url placeholder="https://xxxxxxxxxxxxxxxxxxxx.supabase.co" autocapitalize=none></label>
@@ -37,12 +37,12 @@ article:has(input:checked) .serving{color:#63746e}article:has(input:checked) str
 </form>
 <div id=connected hidden><p id=account></p><button id=pull>Synkronoi nyt</button> <button id=leave>Kirjaudu ulos</button><details id=appleConnect>
 <summary>Apple Terveys · Pikakomennot</summary>
-<p>Anna omalle pikakomennollesi lupa lähettää tämän päivän ja eilisen liikuntalukuja ja halutessasi aamupainon tähän Supabase-projektiin. Avaimella ei voi hakea päiväkirjaa. Uusi avain poistaa vanhan käytöstä.</p>
+<p>Anna omalle pikakomennollesi lupa lähettää tämän päivän ja eilisen liikuntalukuja sekä halutessasi unen ja aamupainon tähän Supabase-projektiin. Avaimella ei voi hakea päiväkirjaa. Uusi avain poistaa vanhan käytöstä.</p>
 <small>Pidä avain salassa. Älä jaa valmista pikakomentoa. Kirjaa vain omalle tilillesi.</small>
 <div><button id=hStatus>Tarkista yhteys</button> <button id=hCreate class=dark>Luo tuontiavain</button> <button id=hStop>Sulje tuonti</button></div>
 <p role=status id=hResult></p>
 <div id=hSetup hidden>
-<label>URL<input readonly id=hUrl autocomplete=off></label><button data-copy=hUrl>Kopioi URL</button>
+<label>Uni<input readonly id=sUrl></label><button data-copy=sUrl>Kopioi unen URL</button><label>Liikunta ja paino<input readonly id=hUrl autocomplete=off></label><button data-copy=hUrl>Kopioi URL</button>
 <label>Otsake · apikey<input readonly id=hApi autocomplete=off></label><button data-copy=hApi>Kopioi apikey</button>
 <div id=hSecretBox hidden><label>Salainen p_key · näytetään vain nyt<input readonly type=password id=hSecret autocomplete=off></label><button data-copy=hSecret>Kopioi p_key</button> <button id=hHide>Piilota avain</button></div>
 <p>Valitse Pikakomennoissa POST ja pyynnön rungoksi JSON. Kokeile ensin p_mode-arvoa test. Kun luvut täsmäävät, vaihda arvoksi save.</p>
@@ -95,9 +95,9 @@ function save(){try{if(!blocked)localStorage.setItem(key,JSON.stringify(data))}c
 function go(d){day.value=d||today();show(week)}
 function shift(n){go(offset(n))}
 day.onchange=()=>go(day.value)
-const appleMarks={70:80,10:81,71:82,73:83,74:84,11:87}
+const appleMarks={9:88,70:80,10:81,71:82,73:83,74:84,11:87}
 function appleNote(a){
- const fields=activityFields.filter(([k])=>a[appleMarks[k]]&&recorded(a,k)).map(([k,l])=>l.toLowerCase())
+ const fields=activityFields.filter(([k])=>k!==73&&a[appleMarks[k]]&&recorded(a,k)).map(([k,l])=>l.toLowerCase())
  return fields.length?'Apple Terveys · '+fields.join(', '):'Voit myös yhdistää Pikakomennot pilvitallennuksen asetuksissa.'
 }
 function set(i,v){if(typeof pairUndo!=='undefined'&&pairUndo?.d===day.value&&[14,18,30,34].includes(i)&&!pairBusy)pairUndo=null;let a=data[day.value]??={};if(appleMarks[i])delete a[appleMarks[i]];if(v==='')delete a[i];else a[i]=v;if(i===25||i===18||i===34){if(a[25])a[42]=a[18]||dayMeals(day.value)[4];else delete a[42]}if(!Object.keys(a).length)delete data[day.value];save()}
@@ -113,7 +113,7 @@ function remember(){let p=$('#options select').value;set(13,p);document.querySel
 function copyPlan(d){if(confirm('Korvataanko tämän päivän ateriatekstit?')){names.forEach((_,i)=>set(14+i,data[d][14+i]||''));show(false)}}
 function show(w){week=w;$('#motionTab').setAttribute('aria-pressed',w===5);$('#evening').setAttribute('aria-pressed',w===4);$('#daily').setAttribute('aria-pressed',!w);$('#weekly').setAttribute('aria-pressed',w===true);msg(data[day.value]?'Tallennettu selaimeen':'');$('#trend').setAttribute('aria-pressed',w===2);if(w===5)return training(day.value);if(w===3)return menu();if(w===2)return trends();if(w===true)return report()
 let a=data[day.value]||{},L=labels
-if(w!==4){$('main').innerHTML=(day.value===profile.day?'':weightBox(a))+'<button class=motionLink onclick="show(5);scrollTo(0,0)"><b>Liikunta ›</b><br>'+moveHint(day.value)+'</button>'+overview(day.value)+(day.value===profile.day?'':plan(a));return}
+if(w!==4){$('main').innerHTML=(day.value===profile.day?'':weightBox(a)+dayReadout(day.value))+'<button class=motionLink onclick="show(5);scrollTo(0,0)"><b>Liikunta ›</b><br>'+moveHint(day.value)+'</button>'+overview(day.value)+(day.value===profile.day?'':plan(a));return}
 $('main').innerHTML=quickEvening(a)}
 function rate(b,i){let v=b.getAttribute('aria-pressed')==='true'?'':b.textContent;for(let x of b.parentNode.children)x.setAttribute('aria-pressed',x.textContent===v);set(i,v)}
 function waistInput(el){
@@ -189,7 +189,7 @@ function quickEvening(a){
  const d=day.value
  const extra=[2,3].map(i=>'<label class=row>'+labels[i]+'<select onchange="set('+i+',this.value)">'+['','Kyllä','Ei'].map(v=>'<option value="'+v+'" '+(a[i]===v?'selected':'')+'>'+(v||'Valitse')+'</option>').join('')+'</select></label>').join('')
  return '<section><small>ILLAN KIRJAUS</small><h2>Miten päivä sujui?</h2>'+(d===profile.day?'':showSnack(a))+'<p><small>1 = vähän, 10 = paljon. Voit jättää kohdan tyhjäksi.</small></p>'+scale(6)+scale(7)+
- '<details><summary>Uni, mieliala ja muut huomiot</summary><label>Viime yön uni (h)<input type=number min=0 step=any max=24 value="'+esc(a[9])+'" onchange="if(this.reportValidity())set(9,this.value)"></label>'+[4,5,8].map(scale).join('')+extra+'<textarea rows=2 aria-label="Päivän huomio" placeholder="Mikä auttoi tänään?" oninput="set(12,this.value)">'+esc(a[12])+'</textarea></details>'+
+ '<details><summary>Omat huomiot ja unen korjaus</summary><label>Viime yön uni (h)<input type=number min=0 step=any max=24 value="'+esc(a[9])+'" onchange="if(this.reportValidity()){set(9,this.value);show(4)}"></label>'+(a[88]?'<small>Apple Terveys · Käsin korjattu uni säilyy, kunnes tyhjennät sen.</small>':'')+[4,5,8].map(scale).join('')+extra+'<textarea rows=2 aria-label="Päivän huomio" placeholder="Mikä auttoi tänään?" oninput="set(12,this.value)">'+esc(a[12])+'</textarea></details>'+
  '<details><summary>Paino ja vyötärö</summary>'+weightBox(a)+'<label>Vyötärönympärys (cm)<input inputmode=decimal placeholder="Esim. 112,5" value="'+esc(a[43])+'" oninput="waistInput(this)" onblur="this.reportValidity()"></label><small>Kirjaa vyötärö halutessasi esimerkiksi kerran kuussa samoissa oloissa.</small></details>'+
  '<button class=dark style="width:100%" onclick="show(true);scrollTo(0,0)">Katso viikon palaute</button></section>'
 }
@@ -202,6 +202,41 @@ function snackEffect(days,k){
  let collect=v=>observations(days.filter(d=>data[d]?.[1]===v),k)
  let ate=collect(yes),miss=collect('Ei')
  return {ate,miss,delta:ate.length>=3&&miss.length>=3?meanOf(miss)-meanOf(ate):null}
+}
+function nightInfo(r){
+ try{let n=JSON.parse(r?.[88]);if([n.start,n.end].every(v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v))&&Number.isInteger(n.awake)&&n.awake>=0)return n}catch{}
+}
+function durationLabel(h){let m=Math.round(h*60);return Math.floor(m/60)+' h '+m%60+' min'}
+function energy(r){return recorded(r,70)&&recorded(r,74)&&+r[74]>0?Math.round(+r[70]+ +r[74]):null}
+function dayReadout(d){
+ let a=data[d]||{},n=nightInfo(a),e=energy(a),parts=[]
+ if(recorded(a,9))parts.push('<div><small>Viime yön uni</small><strong>'+durationLabel(+a[9])+'</strong>'+(n?'<small>Valveilla '+n.awake+' min · kellon arvio</small>':'')+'</div>')
+ if(e!=null)parts.push('<div><small>Kulutusarvio'+(d===today()?' tähän asti':'')+'</small><strong>≈ '+activityFmt(e)+' kcal</strong><small>Lepo + aktiivisuus</small></div>')
+ else if(recorded(a,70))parts.push('<div><small>Aktiivinen energia</small><strong>'+activityFmt(a[70])+' kcal</strong><small>Kokonaisarvio vaatii lepoenergian</small></div>')
+ return parts.length?'<div class="facts night">'+parts.join('')+'</div>':''
+}
+function sleepDiff(period,k){
+ const group=short=>observations(period.filter(d=>recorded(data[d],9)&&(+data[d][9]<7)===short),k)
+ let a=group(true),b=group(false)
+ if(Math.min(a.length,b.length)<3)return null
+ return {a,b,diff:meanOf(a)-meanOf(b)}
+}
+function nights(f){
+ let dates=f.days.filter(d=>f.period.includes(d)),hours=observations(dates,9)
+ if(!hours.length)return ''
+ let ns=dates.map(d=>nightInfo(data[d])).filter(Boolean)
+ let h='<section><h2>Uni ja jaksaminen</h2><div class=row>Uni keskimäärin · '+hours.length+' yötä<b>'+durationLabel(meanOf(hours))+'</b></div>'
+ if(ns.length)h+='<div class=row>Valveilla keskimäärin · '+ns.length+' yötä<b>'+Math.round(meanOf(ns.map(n=>n.awake)))+' min</b></div>'
+ if(ns.length>=3){
+ let starts=ns.map(n=>{let [h,m]=n.start.split(':').map(Number);return (h<12?h+24:h)*60+m})
+ h+='<small>Varhaisimman ja myöhäisimmän unen alun ero '+durationLabel((Math.max(...starts)-Math.min(...starts))/60)+' ('+ns.length+' yötä).</small>'
+ }
+ let rows=''
+ for(let [k,label] of [[6,'Väsymys'],[7,'Iltanälkä']]){
+ let v=sleepDiff(f.period,k)
+ if(v)rows+='<tr><th>'+label+'</th>'+[v.a,v.b].map(g=>'<td>'+decimal(meanOf(g))+' / 10<br><small>'+g.length+' pv</small></td>').join('')+'</tr>'
+ }
+ return h+(rows?'<h3>Unen jälkeinen päivä · 28 pv</h3><table class=actTable><thead><tr><th>Arvio</th><th>Alle 7 h</th><th>Väh. 7 h</th></tr></thead><tbody>'+rows+'</tbody></table><small>Sama vaihe, vähintään kolme paria kummassakin ryhmässä. Ero ei osoita syytä. Seitsemän tuntia on vertailuraja.</small>':'')+'</section>'
 }
 function weekFacts(d){
  const days=sequence(d,7),prev=sequence(plus(d,-7),7),past=sequence(plus(d,-28),7)
@@ -217,8 +252,16 @@ function weekFacts(d){
  const four=delta(monthly),weekly=delta(old),goal=focusGoal(d)
  const often=values=>values.filter(x=>x>=7).length
  let title,detail
+ const link=[6,7].map(k=>({k,v:sleepDiff(period,k)})).find(({k,v})=>v&&v.diff>=1&&recent.some(x=>recorded(data[x],9)&&+data[x][9]<7&&recorded(data[x],k)))
+ const strain=often(tiredNow)>=3||often(hungerNow)>=3
  if(d===profile.day){title='Pidä päivä vapaana seurannasta';detail='Noudata leikkausyksikön ohjeita.'}
- else if(effect.delta!==null&&effect.delta>=1&&recent.some(x=>data[x]?.[1]==='Ei'&&recorded(data[x],7))){
+ else if(phase===phases[0]&&strain){
+ title='Anna palautumiselle aikaa';detail='Voimakas väsymys tai iltanälkä toistui tällä viikolla. Ota jaksaminen esiin hoitotiimin kanssa. Painon lasku ei ole tämän vaiheen tavoite.'
+ }else if(phase===phases[2]&&weekly<0&&prev.every(x=>focusAt(x)===phase&&x!==profile.day)&&strain){
+ title='Pidä kuormitus ennallaan';detail='Painon keskiarvo laski, mutta voimakas väsymys tai nälkä toistui. Älä pienennä annoksia ensi viikolla.'
+ }else if(link){
+ title='Varaa iltaan hieman lisää aikaa unelle';detail='Alle seitsemän tunnin öiden jälkeen '+(link.k===6?'iltapäiväväsymys':'iltanälkä')+' oli keskimäärin '+decimal(link.v.diff)+' pistettä suurempi. Kokeile aloittaa iltatoimet 20 minuuttia aikaisemmin. Yhteys ei osoita syytä.'
+ }else if(effect.delta!==null&&effect.delta>=1&&recent.some(x=>data[x]?.[1]==='Ei'&&recorded(data[x],7))){
  title='Kokeile valmista välipalaa';detail='Viimeisten 28 päivän vertailussa iltanälkä oli keskimäärin '+decimal(effect.delta)+' pistettä suurempi ilman välipalaa. Varaa ensi viikoksi välipala valmiiksi ja katso, toistuuko ero.'
  }else if(often(hungerNow)>=3){
  title='Tarkista, milloin nälkä alkaa';detail='Iltanälkä oli vähintään 7/10 yhteensä '+often(hungerNow)+' iltana. Kirjaa seuraavalla kerralla, kuinka pitkä väli päivällisestä iltapalaan jäi.'
@@ -251,6 +294,7 @@ function report(){
  let h='<section class=focusCard><small>'+smallDate(days[0])+' – '+fiDate(d)+' · '+f.phase+'</small><h2>'+f.title+'</h2><p>'+f.detail+'</p>'+
  '<div class=facts>'+core+part('Iltanälkä',score(f.hunger),count(f.hunger))+part('Iltapäiväväsymys',score(f.tired),count(f.tired))+'</div></section>'
  if(f.phase===phases[0]&&d!==profile.day)h+='<section><h3>Oikean olkapään kuntoutus</h3><small>Kuittaukset ja omat huomiot vain kuluneen viikon nykyiseltä jaksolta. Viiva tarkoittaa, ettei kirjauksia ole.</small><p><button onclick="show(5);scrollTo(0,0)">Avaa liikunta ja kuntoutus</button></p></section>'
+ h+=nights(f)
  h+='<section><h2>Painon suunta</h2>'
  if(f.phase===phases[0])h+='<div class=row>Aamupaino · '+count(f.weights)+'<b>'+(w==null?'–':decimal(w)+' kg')+'</b></div><div class=row>Muutos viikossa<b>'+fmtDelta(f.weekly)+'</b></div>'
  if(f.four!==null)h+='<div class=row>Muutos neljässä viikossa<b>'+fmtDelta(f.four)+'</b></div><small>Vertailuviikolla '+count(f.monthly)+'. '+(!f.consistent?'Jakso on vaihtunut tai vertailuun osuu leikkauspäivä.':'')+'</small>'
@@ -267,12 +311,12 @@ function report(){
  }
  h+='<small>Vertailu ei osoita syytä. Palaute huomioi välipalan ja nälän eron vasta, kun kummastakin ryhmästä on vähintään kolme arviota. Puuttuva kuittaus ei tarkoita väliin jäänyttä ateriaa.</small></section>'
  h+='<section>'+moveReport(d)+'</section><details class=weekExtra><summary>Muut viikon kirjaukset</summary>'+supper(days)
- for(const i of [0,2,3,4,5,8,9]){
+ for(const i of [0,2,3,4,5,8]){
  let v=arr.map(a=>a[i]).filter(Boolean)
  if(v.length)h+='<div class=row>'+labels[i]+'<b>'+(i<4?v.filter(x=>x===yes).length+' / '+v.length:decimal(meanOf(v.map(Number)))+' ('+v.length+' pv)')+'</b></div>'
  }
  h+='<p>Kasviksia päivällisellä · '+arr.filter(a=>a[40]).length+' merkintää</p><p>Ateriakuittauksia '+arr.reduce((s,a)=>s+names.filter((_,i)=>i===2?a[1]===yes:a[21+i]).length,0)+'</p></details>'
- h+='<details><summary>Miten palaute valitaan?</summary>Yksi ehdotus kerrallaan. Ensin tarkistetaan leikkauspäivä, sitten välipalan ja iltanälän vähintään yhden pisteen ero sekä toistuva nälkä tai väsymys (vähintään 7/10 kolmena päivänä). Muulloin huomioidaan oma jakso ja painon pidempi suunta. Nämä ovat sovelluksen vertailusääntöjä. Annokset ja liikuntatavoitteet eivät muutu automaattisesti.</details><button class=dark onclick="print()">Tulosta tai tallenna PDF</button>'
+ h+='<details><summary>Miten palaute valitaan?</summary>Yksi ehdotus kerrallaan. Ensin tarkistetaan leikkauspäivä, sitten toistuva kuormitus palautuessa tai painon laskiessa, unen yhteys väsymykseen tai nälkään (vähintään yhden pisteen ero ja kolme havaintoa kummassakin ryhmässä), välipalan ja iltanälän vähintään yhden pisteen ero sekä toistuva nälkä tai väsymys (vähintään 7/10 kolmena päivänä). Muulloin huomioidaan oma jakso ja painon pidempi suunta. Nämä ovat sovelluksen vertailusääntöjä. Annokset ja liikuntatavoitteet eivät muutu automaattisesti.</details><button class=dark onclick="print()">Tulosta tai tallenna PDF</button>'
  $('main').innerHTML=h
 }
 function erase(){if(data[day.value]&&confirm('Poistetaanko päivän '+day.value+' kirjaukset?')){delete data[day.value];save();show(week)}}
@@ -322,7 +366,7 @@ return s
 function applyCalc(){$('#custom').value=[$('#dish').value.trim()||'Kotiruoka',calc()].join(' • ');$('#custom').focus()}
 function trends(){
 let days=Array.from({length:span},(_,i)=>offset(i+1-span)),v=days.map(d=>recorded(data[d],metric)?Number(data[d][metric]):null),a=v.filter(x=>x!==null),fmt=x=>x.toLocaleString('fi',{maximumFractionDigits:2}),dt=d=>d.slice(8)+'.'+d.slice(5,7)+'.'
-let h='<section><h2>Kehitys</h2><select aria-label="Mittari" style="width:100%" onchange="metric=+this.value;trends()">'+labels.slice(4,12).map((l,i)=>'<option value="'+(i+4)+'" '+(metric===i+4?'selected':'')+'>'+l+'</option>').join('')+'<option value="43" '+(metric===43?'selected':'')+'>Vyötärönympärys (cm)</option>'+activityFields.filter(([k])=>k!==10).map(([k,l,u])=>'<option value="'+k+'" '+(metric===k?'selected':'')+'>'+l+' ('+u+')</option>').join('')+'</select><div class=row>'+[7,28,90].map(n=>'<button aria-pressed="'+(span===n)+'" onclick="span='+n+';trends()">'+n+' päivää</button>').join('')+'</div><small>'+dt(days[0])+' – '+dt(days.at(-1))+' · '+a.length+' kirjausta</small>'
+let h='<section><h2>Kehitys</h2><select aria-label="Mittari" style="width:100%" onchange="metric=+this.value;trends()">'+labels.slice(4,12).map((l,i)=>'<option value="'+(i+4)+'" '+(metric===i+4?'selected':'')+'>'+l+'</option>').join('')+'<option value="43" '+(metric===43?'selected':'')+'>Vyötärönympärys (cm)</option>'+activityFields.filter(([k])=>k!==10&&(k!==73||Object.values(data).some(r=>recorded(r,73)))).map(([k,l,u])=>'<option value="'+k+'" '+(metric===k?'selected':'')+'>'+l+' ('+u+')</option>').join('')+'</select><div class=row>'+[7,28,90].map(n=>'<button aria-pressed="'+(span===n)+'" onclick="span='+n+';trends()">'+n+' päivää</button>').join('')+'</div><small>'+dt(days[0])+' – '+dt(days.at(-1))+' · '+a.length+' kirjausta</small>'
 if(!a.length)h+='<p>Tälle ajalle ei vielä ole merkintöjä. Valitse toinen mittari tai kirjaa päivä.</p>'
 else{
 let lo=metric<9?1:(metric===11||metric===43)?Math.max(0,Math.floor(Math.min(...a))-1):0,hi=metric<9?10:Math.ceil(Math.max(...a))+1,X=i=>50+i*293/(span-1),Y=x=>155-135*(x-lo)/(hi-lo)
@@ -411,7 +455,7 @@ function summaryCard(d){
 let a=data[d]||{},m=dayMeals(d),s=mix(d),tom=plus(d,1),batchday=startDay(d),size=batch(batchday)
 
 let note=tom===profile.day?'Tarkista leikkausyksikön ohjeet.':('Lounas • '+dayMeals(tom)[1]+' · Välipala klo 14.30 • '+dayMeals(tom)[2])
-return (data[offset(-1)]?.[28]?'<section>Muistutus · '+esc(data[offset(-1)][28])+'</section>':'')+'<section class="summary mealEdit"><small>OMA TAHTI  /  0.13 · '+esc(focusAt(d))+'</small><h2>Päivän ateriat</h2>'+m.map((x,j)=>mealRow(x,j,a,d)).join('')+veggies(a)+'</section><button class=dark style="width:100%" onclick="show(4);scrollTo(0,0)">Iltakirjaus</button><details id=tomorrow><summary>Huomisen lounas ja välipala</summary><p>'+esc(note)+'</p></details><div id=mealStats>'+estimates(d,m)+'</div>'+'<details><summary>Oman smoothien määrät</summary><p>Alkuarvio on 100 g marjoja ja 10 g öljyä. Muutos koskee vakiosmoothieta kaikilla aterioilla tästä päivästä alkaen. Tallennetut ateriatekstit pysyvät ennallaan.</p><label>Marjat (g)<input id=berry type=number min=0 required value="'+s[3]+'"></label><label>Öljy (g)<input id=oil type=number min=0 required step=0.1 value="'+s[4]+'"></label><button onclick="changeMix()">Tallenna määrät</button></details>'
+return (data[offset(-1)]?.[28]?'<section>Muistutus · '+esc(data[offset(-1)][28])+'</section>':'')+'<section class="summary mealEdit"><small>'+esc(focusAt(d))+'</small><h2>Päivän ateriat</h2>'+m.map((x,j)=>mealRow(x,j,a,d)).join('')+veggies(a)+'</section><button class=dark style="width:100%" onclick="show(4);scrollTo(0,0)">Iltakirjaus</button><details id=tomorrow><summary>Huomisen lounas ja välipala</summary><p>'+esc(note)+'</p></details><div id=mealStats>'+estimates(d,m)+'</div>'+'<details><summary>Oman smoothien määrät</summary><p>Alkuarvio on 100 g marjoja ja 10 g öljyä. Muutos koskee vakiosmoothieta kaikilla aterioilla tästä päivästä alkaen. Tallennetut ateriatekstit pysyvät ennallaan.</p><label>Marjat (g)<input id=berry type=number min=0 required value="'+s[3]+'"></label><label>Öljy (g)<input id=oil type=number min=0 required step=0.1 value="'+s[4]+'"></label><button onclick="changeMix()">Tallenna määrät</button></details>'
 }
 function batch(d){let v=Number(data[d]?.[37]);return home(d)+([0,1,2].includes(v)?v:2)}
 function easy(d){return !data[d]?.[29]||data[d][29]==='0'}
@@ -579,10 +623,10 @@ function activitySummary(d){
 }
 function appleDay(d,a){
  const field=([k,l,u,m])=>activityInput(k,l,u,m,k===73&&recorded(a,k)?activityFmt(a[k]):a[k])
- return '<section class=motion><small>OMA TAHTI / 0.13</small><h2>Päivän aktiivisuus</h2><div id=activitySummary>'+activitySummary(d)+'</div>'+
+ return '<section class=motion><h2>Päivän aktiivisuus</h2><div id=activitySummary>'+activitySummary(d)+'</div>'+
  '<p class=actHelp id=healthNote>'+appleNote(a)+'</p><details><summary>Kirjaa tai korjaa luvut</summary><p class=actHelp>Poimi Kunto-apista askeleet ja vihreän Treeni-ympyrän minuutit. Käsin muokattu arvo säilyy, kunnes tyhjennät sen.</p>'+
  '<div class=actGrid>'+activityFields.slice(0,2).map(field).join('')+'</div></details>'+
- '<details><summary>Energia ja matka · valinnainen</summary><p>Kunto-apin Arkiliikunta näkyy tässä aktiivisena energiana. Sen perusteella ei muuteta annoskokoja. Treenin kalorilukua ei tarvitse lisätä.</p><div class=actGrid>'+activityFields.slice(2).map(field).join('')+'</div></details>'+
+ '<details><summary>Kulutusarvion tiedot</summary><p>Arvio lasketaan viimeksi tuoduista lepo- ja aktiivisuusluvuista. Päivä voi olla kesken. Treeni sisältyy aktiivisuuteen. Arvio ei muuta annoskokoja.</p><div class=actGrid>'+activityFields.slice(2).filter(([k])=>k!==73||recorded(a,73)).map(field).join('')+'</div></details>'+
  '<p id=motionHint>'+moveHint(d)+'</p>'
 }
 function targets(d){return [45,47,48].map((k,i)=>Number(inherited(d,k,'0'))||0)}
@@ -656,9 +700,9 @@ for(let k of new Set([...Object.keys(left.data),...Object.keys(right.data)])){
      for(const [field,mark] of Object.entries(appleMarks)){
        const pair=x=>[x?.[field],x?.[mark]]
        const manual=x=>x?.[field]!==undefined&&!x[mark]
-       const [value,stamp]=field==='11'&&manual(l)&&r[mark]?pair(l):
-         field==='11'&&manual(r)&&l[mark]?pair(r):
-         pick(pair(b),pair(l),pair(r),k+' · '+(field==='11'?'Aamupaino':activityFields.find(([n])=>n===+field)[1]))
+       const [value,stamp]=['9','11'].includes(field)&&manual(l)&&r[mark]?pair(l):
+         ['9','11'].includes(field)&&manual(r)&&l[mark]?pair(r):
+         pick(pair(b),pair(l),pair(r),k+' · '+(field==='11'?'Aamupaino':field==='9'?'Uni':activityFields.find(([n])=>n===+field)[1]))
        if(value!==undefined)merged[field]=value
        if(stamp!==undefined)merged[mark]=stamp
      }
@@ -702,6 +746,7 @@ async function pairHealth(action){
   const info=await request(auth,'/rest/v1/rpc/wellcos_pair','POST',{p_action:action,p_key:token},auth.access)
   if(stale)return
   id('hSetup').hidden=!info.active
+  id('sUrl').value=auth.url+'/rest/v1/rpc/wellcos_sleep'
   id('hUrl').value=auth.url+'/rest/v1/rpc/wellcos_health'
   id('hApi').value=auth.pub
   if(!info.active||action==='pair')forgetHealth()
